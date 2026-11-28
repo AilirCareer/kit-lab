@@ -1,0 +1,40 @@
+build
+dist
+node_modules
+.DS_Store
+.env
+.env*.local
+test.env
+.next
+next-env.d.ts
+.open-next
+.wrangler
+.dev.vars
+.vercel
+*.tsbuildinfo
+
+# SQLite database files
+*.db
+*.db-shm
+*.db-wal
+*.db.bak
+*.bak
+*.sqlite
+backups/
+tmp/
+
+# IDE / Agent scratch
+.cursor/
+
+# Payload default local upload directory
+public/media/
+
+# Generated sitemaps & robots
+public/robots.txt
+public/sitemap*.xml
+
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/

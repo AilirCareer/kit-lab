@@ -1,0 +1,74 @@
+name: Notify Downstream Webapps
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag or ref to broadcast (defaults to latest release tag or main)'
+        required: false
+        type: string
+
+jobs:
+  notify:
+    if: github.repository == 'AilirCareer/payload-reusable-kit'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Dispatch kit-updated event to registered webapps
+        env:
+          KIT_SYNC_TOKEN: ${{ secrets.KIT_SYNC_TOKEN }}
+          EVENT_TAG: ${{ github.event.release.tag_name || inputs.tag || github.ref_name }}
+          RELEASE_URL: ${{ github.event.release.html_url || '' }}
+          RELEASE_NOTES: ${{ github.event.release.body || '' }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            const data = JSON.parse(fs.readFileSync(".github/downstream-repos.json", "utf8"));
+            const repos = Array.isArray(data.repos) ? data.repos.filter(Boolean) : [];
+            if (repos.length === 0) {
+              console.log("No downstream webapps registered in .github/downstream-repos.json");
+              process.exit(0);
+            }
+            const token = process.env.KIT_SYNC_TOKEN;
+            if (!token) {
+              console.error(
+                "Missing KIT_SYNC_TOKEN secret. Create a fine-grained PAT with Contents (Read/Write) and Pull Requests (Read/Write) on AilirCareer repositories and add it as secret KIT_SYNC_TOKEN."
+              );
+              process.exit(1);
+            }
+            const payload = {
+              event_type: "kit-updated",
+              client_payload: {
+                tag: process.env.EVENT_TAG,
+                commit: process.env.GITHUB_SHA,
+                release_url: process.env.RELEASE_URL,
+                release_notes: process.env.RELEASE_NOTES.slice(0, 2000),
+              },
+            };
+            (async () => {
+              for (const repo of repos) {
+                const res = await fetch(`https://api.github.com/repos/${repo}/dispatches`, {
+                  method: "POST",
+                  headers: {
+                    Authorization: `Bearer ${token}`,
+                    Accept: "application/vnd.github+json",
+                    "X-GitHub-Api-Version": "2022-11-28",
+                    "User-Agent": "payload-reusable-kit-notifier",
+                  },
+                  body: JSON.stringify(payload),
+                });
+                if (!res.ok) {
+                  const text = await res.text();
+                  throw new Error(`Dispatch to ${repo} failed (${res.status}): ${text}`);
+                }
+                console.log(`Notified ${repo} for ${payload.client_payload.tag}`);
+              }
+            })().catch((err) => {
+              console.error(err);
+              process.exit(1);
+            });
+          '

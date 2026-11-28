@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 40" fill="none">
+  <rect width="36" height="36" x="2" y="2" rx="9" fill="#0f4c81" />
+  <path d="M12 12h8a5.5 5.5 0 0 1 0 11h-4.5v5H12V12zm3.5 3.5v4H20a2 2 0 1 0 0-4h-4.5z" fill="#ffffff" />
+  <text x="48" y="26" font-family="system-ui, -apple-system, sans-serif" font-size="18" font-weight="700" fill="#0f172a">ReusableKit</text>
+</svg>

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "payload": false,
+  "entry": [
+    "scripts/*.{ts,mjs}",
+    "workers/**/*.{ts,js}",
+    "src/core/runtime/cloudflare-shims/drizzle-kit.ts",
+    "src/core/runtime/cloudflare-shims/libsql.ts",
+    "src/core/runtime/cloudflare-shims/sharp.js",
+    "src/app/**/page.tsx",
+    "src/app/**/layout.tsx",
+    "src/app/**/route.ts",
+    "src/app/**/error.tsx",
+    "src/app/**/not-found.tsx",
+    "src/app/(payload)/admin/importMap.js",
+    "src/payload.config.ts"
+  ],
+  "project": [
+    "src/**/*.{ts,tsx,js,jsx,css}",
+    "scripts/**/*.{ts,mjs}",
+    "workers/**/*.{ts,js}",
+    "!src/migrations/**",
+    "!src/payload-types.ts",
+    "!src/payload-generated-schema.ts"
+  ],
+  "ignore": [
+    "src/modules/arabic-editorial/admin/**",
+    "src/modules/micro-posts/admin/**"
+  ],
+  "ignoreDependencies": [
+    "@libsql/client",
+    "@libsql/core",
+    "@libsql/hrana-client",
+    "js-base64",
+    "promise-limit",
+    "prettier"
+  ]
+}

@@ -1,0 +1,175 @@
+name: Sync From Reusable Kit
+
+on:
+  repository_dispatch:
+    types: [kit-updated]
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Kit release tag or branch to sync (defaults to latest v* release tag)'
+        required: false
+        type: string
+  schedule:
+    - cron: '0 6 * * 1'
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  sync:
+    if: github.repository != 'AilirCareer/payload-reusable-kit'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout downstream repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.KIT_SYNC_TOKEN || secrets.GITHUB_TOKEN }}
+
+      - name: Verify KIT_SYNC_TOKEN for private upstream access
+        env:
+          KIT_SYNC_TOKEN: ${{ secrets.KIT_SYNC_TOKEN }}
+        run: |
+          if [ -z "$KIT_SYNC_TOKEN" ]; then
+            echo "::error::Missing KIT_SYNC_TOKEN secret. Add a fine-grained PAT with Contents (Read/Write) and Pull Requests (Read/Write) scoped to AilirCareer/payload-reusable-kit and this repository."
+            exit 1
+          fi
+
+      - name: Fetch reusable kit and open sync PR
+        env:
+          GH_TOKEN: ${{ secrets.KIT_SYNC_TOKEN || secrets.GITHUB_TOKEN }}
+          KIT_SYNC_TOKEN: ${{ secrets.KIT_SYNC_TOKEN }}
+          DISPATCH_TAG: ${{ github.event.client_payload.tag || '' }}
+          INPUT_REF: ${{ inputs.ref || '' }}
+          RELEASE_URL: ${{ github.event.client_payload.release_url || '' }}
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git remote remove kit-upstream 2>/dev/null || true
+          git remote add kit-upstream "https://x-access-token:${KIT_SYNC_TOKEN}@github.com/AilirCareer/payload-reusable-kit.git"
+          git fetch kit-upstream main --tags
+
+          TARGET_REF="${DISPATCH_TAG:-$INPUT_REF}"
+          if [ -z "$TARGET_REF" ]; then
+            TARGET_REF=$(git tag -l "v*" --sort=-v:refname | head -n 1 || true)
+          fi
+          if [ -z "$TARGET_REF" ]; then
+            TARGET_REF="kit-upstream/main"
+          fi
+
+          BEHIND_COUNT=$(git rev-list --count "HEAD..${TARGET_REF}")
+          if [ "$BEHIND_COUNT" -eq 0 ]; then
+            echo "Already up to date with ${TARGET_REF}."
+            exit 0
+          fi
+
+          CHANGELOG=$(git log --oneline "HEAD..${TARGET_REF}" | head -n 40)
+          DEFAULT_BRANCH=$(git remote show origin | awk '/HEAD branch/ {print $NF}')
+          SYNC_BRANCH="chore/sync-reusable-kit"
+
+          git checkout -B "$SYNC_BRANCH"
+          set +e
+          git merge --no-commit --no-ff --allow-unrelated-histories "$TARGET_REF"
+          set -e
+
+          # Restore protected project-specific files from HEAD
+          node -e '
+            const fs = require("fs");
+            const { execFileSync } = require("child_process");
+            if (fs.existsSync(".kit-sync.json")) {
+              const cfg = JSON.parse(fs.readFileSync(".kit-sync.json", "utf8"));
+              for (const p of cfg.protectedPaths || []) {
+                if (fs.existsSync(p)) {
+                  try { execFileSync("git", ["checkout", "HEAD", "--", p]); } catch {}
+                }
+              }
+            }
+          '
+
+          CONFLICTS=$(git diff --name-only --diff-filter=U)
+          if [ -n "$CONFLICTS" ]; then
+            git merge --abort || true
+            gh label create kit-update --color "0f4c81" --description "Updates from payload-reusable-kit" 2>/dev/null || true
+            ISSUE_BODY=$(TARGET_REF="$TARGET_REF" CONFLICTS="$CONFLICTS" node -e '
+              console.log([
+                `A new release of \`AilirCareer/payload-reusable-kit\` (\`${process.env.TARGET_REF}\`) is available, but automatic merging hit conflicts in:`,
+                "",
+                "```",
+                process.env.CONFLICTS,
+                "```",
+                "",
+                "Run locally to resolve cleanly:",
+                "```bash",
+                `pnpm kit:sync ${process.env.TARGET_REF}`,
+                "```",
+              ].join("\n"));
+            ')
+            gh issue create \
+              --title "chore(kit): manual conflict resolution needed for ${TARGET_REF}" \
+              --label "kit-update" \
+              --body "$ISSUE_BODY"
+            exit 0
+          fi
+
+          # Update .kit-sync.json metadata
+          TARGET_SHA=$(git rev-parse --short "$TARGET_REF")
+          TARGET_REF="$TARGET_REF" TARGET_SHA="$TARGET_SHA" node -e '
+            const fs = require("fs");
+            const cfg = JSON.parse(fs.readFileSync(".kit-sync.json", "utf8"));
+            cfg.lastSyncedTag = process.env.TARGET_REF;
+            cfg.lastSyncedCommit = process.env.TARGET_SHA;
+            cfg.lastSyncedAt = new Date().toISOString();
+            fs.writeFileSync(".kit-sync.json", JSON.stringify(cfg, null, 2) + "\n");
+          '
+
+          git add .kit-sync.json
+          git commit -m "chore(kit): sync payload-reusable-kit (${TARGET_REF})"
+
+          if command -v pnpm >/dev/null 2>&1 && [ -d node_modules ]; then
+            pnpm exec tsc --noEmit || true
+          fi
+
+          git push -u origin "$SYNC_BRANCH" --force-with-lease
+
+          gh label create kit-update --color "0f4c81" --description "Updates from payload-reusable-kit" 2>/dev/null || true
+          EXISTING_PR=$(gh pr list --head "$SYNC_BRANCH" --state open --json number --jq '.[0].number' || true)
+
+          PR_BODY=$(TARGET_REF="$TARGET_REF" RELEASE_URL="$RELEASE_URL" CHANGELOG="$CHANGELOG" node -e '
+            const lines = [
+              `Automated sync from \`AilirCareer/payload-reusable-kit\` (\`${process.env.TARGET_REF}\`).`,
+            ];
+            if (process.env.RELEASE_URL) {
+              lines.push(`Release: ${process.env.RELEASE_URL}`);
+            }
+            lines.push(
+              "",
+              "### Included Commits",
+              "```",
+              process.env.CHANGELOG || "(see diff)",
+              "```",
+              "",
+              "### Post-Merge Verification",
+              "- [ ] `pnpm install`",
+              "- [ ] `pnpm generate:types && pnpm generate:importmap`",
+              "- [ ] `pnpm exec tsc --noEmit`",
+              "- [ ] `pnpm test:int`",
+            );
+            console.log(lines.join("\n"));
+          ')
+
+          if [ -n "$EXISTING_PR" ]; then
+            gh pr edit "$EXISTING_PR" \
+              --title "chore(kit): sync payload-reusable-kit (${TARGET_REF})" \
+              --body "$PR_BODY"
+          else
+            gh pr create \
+              --base "$DEFAULT_BRANCH" \
+              --head "$SYNC_BRANCH" \
+              --title "chore(kit): sync payload-reusable-kit (${TARGET_REF})" \
+              --label "kit-update" \
+              --body "$PR_BODY"
+          fi

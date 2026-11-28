@@ -1,0 +1,182 @@
+/* ==========================================================================
+   Media Stats Filter — Quiet Editorial Controls (Native App UX)
+   ========================================================================== */
+
+.media-stats-filter {
+  margin-bottom: calc(var(--base) * 1);
+  width: 100%;
+  direction: rtl;
+  text-align: right;
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 8px;
+  }
+
+  &__card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    background-color: var(--theme-elevation-0, #ffffff);
+    border: 1px solid var(--theme-elevation-150, #e5e7eb);
+    border-radius: 8px;
+    cursor: pointer;
+    text-align: right;
+    transition: background-color 0.12s ease-out, border-color 0.12s ease-out;
+    color: var(--theme-elevation-800, #1f2937);
+    position: relative;
+    user-select: none;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+
+    &:hover {
+      background-color: var(--theme-elevation-50, #f9fafb);
+      border-color: var(--theme-elevation-250, #d1d5db);
+    }
+
+    &--active {
+      background-color: rgba(132, 25, 25, 0.04);
+      border-color: #841919;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 1px 2px rgba(0, 0, 0, 0.05);
+
+      .media-stats-filter__icon-wrap {
+        background: #841919;
+        color: #ffffff;
+      }
+
+      .media-stats-filter__label {
+        color: var(--theme-elevation-900, #111827);
+        font-weight: 700;
+      }
+    }
+  }
+
+  &__icon-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    flex-shrink: 0;
+    background: var(--theme-elevation-100, #f3f4f6);
+    color: var(--theme-elevation-600, #4b5563);
+    transition: background-color 0.12s ease-out, color 0.12s ease-out;
+  }
+
+  &__icon {
+    display: block;
+  }
+
+  &__meta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 1px;
+  }
+
+  &__label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--theme-elevation-600, #4b5563);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__count {
+    font-size: 1.15rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--theme-elevation-900, #111827);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Dark Theme */
+[data-theme='dark'] .media-stats-filter {
+  &__card {
+    background-color: var(--theme-elevation-0, #18181b);
+    border-color: var(--theme-elevation-150, #27272a);
+    color: var(--theme-elevation-800, #f4f4f5);
+
+    &:hover {
+      background-color: var(--theme-elevation-50, #202023);
+      border-color: var(--theme-elevation-250, #3f3f46);
+    }
+
+    &--active {
+      background-color: rgba(153, 27, 27, 0.12);
+      border-color: #991b1b;
+
+      .media-stats-filter__icon-wrap {
+        background: #991b1b;
+        color: #ffffff;
+      }
+
+      .media-stats-filter__label {
+        color: #ffffff;
+      }
+    }
+  }
+
+  &__icon-wrap {
+    background: var(--theme-elevation-100, #27272a);
+    color: var(--theme-elevation-500, #a1a1aa);
+  }
+
+  &__label {
+    color: var(--theme-elevation-400, #9ca3af);
+  }
+
+  &__count {
+    color: #ffffff;
+  }
+}
+
+@media (max-width: 767px) {
+  .media-stats-filter {
+    margin-bottom: 12px;
+  }
+
+  .media-stats-filter__grid {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 6px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+
+  .media-stats-filter__grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .media-stats-filter__card {
+    flex: 0 0 auto;
+    min-height: 42px;
+    padding: 6px 10px;
+    gap: 6px;
+  }
+
+  .media-stats-filter__icon-wrap {
+    width: 26px;
+    height: 26px;
+
+    svg {
+      width: 13px;
+      height: 13px;
+    }
+  }
+
+  .media-stats-filter__label {
+    font-size: 0.72rem;
+  }
+
+  .media-stats-filter__count {
+    font-size: 0.95rem;
+  }
+}

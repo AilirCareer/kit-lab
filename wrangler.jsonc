@@ -1,0 +1,40 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "payload-reusablekit",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-09-27",
+  "compatibility_flags": [
+    "nodejs_compat",
+    "nodejs_compat_populate_process_env",
+    "global_fetch_strictly_public"
+  ],
+  "alias": {
+    "sharp": "./src/core/runtime/cloudflare-shims/sharp.js",
+    "drizzle-kit": "./src/core/runtime/cloudflare-shims/drizzle-kit.ts",
+    "drizzle-kit/api": "./src/core/runtime/cloudflare-shims/drizzle-kit.ts"
+  },
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "observability": {
+    "enabled": true
+  },
+  "d1_databases": [
+    {
+      "binding": "D1",
+      "database_name": "YOUR_PROJECT_NAME",
+      "database_id": "YOUR_D1_DATABASE_ID"
+    }
+  ],
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "payload-reusablekit"
+    }
+  ],
+  "vars": {
+    "NEXT_PUBLIC_R2_PUBLIC_URL": "",
+    "R2_PUBLIC_URL": ""
+  }
+}

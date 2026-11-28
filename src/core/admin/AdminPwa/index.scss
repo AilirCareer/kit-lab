@@ -1,0 +1,86 @@
+.admin-pwa {
+  position: fixed;
+  z-index: 1000;
+  inset-inline: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+
+  @media (max-width: 767px) {
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+    z-index: 45;
+  }
+  margin-inline: auto;
+  width: min(28rem, calc(100% - 32px));
+  direction: rtl;
+  text-align: right;
+  background: var(--theme-elevation-0, #fff);
+  color: var(--theme-text, #1a1a1a);
+  border: 1px solid var(--theme-elevation-150, #e5e7eb);
+  border-radius: 16px;
+  box-shadow: 0 12px 40px rgba(106, 0, 0, 0.16);
+  padding: 16px;
+  font-family: 'Cairo', system-ui, sans-serif;
+
+  &__title {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: #6a0000;
+  }
+
+  &__text {
+    margin: 4px 0 0;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  &__row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  &__install,
+  &__update {
+    appearance: none;
+    border: 0;
+    border-radius: 12px;
+    background: #6a0000;
+    color: #fff;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 8px 16px;
+    cursor: pointer;
+  }
+
+  &__dismiss {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--theme-elevation-500, #6b7280);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    padding: 8px 4px;
+  }
+
+  &__close {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: #6a0000;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0;
+  }
+}
