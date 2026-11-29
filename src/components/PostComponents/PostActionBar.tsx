@@ -8,6 +8,7 @@ import {
   Copy,
   MessageCircle,
   Send,
+  Share2,
 } from 'lucide-react'
 import { cn } from '@/core/utilities/ui'
 import { isArticleBookmarked, toggleArticleBookmark } from '@/core/utilities/bookmarks'
@@ -25,7 +26,7 @@ export const PostActionBar: React.FC<Props> = ({
   title,
   slug = '',
   url,
-  isEnglish = false,
+  isEnglish = true,
   fontSizeLevel = 0,
   onFontSizeChange,
 }) => {
@@ -38,20 +39,20 @@ export const PostActionBar: React.FC<Props> = ({
       ? `${window.location.origin}${window.location.pathname}`
       : url || ''
 
-  // Sync initial bookmark state and listen to updates
   useEffect(() => {
     if (slug) {
       setIsBookmarked(isArticleBookmarked(slug))
     }
 
-    const handleBookmarksChanged = (e: any) => {
-      if (e.detail?.slug === slug) {
+    const handleBookmarksChanged = (e: CustomEvent<{ slug?: string; isBookmarked?: boolean }>) => {
+      if (e.detail?.slug === slug && typeof e.detail.isBookmarked === 'boolean') {
         setIsBookmarked(e.detail.isBookmarked)
       }
     }
 
-    window.addEventListener('bookmarks-changed', handleBookmarksChanged)
-    return () => window.removeEventListener('bookmarks-changed', handleBookmarksChanged)
+    window.addEventListener('bookmarks-changed', handleBookmarksChanged as EventListener)
+    return () =>
+      window.removeEventListener('bookmarks-changed', handleBookmarksChanged as EventListener)
   }, [slug])
 
   const handleBookmarkToggle = () => {
@@ -65,10 +66,10 @@ export const PostActionBar: React.FC<Props> = ({
     setBookmarkFeedback(
       isEnglish
         ? nextState
-          ? 'Saved to bookmarks'
+          ? 'Saved'
           : 'Removed'
         : nextState
-          ? 'تم الحفظ في المفضلة'
+          ? 'تم الحفظ'
           : 'تمت الإزالة',
     )
     setTimeout(() => setBookmarkFeedback(null), 2500)
@@ -83,15 +84,24 @@ export const PostActionBar: React.FC<Props> = ({
   }
 
   const handleShareWhatsApp = () => {
-    window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(title + ' ' + currentUrl)}`, '_blank')
+    window.open(
+      `https://api.whatsapp.com/send?text=${encodeURIComponent(title + ' ' + currentUrl)}`,
+      '_blank',
+    )
   }
 
   const handleShareTelegram = () => {
-    window.open(`https://t.me/share/url?url=${encodeURIComponent(currentUrl)}&text=${encodeURIComponent(title)}`, '_blank')
+    window.open(
+      `https://t.me/share/url?url=${encodeURIComponent(currentUrl)}&text=${encodeURIComponent(title)}`,
+      '_blank',
+    )
   }
 
   const handleShareX = () => {
-    window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(currentUrl)}`, '_blank')
+    window.open(
+      `https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(currentUrl)}`,
+      '_blank',
+    )
   }
 
   const fontSizeLabels: Record<number, string> = isEnglish
@@ -102,47 +112,50 @@ export const PostActionBar: React.FC<Props> = ({
         [2]: 'X-Large',
       }
     : {
-        [-1]: 'خط صغير',
-        [0]: 'خط عادي',
-        [1]: 'خط كبير',
-        [2]: 'خط عريض',
+        [-1]: 'صغير',
+        [0]: 'عادي',
+        [1]: 'كبير',
+        [2]: 'عريض',
       }
 
   return (
     <div
-      className="flex flex-wrap items-center justify-between gap-3 border-y border-border/80 py-3.5 my-6 text-xs text-muted-foreground"
+      className="my-6 flex flex-wrap items-center justify-between gap-3 border-y border-border py-3 text-xs text-muted-foreground"
       dir={isEnglish ? 'ltr' : 'rtl'}
     >
-      {/* Font Size Controls */}
       <div className="flex items-center gap-2">
         {onFontSizeChange && (
-          <div className="flex items-center rounded-xl border border-border bg-card p-1 shadow-xs">
+          <div className="flex items-center rounded-md border border-border bg-card p-0.5">
             <button
+              type="button"
               onClick={() => onFontSizeChange(-1)}
               disabled={fontSizeLevel <= -1}
               className={cn(
-                'rounded-lg px-2.5 py-1 font-bold text-foreground transition-all cursor-pointer',
+                'min-h-[36px] cursor-pointer rounded px-2.5 py-1 font-semibold text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                 fontSizeLevel <= -1
-                  ? 'opacity-40 cursor-not-allowed text-muted-foreground'
-                  : 'hover:bg-muted active:scale-95',
+                  ? 'cursor-not-allowed text-muted-foreground opacity-40'
+                  : 'hover:bg-accent',
               )}
-              title={isEnglish ? 'Decrease font size (-A)' : 'تصغير حجم الخط (-A)'}
+              aria-label={isEnglish ? 'Decrease font size' : 'تصغير حجم الخط'}
+              title={isEnglish ? 'Decrease font size' : 'تصغير حجم الخط'}
             >
               -A
             </button>
-            <div className="px-2 py-0.5 text-[11px] font-bold text-foreground/90 border-x border-border/60 min-w-[4rem] text-center">
+            <div className="min-w-[4rem] border-x border-border px-2 py-0.5 text-center text-[11px] font-medium text-foreground">
               {fontSizeLabels[fontSizeLevel] || (isEnglish ? 'Font' : 'الخط')}
             </div>
             <button
+              type="button"
               onClick={() => onFontSizeChange(1)}
               disabled={fontSizeLevel >= 2}
               className={cn(
-                'rounded-lg px-2.5 py-1 font-bold text-foreground transition-all cursor-pointer',
+                'min-h-[36px] cursor-pointer rounded px-2.5 py-1 font-semibold text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                 fontSizeLevel >= 2
-                  ? 'opacity-40 cursor-not-allowed text-muted-foreground'
-                  : 'hover:bg-muted active:scale-95',
+                  ? 'cursor-not-allowed text-muted-foreground opacity-40'
+                  : 'hover:bg-accent',
               )}
-              title={isEnglish ? 'Increase font size (+A)' : 'تكبير حجم الخط (+A)'}
+              aria-label={isEnglish ? 'Increase font size' : 'تكبير حجم الخط'}
+              title={isEnglish ? 'Increase font size' : 'تكبير حجم الخط'}
             >
               +A
             </button>
@@ -150,95 +163,92 @@ export const PostActionBar: React.FC<Props> = ({
         )}
       </div>
 
-      {/* Share, Bookmark, Print */}
-      <div className={cn('flex items-center gap-2', isEnglish ? 'ml-auto' : 'mr-auto')}>
-        {/* Share Buttons */}
-        <div className="relative">
-          <div className="flex items-center gap-1.5">
-            <button
-              onClick={handleShareWhatsApp}
-              className="rounded-xl border border-border bg-card p-2 text-foreground transition-colors hover:border-emerald-500 hover:text-emerald-600 cursor-pointer"
-              title={isEnglish ? 'Share via WhatsApp' : 'مشاركة عبر واتساب'}
-            >
-              <MessageCircle className="h-4 w-4" />
-            </button>
-            <button
-              onClick={handleShareTelegram}
-              className="rounded-xl border border-border bg-card p-2 text-foreground transition-colors hover:border-sky-500 hover:text-sky-600 cursor-pointer"
-              title={isEnglish ? 'Share via Telegram' : 'مشاركة عبر تيليجرام'}
-            >
-              <Send className="h-4 w-4" />
-            </button>
-            <button
-              onClick={handleShareX}
-              className="rounded-xl border border-border bg-card p-2 text-foreground transition-colors hover:border-foreground cursor-pointer"
-              title={isEnglish ? 'Share on X' : 'مشاركة عبر منصة X'}
-            >
-              <span className="font-mono text-xs font-black">𝕏</span>
-            </button>
-            <button
-              onClick={handleCopyLink}
-              className={cn(
-                'flex items-center gap-1.5 rounded-xl border px-3 py-1.5 font-semibold transition-colors cursor-pointer',
-                copied
-                  ? 'border-emerald-500 bg-emerald-500/10 text-emerald-600'
-                  : 'border-border bg-card hover:bg-muted text-foreground',
-              )}
-              title={isEnglish ? 'Copy link to article' : 'نسخ رابط المقال'}
-            >
-              {copied ? <Check className="h-4 w-4 text-emerald-600" /> : <Copy className="h-4 w-4" />}
-              <span>
-                {copied
-                  ? isEnglish
-                    ? 'Copied!'
-                    : 'تم النسخ!'
-                  : isEnglish
-                    ? 'Copy Link'
-                    : 'نسخ الرابط'}
-              </span>
-            </button>
-          </div>
-        </div>
+      <div className="ms-auto flex items-center gap-1.5">
+        <button
+          type="button"
+          onClick={handleShareWhatsApp}
+          className="grid h-10 w-10 cursor-pointer place-items-center rounded-md border border-border bg-card text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          aria-label={isEnglish ? 'Share via WhatsApp' : 'مشاركة عبر واتساب'}
+          title={isEnglish ? 'Share via WhatsApp' : 'مشاركة عبر واتساب'}
+        >
+          <MessageCircle className="h-4 w-4" />
+        </button>
+        <button
+          type="button"
+          onClick={handleShareTelegram}
+          className="grid h-10 w-10 cursor-pointer place-items-center rounded-md border border-border bg-card text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          aria-label={isEnglish ? 'Share via Telegram' : 'مشاركة عبر تيليجرام'}
+          title={isEnglish ? 'Share via Telegram' : 'مشاركة عبر تيليجرام'}
+        >
+          <Send className="h-4 w-4" />
+        </button>
+        <button
+          type="button"
+          onClick={handleShareX}
+          className="grid h-10 w-10 cursor-pointer place-items-center rounded-md border border-border bg-card text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          aria-label={isEnglish ? 'Share on X' : 'مشاركة عبر X'}
+          title={isEnglish ? 'Share on X' : 'مشاركة عبر X'}
+        >
+          <Share2 className="h-4 w-4" />
+        </button>
+        <button
+          type="button"
+          onClick={handleCopyLink}
+          className={cn(
+            'flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-md border px-3 py-1.5 font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+            copied
+              ? 'border-success bg-success/10 text-foreground'
+              : 'border-border bg-card text-foreground hover:bg-accent',
+          )}
+          aria-label={isEnglish ? 'Copy link' : 'نسخ الرابط'}
+        >
+          {copied ? <Check className="h-4 w-4 text-success" /> : <Copy className="h-4 w-4" />}
+          <span>
+            {copied
+              ? isEnglish
+                ? 'Copied'
+                : 'تم النسخ'
+              : isEnglish
+                ? 'Copy link'
+                : 'نسخ الرابط'}
+          </span>
+        </button>
 
-        {/* Bookmark */}
         <div className="relative flex items-center">
           <button
+            type="button"
             onClick={handleBookmarkToggle}
             className={cn(
-              'flex items-center gap-1.5 rounded-xl border p-2 font-semibold transition-all cursor-pointer',
+              'grid h-10 w-10 cursor-pointer place-items-center rounded-md border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
               isBookmarked
-                ? 'border-amber-500 bg-amber-500/10 text-amber-600 dark:text-amber-400 shadow-xs'
-                : 'border-border bg-card hover:bg-muted text-foreground',
+                ? 'border-primary bg-primary text-primary-foreground'
+                : 'border-border bg-card text-foreground hover:bg-accent',
             )}
-            title={
+            aria-label={
               isEnglish
                 ? isBookmarked
-                  ? 'Saved to bookmarks (click to remove)'
-                  : 'Bookmark for later reading'
+                  ? 'Remove bookmark'
+                  : 'Bookmark article'
                 : isBookmarked
-                  ? 'تم الحفظ في المفضلة (اضغط للإزالة)'
-                  : 'حفظ في المفضلة للقراءة لاحقاً'
+                  ? 'إزالة من المفضلة'
+                  : 'حفظ في المفضلة'
             }
           >
-            <Bookmark className={cn('h-4 w-4', isBookmarked && 'fill-current text-amber-500')} />
+            <Bookmark className={cn('h-4 w-4', isBookmarked && 'fill-current')} />
           </button>
 
           {bookmarkFeedback && (
-            <span
-              className={cn(
-                'absolute -top-8 whitespace-nowrap rounded-lg bg-foreground px-2 py-1 text-[10px] font-bold text-background shadow-md animate-fadeIn z-20',
-                isEnglish ? 'left-0' : 'right-0',
-              )}
-            >
+            <span className="absolute -top-8 start-0 z-20 whitespace-nowrap rounded bg-foreground px-2 py-1 text-[10px] font-medium text-background shadow-sm">
               {bookmarkFeedback}
             </span>
           )}
         </div>
 
-        {/* Print */}
         <button
+          type="button"
           onClick={() => window.print()}
-          className="rounded-xl border border-border bg-card p-2 text-foreground transition-colors hover:bg-muted cursor-pointer hidden sm:flex"
+          className="hidden h-10 w-10 cursor-pointer place-items-center rounded-md border border-border bg-card text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:grid"
+          aria-label={isEnglish ? 'Print article' : 'طباعة المقال'}
           title={isEnglish ? 'Print article' : 'طباعة المقال'}
         >
           <Printer className="h-4 w-4" />
@@ -247,4 +257,3 @@ export const PostActionBar: React.FC<Props> = ({
     </div>
   )
 }
-

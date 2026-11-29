@@ -2,7 +2,8 @@
 
 import React from 'react'
 import Link from 'next/link'
-import { ArrowUpRight } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
+import { tLabel } from '@/core/i18n'
 import { BlockHeader } from '../shared/BlockHeader'
 import {
   excerptClampClass,
@@ -22,13 +23,14 @@ export const MinimalListStyle: React.FC<StyleComponentProps> = (props) => {
     showReadCta = true,
     excerptLines = '3',
     dateStyle = 'long',
-    ctaLabel = 'اقرأ',
+    ctaLabel,
   } = props
 
   const { scrollRef, scroll } = useScrollNav(320)
+  const resolvedCta = ctaLabel || tLabel('Read', 'اقرأ')
 
   return (
-    <section className="border-y border-border py-10" dir="rtl" lang="ar">
+    <section className="border-y border-border py-10">
       <BlockHeader {...props} onPrev={() => scroll('prev')} onNext={() => scroll('next')} />
 
       <div
@@ -45,7 +47,7 @@ export const MinimalListStyle: React.FC<StyleComponentProps> = (props) => {
           return (
             <article
               key={post.id}
-              className="group flex w-[280px] shrink-0 snap-start flex-col justify-between border-s-2 border-border/80 py-2 ps-6 transition-all duration-300 hover:border-primary sm:w-[320px]"
+              className="group flex w-[280px] shrink-0 snap-start flex-col justify-between border-s-2 border-border py-2 ps-6 transition-all duration-300 hover:border-primary sm:w-[320px]"
             >
               <div>
                 <span className="mb-2 block text-3xl font-black text-muted-foreground/40 transition-colors group-hover:text-primary">
@@ -59,7 +61,12 @@ export const MinimalListStyle: React.FC<StyleComponentProps> = (props) => {
                 )}
 
                 <h3 className="mb-3 line-clamp-2 text-lg font-bold text-foreground transition-colors group-hover:text-primary">
-                  <Link href={`/posts/${post.slug}`}>{post.title}</Link>
+                  <Link
+                    href={`/posts/${post.slug}`}
+                    className="rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    {post.title}
+                  </Link>
                 </h3>
 
                 {showExcerpt && post.meta?.description && (
@@ -71,15 +78,15 @@ export const MinimalListStyle: React.FC<StyleComponentProps> = (props) => {
                 )}
               </div>
 
-              <div className="mt-6 flex items-center justify-between text-xs text-muted-foreground">
+              <div className="mt-5 flex items-center justify-between text-xs text-muted-foreground">
                 {date && <span>{date}</span>}
                 {showReadCta && (
                   <Link
                     href={`/posts/${post.slug}`}
-                    className="inline-flex items-center gap-1 font-medium text-foreground group-hover:text-primary"
+                    className="inline-flex min-h-[44px] items-center gap-1 rounded-md px-2 font-medium text-foreground transition-colors group-hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
-                    {ctaLabel || 'اقرأ'}
-                    <ArrowUpRight className="h-3.5 w-3.5 scale-x-[-1]" />
+                    <span>{resolvedCta}</span>
+                    <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" />
                   </Link>
                 )}
               </div>

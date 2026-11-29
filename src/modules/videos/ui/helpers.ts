@@ -1,5 +1,6 @@
 import type { Media, Video, VideoSeries } from '@/payload-types'
 import { OCCASIONS_OPTIONS } from '@/modules/videos/Collections/Videos/constants'
+import { tLabel } from '@/core/i18n'
 import {
   buildDownloadFilename,
   formatResolutionSuffix,
@@ -235,7 +236,7 @@ export function getVideoDownloadVariants(video: Video): VideoDownloadOption[] {
     const downloadFilename = buildDownloadFilename(video.title, video.quality, video.resolution)
     options.push({
       quality: qual,
-      label: `الجودة الأصلية (${qual})`,
+      label: tLabel(`Original (${qual})`, `الجودة الأصلية (${qual})`),
       badge: video.quality || undefined,
       url: `/api/videos/download?id=${encodedId}`,
       directUrl: mp4Url,
@@ -326,7 +327,7 @@ export function formatVideoDualDate(video: Video): {
     try {
       const d = new Date(dateStr)
       if (!isNaN(d.getTime())) {
-        gregorian = d.toLocaleDateString('ar-BH', {
+        gregorian = d.toLocaleDateString(tLabel('en-US', 'ar-BH'), {
           year: 'numeric',
           month: 'long',
           day: 'numeric',

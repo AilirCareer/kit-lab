@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import React from 'react'
-import { Layers, ArrowLeft, ArrowRight, BookOpen, MessageSquare, Palette, Scroll, Image as ImageIcon, Twitter } from 'lucide-react'
+import { Layers, ArrowRight, BookOpen, MessageSquare, Palette, Scroll, Image as ImageIcon } from 'lucide-react'
 import type { Category } from '@/payload-types'
 import { getCategoryPath } from '../../core/utilities/getCategoryPath'
 import { audioArchiveHref, isAudioCategory } from '@/modules/audio/lib/isAudioCategory'
@@ -22,7 +22,6 @@ function getCategoryIcon(slug?: string | null) {
   if (slug === 'des') return Palette
   if (slug === 'pfp' || slug === 'fp') return Scroll
   if (slug === 'pic') return ImageIcon
-  if (slug === 'tweets' || slug === 'tweet') return Twitter
   return Layers
 }
 
@@ -46,12 +45,7 @@ export const SubcategoryGrid: React.FC<Props> = ({
     return (
       <div className={cn('container', className)} dir={isEnglish ? 'ltr' : 'rtl'}>
         <div className="flex flex-wrap items-center gap-2">
-          <span
-            className={cn(
-              'text-xs font-bold text-muted-foreground',
-              isEnglish ? 'mr-2' : 'ml-2',
-            )}
-          >
+          <span className="me-2 text-xs font-semibold text-muted-foreground">
             {isEnglish ? 'Subcategories:' : 'التصنيفات الفرعية:'}
           </span>
           {categories.map((child) => {
@@ -61,9 +55,9 @@ export const SubcategoryGrid: React.FC<Props> = ({
               <Link
                 key={child.id}
                 href={href}
-                className="flex items-center gap-1.5 rounded-xl border border-border bg-card px-3.5 py-1.5 text-xs font-semibold text-foreground transition-all hover:border-[#6a0000]/40 hover:bg-[#6a0000]/10 hover:text-[#6a0000] dark:hover:text-red-400"
+                className="flex min-h-[36px] items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <Icon className="h-3.5 w-3.5 opacity-70" />
+                <Icon className="h-3.5 w-3.5 text-muted-foreground" />
                 <span>{child.title}</span>
               </Link>
             )
@@ -81,7 +75,7 @@ export const SubcategoryGrid: React.FC<Props> = ({
         className={cn(
           'grid gap-4',
           isHub
-            ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6'
+            ? 'grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3'
             : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4',
         )}
       >
@@ -94,37 +88,26 @@ export const SubcategoryGrid: React.FC<Props> = ({
               <Link
                 href={href}
                 className={cn(
-                  'group relative flex flex-col justify-between border border-border/80 bg-card transition-all duration-300 hover:-translate-y-1 hover:border-[#6a0000]/40 hover:shadow-lg hover:shadow-[#6a0000]/5 dark:hover:border-red-500/40',
-                  isHub ? 'rounded-2xl p-6 min-h-36' : 'rounded-2xl p-4.5 min-h-24',
+                  'group relative flex flex-col justify-between rounded-xl border border-border bg-card transition-colors hover:border-foreground/25 hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                  isHub ? 'min-h-36 p-6' : 'min-h-24 p-4',
                 )}
               >
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#6a0000]/10 text-[#6a0000] dark:bg-red-400/10 dark:text-red-400 group-hover:scale-110 group-hover:bg-[#6a0000] group-hover:text-white dark:group-hover:bg-red-500 transition-all duration-200">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-border bg-muted text-foreground transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
                       <Icon className="h-5 w-5" />
                     </div>
-                    <div>
-                      <span
-                        className={cn(
-                          'font-bold text-foreground group-hover:text-[#6a0000] dark:group-hover:text-red-400 transition-colors block',
-                          isHub ? 'text-lg' : 'text-base',
-                        )}
-                      >
-                        {child.title}
-                      </span>
-                    </div>
+                    <span className={cn('block font-semibold text-foreground', isHub ? 'text-lg' : 'text-base')}>
+                      {child.title}
+                    </span>
                   </div>
-                  <div className="h-8 w-8 shrink-0 flex items-center justify-center rounded-full bg-muted/60 text-muted-foreground group-hover:bg-[#6a0000]/10 group-hover:text-[#6a0000] dark:group-hover:text-red-400 transition-colors">
-                    {isEnglish ? (
-                      <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                    ) : (
-                      <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
-                    )}
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground transition-colors group-hover:text-foreground">
+                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5" />
                   </div>
                 </div>
 
                 {isHub && child.description ? (
-                  <p className="mt-3 text-xs text-muted-foreground line-clamp-2 leading-relaxed">
+                  <p className="mt-3 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
                     {child.description}
                   </p>
                 ) : null}
@@ -136,4 +119,3 @@ export const SubcategoryGrid: React.FC<Props> = ({
     </div>
   )
 }
-

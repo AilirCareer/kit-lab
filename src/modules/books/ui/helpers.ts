@@ -1,3 +1,5 @@
+import { siteConfig } from '@/config/site.config'
+import { tLabel } from '@/core/i18n'
 import type { Book, Media } from '@/payload-types'
 import {
   getBookCategories,
@@ -40,9 +42,11 @@ export const getBookReaderMode = (book: Book): 'images' | 'pdf' | 'none' => {
 export const formatBookFileSize = (bytes?: number | null): string | null => {
   if (!bytes || typeof bytes !== 'number' || bytes <= 0) return null
   if (bytes < 1024 * 1024) {
-    return `${(bytes / 1024).toFixed(1)} ك.ب`
+    const val = (bytes / 1024).toFixed(1)
+    return tLabel(`${val} KB`, `${val} ك.ب`)
   }
-  return `${(bytes / (1024 * 1024)).toFixed(1)} م.ب`
+  const val = (bytes / (1024 * 1024)).toFixed(1)
+  return tLabel(`${val} MB`, `${val} م.ب`)
 }
 
 export const getBookFileSize = (book: Book): string | null => {
@@ -58,7 +62,8 @@ export const formatBookDate = (dateString?: string | null): string => {
   try {
     const d = new Date(dateString)
     if (isNaN(d.getTime())) return ''
-    return d.toLocaleDateString('ar-BH', {
+    const locale = siteConfig.locale.defaultLanguage === 'ar' ? 'ar-BH' : 'en-US'
+    return d.toLocaleDateString(locale, {
       year: 'numeric',
       month: 'long',
       day: 'numeric',
@@ -71,11 +76,11 @@ export const formatBookDate = (dateString?: string | null): string => {
 export const getBookModeLabel = (mode: 'images' | 'pdf' | 'none'): string => {
   switch (mode) {
     case 'pdf':
-      return 'نسخة PDF إلكترونية'
+      return tLabel('PDF Document', 'نسخة PDF إلكترونية')
     case 'images':
-      return 'ألبوم صفحات مصورة'
+      return tLabel('Scanned Pages', 'ألبوم صفحات مصورة')
     default:
-      return 'إصدار مطبوع'
+      return tLabel('Print Edition', 'إصدار مطبوع')
   }
 }
 

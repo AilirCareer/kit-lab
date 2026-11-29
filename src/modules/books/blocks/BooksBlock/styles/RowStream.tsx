@@ -2,7 +2,8 @@
 
 import React from 'react'
 import Link from 'next/link'
-import { Download, ArrowLeft } from 'lucide-react'
+import { Download, ArrowRight } from 'lucide-react'
+import { tLabel } from '@/core/i18n'
 import { BlockHeader } from '../../../../../blocks/portal/PostsBlock/shared/BlockHeader'
 import { PaginationControls } from '../../../../../blocks/portal/PostsBlock/shared/PaginationControls'
 import { BookCover } from '../shared/BookCover'
@@ -20,7 +21,7 @@ export const RowStreamStyle: React.FC<StyleComponentProps> = (props) => {
     showCoverImage = true,
     showDescription = true,
     showDownloadCta = true,
-    downloadCtaLabel = 'تحميل الكتاب (PDF)',
+    downloadCtaLabel = tLabel('Download PDF', 'تحميل الكتاب (PDF)'),
     enablePagination = true,
     paginationType = 'loadMore',
   } = props
@@ -39,10 +40,10 @@ export const RowStreamStyle: React.FC<StyleComponentProps> = (props) => {
   if (!booksList || booksList.length === 0) return null
 
   return (
-    <section className="py-8" dir="rtl" lang="ar">
+    <section className="py-8">
       <BlockHeader {...props} />
 
-      <div className="divide-y divide-border/60 border-y border-border/60">
+      <div className="divide-y divide-border border-y border-border">
         {booksList.map((book) => {
           const cover = getBookCoverImage(book)
           const pdfUrl = getBookPdfUrl(book)
@@ -62,13 +63,13 @@ export const RowStreamStyle: React.FC<StyleComponentProps> = (props) => {
                   showCoverImage={showCoverImage}
                   variant="flat"
                   size="200px"
-                  className="w-full transition-transform duration-500 group-hover:-translate-y-1"
+                  className="w-full transition-transform duration-300 group-hover:-translate-y-1"
                 />
               </div>
 
               <div className="flex min-w-0 flex-1 flex-col gap-3">
                 {categories[0] && (
-                  <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                     {categories[0]}
                   </span>
                 )}
@@ -76,14 +77,14 @@ export const RowStreamStyle: React.FC<StyleComponentProps> = (props) => {
                 <h3 className="text-xl font-bold leading-snug text-foreground transition-colors group-hover:text-primary sm:text-2xl">
                   <Link
                     href={href}
-                    className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                    className="rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     {book.title}
                   </Link>
                 </h3>
 
                 {showDescription && book.description && (
-                  <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground line-clamp-2">
+                  <p className="max-w-2xl line-clamp-2 text-sm leading-relaxed text-muted-foreground">
                     {book.description}
                   </p>
                 )}
@@ -94,12 +95,12 @@ export const RowStreamStyle: React.FC<StyleComponentProps> = (props) => {
                       href={pdfUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 text-sm font-bold text-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2"
+                      className="inline-flex min-h-[40px] items-center gap-2 rounded-lg px-1 text-sm font-semibold text-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <Download className="h-4 w-4" aria-hidden />
-                      <span>{downloadCtaLabel || 'تحميل (PDF)'}</span>
-                      <ArrowLeft
-                        className="h-3.5 w-3.5 opacity-0 transition-all group-hover:opacity-100 group-hover:-translate-x-0.5"
+                      <span>{downloadCtaLabel || tLabel('Download PDF', 'تحميل (PDF)')}</span>
+                      <ArrowRight
+                        className="h-3.5 w-3.5 opacity-0 transition-all group-hover:translate-x-0.5 group-hover:opacity-100 rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
                         aria-hidden
                       />
                     </a>
@@ -122,6 +123,8 @@ export const RowStreamStyle: React.FC<StyleComponentProps> = (props) => {
         hasPrevPage={hasPrev}
         isLoadingMore={isLoadingMore}
         onLoadMore={handleLoadMore}
+        loadMoreLabel={tLabel('Load more books', 'عرض المزيد من الكتب')}
+        itemNoun={tLabel('books', 'كتاب')}
       />
     </section>
   )

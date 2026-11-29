@@ -26,8 +26,8 @@ export const HubCategoryLayout: React.FC<CategoryLayoutProps> = ({
       {showChildren ? (
         <div className="mb-16">
           <div className="container mb-6">
-            <h2 className="text-2xl font-bold text-foreground flex items-center gap-2">
-              <Compass className="h-6 w-6 text-red-600" />
+            <h2 className="flex items-center gap-2 text-2xl font-bold text-foreground">
+              <Compass className="h-5 w-5 text-muted-foreground" />
               <span>
                 {isEnglish
                   ? `Explore Topics in ${category.title}`
@@ -42,8 +42,8 @@ export const HubCategoryLayout: React.FC<CategoryLayoutProps> = ({
       {posts.docs.length > 0 ? (
         <>
           <div className="container mb-6 border-b border-border pb-4">
-            <h2 className="text-2xl font-bold text-foreground flex items-center gap-2">
-              <Newspaper className="h-5 w-5 text-red-600" />
+            <h2 className="flex items-center gap-2 text-2xl font-bold text-foreground">
+              <Newspaper className="h-5 w-5 text-muted-foreground" />
               <span>{isEnglish ? 'Latest Published Articles' : 'أحدث المواد المنشورة'}</span>
             </h2>
           </div>
@@ -65,4 +65,3 @@ export const HubCategoryLayout: React.FC<CategoryLayoutProps> = ({
     </div>
   )
 }
-

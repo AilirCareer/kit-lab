@@ -21,15 +21,13 @@ export const DefaultCategoryLayout: React.FC<CategoryLayoutProps> = ({
 
   return (
     <div className="pt-6 pb-24" dir={isEnglish ? 'ltr' : 'rtl'} lang={isEnglish ? 'en' : 'ar'}>
-      {/* Category Hero */}
       <CategoryHero category={category} isEnglish={isEnglish} totalPosts={posts.totalDocs} />
 
-      {/* Subcategories (if any exist) */}
       {showChildren ? (
         <div className="mb-10">
           <div className="container mb-4">
-            <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
-              <Layers className="h-4 w-4 text-[#6a0000] dark:text-red-400" />
+            <h2 className="flex items-center gap-2 text-lg font-semibold text-foreground">
+              <Layers className="h-4 w-4 text-muted-foreground" />
               <span>{isEnglish ? 'Subcategories' : 'التصنيفات الفرعية'}</span>
             </h2>
           </div>
@@ -37,10 +35,8 @@ export const DefaultCategoryLayout: React.FC<CategoryLayoutProps> = ({
         </div>
       ) : null}
 
-      {/* Articles Grid */}
       <CollectionArchive isEnglish={isEnglish} posts={posts.docs} />
 
-      {/* Pagination */}
       <div className="container mt-12">
         {posts.totalPages > 1 && posts.page ? (
           <Suspense fallback={null}>
@@ -56,4 +52,3 @@ export const DefaultCategoryLayout: React.FC<CategoryLayoutProps> = ({
     </div>
   )
 }
-

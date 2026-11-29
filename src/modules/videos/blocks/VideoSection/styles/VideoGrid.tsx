@@ -7,6 +7,7 @@ import { VideoEmbed } from '../shared/VideoEmbed'
 import { SectionHeader } from '../shared/SectionHeader'
 import { youtubeThumbUrl } from '../shared/youtube'
 import type { NormalizedVideo, VideoSectionDisplayProps } from '../shared/types'
+import { tLabel } from '@/core/i18n'
 import { cn } from '@/core/utilities/ui'
 
 const Thumb: React.FC<{ video: NormalizedVideo }> = ({ video }) => {
@@ -33,7 +34,7 @@ const Thumb: React.FC<{ video: NormalizedVideo }> = ({ video }) => {
     )
   }
 
-  return <div className="absolute inset-0 bg-gradient-to-br from-slate-800 to-slate-950" />
+  return <div className="absolute inset-0 bg-muted" />
 }
 
 const getAspectClass = (aspectRatio?: string | null) => {
@@ -83,7 +84,9 @@ export const VideoGridStyle: React.FC<VideoSectionDisplayProps> = (props) => {
 
   const handleShare = useCallback(() => {
     if (typeof window !== 'undefined' && active) {
-      const shareUrl = active.videoUrl || (active.youtubeId ? `https://youtube.com/watch?v=${active.youtubeId}` : window.location.href)
+      const shareUrl =
+        active.videoUrl ||
+        (active.youtubeId ? `https://youtube.com/watch?v=${active.youtubeId}` : window.location.href)
       navigator.clipboard.writeText(shareUrl).then(() => {
         setCopied(true)
         setTimeout(() => setCopied(false), 2000)
@@ -103,7 +106,7 @@ export const VideoGridStyle: React.FC<VideoSectionDisplayProps> = (props) => {
   }, [active, handleNext, handlePrev])
 
   return (
-    <section className="py-8" dir="rtl" lang="ar">
+    <section className="py-8">
       <SectionHeader
         {...props}
         categories={categories}
@@ -111,42 +114,43 @@ export const VideoGridStyle: React.FC<VideoSectionDisplayProps> = (props) => {
         onSelectCategory={setSelectedCategory}
       />
 
-      <div className={cn(
-        'grid gap-5 sm:grid-cols-2',
-        aspectRatio === '9:16' ? 'lg:grid-cols-4' : 'lg:grid-cols-3'
-      )}>
+      <div
+        className={cn(
+          'grid gap-5 sm:grid-cols-2',
+          aspectRatio === '9:16' ? 'lg:grid-cols-4' : 'lg:grid-cols-3',
+        )}
+      >
         {filteredVideos.map((video) => (
           <button
             key={video.id}
             type="button"
             onClick={() => setActive(video)}
-            className="group overflow-hidden rounded-3xl border border-border bg-card text-start transition-all duration-300 hover:border-primary/50 hover:shadow-2xl hover:-translate-y-1"
+            className="group overflow-hidden rounded-3xl border border-border bg-card text-start text-card-foreground transition-colors duration-200 hover:border-foreground/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <div className={cn('relative overflow-hidden bg-muted', aspectClass)}>
               <Thumb video={video} />
               <span className="absolute inset-0 flex items-center justify-center bg-black/20 transition-colors group-hover:bg-black/35">
-                <span className="relative flex h-13 w-13 items-center justify-center rounded-full bg-white/95 text-slate-950 shadow-xl backdrop-blur-md transition-transform duration-300 group-hover:scale-110">
-                  <span className="absolute inset-0 rounded-full bg-white/50 animate-ping opacity-75 group-hover:opacity-100" />
-                  <Play className="relative ms-0.5 h-5 w-5 fill-current" />
+                <span className="flex h-12 w-12 items-center justify-center rounded-full border border-white/25 bg-black/75 text-white transition-transform duration-200 group-hover:scale-105 group-hover:bg-primary group-hover:text-primary-foreground">
+                  <Play className="ms-0.5 h-5 w-5 fill-current rtl:rotate-180" />
                 </span>
               </span>
               {video.duration && (
-                <span className="absolute bottom-2 end-2 rounded-md bg-black/75 backdrop-blur-xs px-2 py-0.5 text-[11px] font-semibold text-white">
+                <span className="absolute bottom-2 end-2 rounded-md bg-black/80 px-2 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-white">
                   {video.duration}
                 </span>
               )}
             </div>
-            <div className="p-4.5">
+            <div className="p-4">
               {video.categoryBadge && (
                 <span className="mb-1.5 inline-block text-[11px] font-semibold tracking-wide text-primary">
                   {video.categoryBadge}
                 </span>
               )}
-              <h3 className="line-clamp-2 text-base font-bold tracking-tight text-foreground group-hover:text-primary">
+              <h3 className="line-clamp-2 text-base font-bold tracking-tight text-card-foreground group-hover:text-primary">
                 {video.title}
               </h3>
               {video.description && (
-                <p className="mt-1.5 line-clamp-2 text-sm text-muted-foreground leading-relaxed">
+                <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
                   {video.description}
                 </p>
               )}
@@ -158,36 +162,36 @@ export const VideoGridStyle: React.FC<VideoSectionDisplayProps> = (props) => {
       {/* Lightbox Modal */}
       {active && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-md transition-all duration-300"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
           role="dialog"
           aria-modal="true"
           aria-label={active.title}
           onClick={() => setActive(null)}
         >
           <div
-            className="relative w-full max-w-5xl overflow-hidden rounded-3xl bg-slate-950 shadow-2xl border border-slate-800"
+            className="relative w-full max-w-5xl overflow-hidden rounded-3xl border border-border bg-card text-card-foreground shadow-md"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header / Actions Bar */}
-            <div className="flex items-center justify-between border-b border-white/10 px-4 py-3 text-white">
-              <span className="text-xs font-semibold text-white/70">
+            <div className="flex items-center justify-between border-b border-border px-4 py-3">
+              <span className="font-mono text-xs font-semibold tabular-nums text-muted-foreground">
                 {activeIndex + 1} / {filteredVideos.length}
               </span>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={handleShare}
-                  className="flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs text-white hover:bg-white/20 transition-all"
-                  title="مشاركة الرابط"
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-border bg-muted px-3.5 py-1.5 text-xs font-semibold text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  title={tLabel('Share link', 'مشاركة الرابط')}
                 >
-                  {copied ? <Check className="h-4 w-4 text-emerald-400" /> : <Share2 className="h-4 w-4" />}
-                  <span>{copied ? 'تم النسخ' : 'مشاركة'}</span>
+                  {copied ? <Check className="h-4 w-4 text-primary" /> : <Share2 className="h-4 w-4" />}
+                  <span>{copied ? tLabel('Copied', 'تم النسخ') : tLabel('Share', 'مشاركة')}</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setActive(null)}
-                  className="rounded-full bg-white/10 p-2 text-white hover:bg-white/20 transition-all"
-                  aria-label="إغلاق"
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-muted text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  aria-label={tLabel('Close', 'إغلاق')}
                 >
                   <X className="h-5 w-5" />
                 </button>
@@ -209,33 +213,37 @@ export const VideoGridStyle: React.FC<VideoSectionDisplayProps> = (props) => {
                   <button
                     type="button"
                     onClick={handlePrev}
-                    className="absolute start-3 top-1/2 -translate-y-1/2 z-20 rounded-full bg-black/60 p-3 text-white backdrop-blur-md transition-transform hover:scale-110 hover:bg-black/90"
-                    aria-label="السابق"
+                    className="absolute start-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/75 text-white transition-colors hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    aria-label={tLabel('Previous', 'السابق')}
                   >
-                    <ChevronRight className="h-6 w-6" />
+                    <ChevronLeft className="h-6 w-6 rtl:rotate-180" />
                   </button>
                   <button
                     type="button"
                     onClick={handleNext}
-                    className="absolute end-3 top-1/2 -translate-y-1/2 z-20 rounded-full bg-black/60 p-3 text-white backdrop-blur-md transition-transform hover:scale-110 hover:bg-black/90"
-                    aria-label="التالي"
+                    className="absolute end-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/75 text-white transition-colors hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    aria-label={tLabel('Next', 'التالي')}
                   >
-                    <ChevronLeft className="h-6 w-6" />
+                    <ChevronRight className="h-6 w-6 rtl:rotate-180" />
                   </button>
                 </>
               )}
             </div>
 
             {/* Video Details */}
-            <div className="p-5 text-start text-white">
+            <div className="p-5 text-start">
               {active.categoryBadge && (
-                <span className="mb-1 inline-block rounded-full bg-primary/20 px-2.5 py-0.5 text-xs font-semibold text-primary">
+                <span className="mb-1 inline-block rounded-full border border-border bg-muted px-2.5 py-0.5 text-xs font-semibold text-foreground">
                   {active.categoryBadge}
                 </span>
               )}
-              <h3 className="text-xl font-bold tracking-tight">{active.title}</h3>
+              <h3 className="text-xl font-bold tracking-tight text-card-foreground">
+                {active.title}
+              </h3>
               {active.description && (
-                <p className="mt-2 text-sm text-white/75 leading-relaxed">{active.description}</p>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                  {active.description}
+                </p>
               )}
             </div>
           </div>

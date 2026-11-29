@@ -5,6 +5,7 @@ import React, { useState } from 'react'
 import type { Media as MediaType } from '@/payload-types'
 import { Media } from '@/components/Media'
 import { ImageLightbox, type LightboxImage } from '@/modules/galleries/components/ImageLightbox'
+import { tLabel } from '@/core/i18n'
 import { isLightboxImageResource } from '@/core/utilities/isLightboxImage'
 import { cn } from '@/core/utilities/ui'
 
@@ -15,10 +16,9 @@ type Props = {
 
 function tileClass(className?: string) {
   return cn(
-    'group relative block w-full overflow-hidden rounded-2xl bg-muted text-start outline-none appearance-none border-0 p-0',
-    'shadow-sm ring-1 ring-black/5 transition-all duration-500',
-    'hover:shadow-xl hover:shadow-black/10 hover:ring-[#6a0000]/40',
-    'focus-visible:ring-2 focus-visible:ring-[#6a0000] cursor-zoom-in',
+    'group relative block w-full overflow-hidden rounded-2xl border border-border bg-muted p-0 text-start appearance-none transition-colors',
+    'hover:border-foreground/30',
+    'cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
     className,
   )
 }
@@ -34,7 +34,11 @@ const GalleryTile: React.FC<{
   <button
     type="button"
     onClick={onOpen}
-    aria-label={image.alt ? `عرض ${image.alt}` : 'عرض الصورة'}
+    aria-label={
+      image.alt
+        ? tLabel(`View ${image.alt}`, `عرض ${image.alt}`)
+        : tLabel('View image', 'عرض الصورة')
+    }
     className={tileClass(className)}
   >
     <Media
@@ -107,7 +111,7 @@ export const ArticleGallery: React.FC<Props> = ({ items, className }) => {
           images={images}
           index={openIndex}
           onClose={() => setOpenIndex(null)}
-          label="معرض الصور"
+          label={tLabel('Photo gallery', 'معرض الصور')}
         />
       )}
     </div>

@@ -2,7 +2,7 @@
 
 import React from 'react'
 import { Download } from 'lucide-react'
-import { Media } from '@/components/Media'
+import { tLabel } from '@/core/i18n'
 import { BlockHeader } from '../../../../../blocks/portal/PostsBlock/shared/BlockHeader'
 import { PaginationControls } from '../../../../../blocks/portal/PostsBlock/shared/PaginationControls'
 import { BookCover } from '../shared/BookCover'
@@ -21,7 +21,7 @@ export const SpotlightShowcaseStyle: React.FC<StyleComponentProps> = (props) => 
     showCoverImage = true,
     showDescription = true,
     showDownloadCta = true,
-    downloadCtaLabel = 'تحميل الكتاب (PDF)',
+    downloadCtaLabel = tLabel('Download PDF', 'تحميل الكتاب (PDF)'),
     enablePagination = true,
     paginationType = 'loadMore',
   } = props
@@ -47,35 +47,13 @@ export const SpotlightShowcaseStyle: React.FC<StyleComponentProps> = (props) => 
   const leadCategories = leadBook ? getBookCategoryTitles(leadBook) : []
 
   return (
-    <section className="py-8" dir="rtl" lang="ar">
+    <section className="py-8">
       <BlockHeader {...props} />
 
       {leadBook && (
-        <div className="relative mb-12 overflow-hidden rounded-3xl border border-border/60 bg-zinc-950 text-white shadow-2xl">
-          {/* Blurred cover backdrop */}
-          {showCoverImage && leadCover && (
-            <div className="pointer-events-none absolute inset-0" aria-hidden>
-              <Media
-                resource={leadCover}
-                fill
-                size="100vw"
-                pictureClassName="absolute inset-0 h-full w-full"
-                imgClassName="object-cover scale-110 opacity-40 blur-2xl"
-                className="absolute inset-0 h-full w-full"
-              />
-              <div className="absolute inset-0 bg-gradient-to-l from-zinc-950 via-zinc-950/85 to-zinc-950/40" />
-              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_80%_20%,_rgba(245,200,120,0.12),_transparent_50%)]" />
-            </div>
-          )}
-          {(!showCoverImage || !leadCover) && (
-            <div
-              className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_70%_0%,_rgba(245,200,120,0.15),_transparent_55%),linear-gradient(to_bottom,_#18181b,_#09090b)]"
-              aria-hidden
-            />
-          )}
-
-          <div className="relative z-10 flex flex-col items-center gap-10 p-8 sm:p-12 lg:flex-row lg:items-center">
-            <div className="w-52 shrink-0 transition-transform duration-500 hover:-translate-y-1 hover:rotate-[-1deg] sm:w-60">
+        <div className="mb-12 rounded-2xl border border-border bg-card text-card-foreground shadow-sm">
+          <div className="flex flex-col items-center gap-8 p-6 sm:p-10 lg:flex-row lg:items-center lg:gap-12">
+            <div className="w-48 shrink-0 sm:w-56">
               <BookCover
                 cover={leadCover}
                 title={leadBook.title}
@@ -88,28 +66,28 @@ export const SpotlightShowcaseStyle: React.FC<StyleComponentProps> = (props) => 
             </div>
 
             <div className="flex-1 space-y-5 text-center lg:text-start">
-              <div className="flex flex-wrap items-center justify-center gap-2.5 lg:justify-start">
-                <span className="inline-flex items-center rounded-full border border-amber-400/30 bg-amber-400/15 px-3 py-1 text-xs font-bold text-amber-200">
-                  <span>كتاب مميز</span>
+              <div className="flex flex-wrap items-center justify-center gap-2 lg:justify-start">
+                <span className="inline-flex items-center rounded-full border border-border bg-secondary px-3 py-1 text-xs font-semibold text-secondary-foreground">
+                  {tLabel('Featured book', 'كتاب مميز')}
                 </span>
                 {leadCategories[0] && (
-                  <span className="rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-semibold text-white/80">
+                  <span className="rounded-full border border-border bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">
                     {leadCategories[0]}
                   </span>
                 )}
               </div>
 
-              <h3 className="text-3xl font-black leading-tight text-white sm:text-4xl lg:text-5xl">
+              <h3 className="text-2xl font-bold leading-tight text-foreground sm:text-3xl lg:text-4xl">
                 <Link
                   href={leadHref || '#'}
-                  className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+                  className="rounded-sm hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   {leadBook.title}
                 </Link>
               </h3>
 
               {showDescription && leadBook.description && (
-                <p className="max-w-2xl text-sm leading-relaxed text-zinc-300 line-clamp-3 sm:text-base">
+                <p className="max-w-2xl line-clamp-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
                   {leadBook.description}
                 </p>
               )}
@@ -120,10 +98,10 @@ export const SpotlightShowcaseStyle: React.FC<StyleComponentProps> = (props) => 
                     href={leadPdfUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2.5 rounded-xl bg-white px-6 py-3 text-sm font-bold text-zinc-950 shadow-lg transition-all hover:bg-amber-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-bold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <Download className="h-4 w-4" aria-hidden />
-                    <span>{downloadCtaLabel || 'تحميل (PDF)'}</span>
+                    <span>{downloadCtaLabel || tLabel('Download PDF', 'تحميل (PDF)')}</span>
                   </a>
                 </div>
               )}
@@ -141,7 +119,7 @@ export const SpotlightShowcaseStyle: React.FC<StyleComponentProps> = (props) => 
 
             return (
               <article key={book.id} className="group flex flex-col">
-                <div className="mb-3 transition-transform duration-500 group-hover:-translate-y-1">
+                <div className="mb-3 transition-transform duration-300 group-hover:-translate-y-1">
                   <BookCover
                     cover={cover}
                     title={book.title}
@@ -152,10 +130,10 @@ export const SpotlightShowcaseStyle: React.FC<StyleComponentProps> = (props) => 
                     className="w-full"
                   />
                 </div>
-                <h4 className="text-sm font-bold leading-snug text-foreground transition-colors group-hover:text-primary line-clamp-2">
+                <h4 className="line-clamp-2 text-sm font-bold leading-snug text-foreground transition-colors group-hover:text-primary">
                   <Link
                     href={href}
-                    className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                    className="rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     {book.title}
                   </Link>
@@ -165,10 +143,10 @@ export const SpotlightShowcaseStyle: React.FC<StyleComponentProps> = (props) => 
                     href={pdfUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                    className="mt-2 inline-flex min-h-[40px] items-center gap-1.5 self-start rounded-md px-1 text-xs font-semibold text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
-                    <Download className="h-3 w-3" aria-hidden />
-                    <span>تحميل</span>
+                    <Download className="h-3.5 w-3.5" aria-hidden />
+                    <span>{tLabel('Download', 'تحميل')}</span>
                   </a>
                 )}
               </article>
@@ -188,6 +166,8 @@ export const SpotlightShowcaseStyle: React.FC<StyleComponentProps> = (props) => 
         hasPrevPage={hasPrev}
         isLoadingMore={isLoadingMore}
         onLoadMore={handleLoadMore}
+        loadMoreLabel={tLabel('Load more books', 'عرض المزيد من الكتب')}
+        itemNoun={tLabel('books', 'كتاب')}
       />
     </section>
   )

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Editorial Categories Cell — Quiet Stone Neutral Hierarchy (Unslop Pass 2)
+   Editorial Categories Cell — Pure-Neutral Stone Hierarchy
    ========================================================================== */
 
 .categories-cell {
@@ -11,7 +11,7 @@
   vertical-align: middle;
 
   &--empty {
-    color: var(--theme-elevation-400, #9ca3af);
+    color: var(--theme-elevation-400);
     font-size: 0.85rem;
     font-weight: 500;
   }
@@ -33,23 +33,23 @@
     line-height: 1.3;
     letter-spacing: normal;
     white-space: nowrap;
-    background: var(--theme-elevation-100, #f3f4f6);
-    color: var(--theme-elevation-700, #374151);
-    border: 1px solid var(--theme-elevation-200, #e5e7eb);
+    background: var(--theme-elevation-100);
+    color: var(--theme-elevation-700);
+    border: 1px solid var(--theme-elevation-200);
     transition: background 0.12s ease-out, border-color 0.12s ease-out, color 0.12s ease-out;
     cursor: default;
     user-select: none;
 
     &:hover {
-      background: var(--theme-elevation-150, #e5e7eb);
-      border-color: var(--theme-elevation-300, #d1d5db);
-      color: var(--theme-elevation-900, #111827);
+      background: var(--theme-elevation-150);
+      border-color: var(--theme-elevation-300);
+      color: var(--theme-elevation-900);
     }
 
     &--more {
       background: transparent;
-      color: var(--theme-elevation-500, #6b7280);
-      border: 1px dashed var(--theme-elevation-250, #d1d5db);
+      color: var(--theme-elevation-500);
+      border: 1px dashed var(--theme-elevation-250);
       font-size: 0.7rem;
       padding: 2px 6px;
       border-radius: 6px;
@@ -66,29 +66,6 @@
     overflow: hidden;
     text-overflow: ellipsis;
     max-width: 150px;
-  }
-}
-
-/* Dark Mode Overrides */
-[data-theme='dark'] {
-  .categories-cell {
-    &__badge {
-      background: var(--theme-elevation-100, #1f1f23);
-      color: var(--theme-elevation-700, #d4d4d8);
-      border-color: var(--theme-elevation-200, #2e2e33);
-
-      &:hover {
-        background: var(--theme-elevation-150, #27272b);
-        border-color: var(--theme-elevation-300, #3f3f46);
-        color: var(--theme-elevation-900, #fafafa);
-      }
-
-      &--more {
-        background: transparent;
-        color: var(--theme-elevation-500, #a1a1aa);
-        border-color: var(--theme-elevation-200, #3f3f46);
-      }
-    }
   }
 }
 

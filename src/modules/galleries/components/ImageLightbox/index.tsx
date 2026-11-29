@@ -6,6 +6,7 @@ import { ChevronLeft, ChevronRight, X } from 'lucide-react'
 
 import type { Media as MediaType } from '@/payload-types'
 import { Media } from '@/components/Media'
+import { isRtlLocale, tLabel } from '@/core/i18n'
 import { isLightboxImageResource } from '@/core/utilities/isLightboxImage'
 import { cn } from '@/core/utilities/ui'
 
@@ -28,7 +29,7 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
   images,
   index,
   onClose,
-  label = 'عرض الصورة',
+  label,
 }) => {
   const [activeIndex, setActiveIndex] = useState(index)
   const stripRef = useRef<HTMLDivElement>(null)
@@ -36,6 +37,7 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
 
   const count = images.length
   const active = images[activeIndex] || images[0]
+  const resolvedLabel = label || tLabel('View image', 'عرض الصورة')
 
   useEffect(() => {
     setMounted(true)
@@ -56,10 +58,11 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
   }, [count])
 
   useEffect(() => {
+    const rtl = isRtlLocale()
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose()
-      if (event.key === 'ArrowLeft') goNext()
-      if (event.key === 'ArrowRight') goPrev()
+      if (event.key === 'ArrowLeft') (rtl ? goNext : goPrev)()
+      if (event.key === 'ArrowRight') (rtl ? goPrev : goNext)()
     }
 
     const previousOverflow = document.body.style.overflow
@@ -82,15 +85,15 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[60] flex flex-col bg-black/95 backdrop-blur-xl"
+      className="fixed inset-0 z-[60] flex flex-col bg-black/95 text-white"
       role="dialog"
       aria-modal="true"
-      aria-label={active.alt || label}
+      aria-label={active.alt || resolvedLabel}
       onClick={onClose}
     >
       <div className="relative flex shrink-0 items-center justify-between px-4 py-3 sm:px-6">
         {count > 1 ? (
-          <span className="rounded-full border border-white/10 bg-white/10 px-3 py-1 text-xs font-semibold text-white/80 backdrop-blur-md">
+          <span className="rounded-full border border-white/15 bg-black/60 px-3 py-1 font-mono text-xs font-semibold tabular-nums text-white/90">
             {activeIndex + 1} / {count}
           </span>
         ) : (
@@ -99,8 +102,8 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
         <button
           type="button"
           onClick={onClose}
-          className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white backdrop-blur-md transition-colors hover:bg-white/20"
-          aria-label="إغلاق"
+          className="flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-black/60 text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          aria-label={tLabel('Close', 'إغلاق')}
         >
           <X className="h-5 w-5" />
         </button>
@@ -112,7 +115,7 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
       >
         <Media
           resource={active.resource}
-          imgClassName="h-auto max-h-[90vh] w-auto max-w-full rounded-lg object-contain shadow-2xl"
+          imgClassName="h-auto max-h-[90vh] w-auto max-w-full rounded-lg object-contain"
           size="100vw"
         />
 
@@ -121,18 +124,18 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
             <button
               type="button"
               onClick={goPrev}
-              className="absolute start-3 top-1/2 z-20 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white backdrop-blur-md transition-all hover:scale-105 hover:bg-white/20 sm:start-4"
-              aria-label="السابق"
+              className="absolute start-3 top-1/2 z-20 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/60 text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:start-4"
+              aria-label={tLabel('Previous', 'السابق')}
             >
-              <ChevronRight className="h-6 w-6" />
+              <ChevronLeft className="h-6 w-6 rtl:rotate-180" />
             </button>
             <button
               type="button"
               onClick={goNext}
-              className="absolute end-3 top-1/2 z-20 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white backdrop-blur-md transition-all hover:scale-105 hover:bg-white/20 sm:end-4"
-              aria-label="التالي"
+              className="absolute end-3 top-1/2 z-20 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/60 text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:end-4"
+              aria-label={tLabel('Next', 'التالي')}
             >
-              <ChevronLeft className="h-6 w-6" />
+              <ChevronRight className="h-6 w-6 rtl:rotate-180" />
             </button>
           </>
         )}
@@ -140,12 +143,12 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
 
       {(count > 1 || active.alt) && (
         <div
-          className="shrink-0 border-t border-white/10 bg-black/40 px-4 py-4 backdrop-blur-md sm:px-6"
+          className="shrink-0 border-t border-white/15 bg-black/80 px-4 py-4 sm:px-6"
           onClick={(event) => event.stopPropagation()}
         >
           <div className="mx-auto flex max-w-5xl flex-col gap-4">
             {active.alt ? (
-              <p className="text-start text-sm leading-relaxed text-white/80">{active.alt}</p>
+              <p className="text-start text-sm leading-relaxed text-white/85">{active.alt}</p>
             ) : null}
 
             {count > 1 && (
@@ -162,12 +165,12 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
                       type="button"
                       data-thumb={image.id}
                       onClick={() => setActiveIndex(imageIndex)}
-                      aria-label={image.alt || 'صورة'}
+                      aria-label={image.alt || tLabel('Photo', 'صورة')}
                       aria-current={isActive}
                       className={cn(
-                        'relative h-16 w-16 shrink-0 overflow-hidden rounded-lg transition-all sm:h-20 sm:w-20',
+                        'relative h-16 w-16 shrink-0 overflow-hidden rounded-lg transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-20 sm:w-20',
                         isActive
-                          ? 'ring-2 ring-[#c70000] ring-offset-2 ring-offset-black'
+                          ? 'ring-2 ring-white ring-offset-2 ring-offset-black'
                           : 'opacity-50 hover:opacity-100',
                       )}
                     >
@@ -231,9 +234,11 @@ export const MediaLightboxButton: React.FC<MediaLightboxButtonProps> = ({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        aria-label={resource.alt || label || 'عرض الصورة بالحجم الأصلي'}
+        aria-label={
+          resource.alt || label || tLabel('View full-size image', 'عرض الصورة بالحجم الأصلي')
+        }
         className={cn(
-          'group cursor-zoom-in border-0 bg-transparent p-0 text-start outline-none focus-visible:ring-2 focus-visible:ring-[#6a0000]',
+          'group cursor-zoom-in border-0 bg-transparent p-0 text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
           fill && 'absolute inset-0 h-full w-full',
           className,
         )}

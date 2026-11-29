@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import { Calendar, Camera, Images, Layers, MapPin, Search, X } from 'lucide-react'
 
 import type { Gallery } from '@/payload-types'
+import { tLabel } from '@/core/i18n'
 import { getOccasionLabel } from '@/modules/videos/ui/helpers'
 import {
   COVERAGE_TYPE_LABELS,
@@ -70,23 +71,23 @@ export const GalleriesArchive: React.FC<GalleriesArchiveProps> = ({
   )
 
   return (
-    <div dir="rtl" className="space-y-6">
+    <div className="space-y-6">
       {/* Filter Toolbar */}
       {showFilters && (
-        <div className="rounded-2xl border border-border/80 bg-card p-4 sm:p-5 space-y-4">
+        <div className="space-y-4 rounded-2xl border border-border bg-card p-4 text-card-foreground sm:p-5">
           {availableCoverageTypes.length > 0 && (
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() => navigateWithFilters({ type: 'all' })}
                 className={cn(
-                  'rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors',
+                  'min-h-[40px] rounded-full px-3.5 py-2 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                   activeType === 'all' || !activeType
-                    ? 'bg-[#6a0000] text-white'
-                    : 'border border-border/70 bg-background text-muted-foreground hover:border-[#6a0000]/40 hover:text-foreground',
+                    ? 'bg-primary text-primary-foreground'
+                    : 'border border-border bg-background text-muted-foreground hover:bg-accent hover:text-accent-foreground',
                 )}
               >
-                الكل
+                {tLabel('All', 'الكل')}
               </button>
               {availableCoverageTypes.map((ct) => {
                 const isSelected = activeType === ct.value
@@ -96,10 +97,10 @@ export const GalleriesArchive: React.FC<GalleriesArchiveProps> = ({
                     type="button"
                     onClick={() => navigateWithFilters({ type: ct.value })}
                     className={cn(
-                      'rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors',
+                      'min-h-[40px] rounded-full px-3.5 py-2 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                       isSelected
-                        ? 'bg-[#6a0000] text-white'
-                        : 'border border-border/70 bg-background text-muted-foreground hover:border-[#6a0000]/40 hover:text-foreground',
+                        ? 'bg-primary text-primary-foreground'
+                        : 'border border-border bg-background text-muted-foreground hover:bg-accent hover:text-accent-foreground',
                     )}
                   >
                     {ct.label}
@@ -121,10 +122,14 @@ export const GalleriesArchive: React.FC<GalleriesArchiveProps> = ({
                 type="search"
                 value={inputQuery}
                 onChange={(e) => setInputQuery(e.target.value)}
-                placeholder="ابحث في عناوين التغطيات والمناسبات..."
-                className="w-full rounded-xl border border-border/80 bg-background py-2.5 pr-10 pl-9 text-sm text-foreground outline-none transition-colors focus:border-[#6a0000]"
+                placeholder={tLabel(
+                  'Search coverage titles and occasions...',
+                  'ابحث في عناوين التغطيات والمناسبات...',
+                )}
+                aria-label={tLabel('Search galleries', 'بحث في التغطيات المصورة')}
+                className="min-h-[44px] w-full rounded-xl border border-border bg-background py-2.5 ps-10 pe-11 text-sm text-foreground transition-colors focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               />
-              <Search className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Search className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               {inputQuery && (
                 <button
                   type="button"
@@ -132,8 +137,8 @@ export const GalleriesArchive: React.FC<GalleriesArchiveProps> = ({
                     setInputQuery('')
                     if (searchQuery) navigateWithFilters({ q: '' })
                   }}
-                  aria-label="مسح البحث"
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                  aria-label={tLabel('Clear search', 'مسح البحث')}
+                  className="absolute end-1 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -145,10 +150,10 @@ export const GalleriesArchive: React.FC<GalleriesArchiveProps> = ({
                 <select
                   value={activeOccasion}
                   onChange={(e) => navigateWithFilters({ occasion: e.target.value })}
-                  aria-label="تصفية حسب المناسبة"
-                  className="rounded-xl border border-border/80 bg-background px-3 py-2.5 text-xs font-medium text-foreground outline-none focus:border-[#6a0000] sm:text-sm"
+                  aria-label={tLabel('Filter by occasion', 'تصفية حسب المناسبة')}
+                  className="min-h-[44px] rounded-xl border border-border bg-background px-3 py-2 text-xs font-medium text-foreground focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm"
                 >
-                  <option value="">كل المناسبات</option>
+                  <option value="">{tLabel('All occasions', 'كل المناسبات')}</option>
                   {availableOccasions.map((occ) => (
                     <option key={occ.value} value={occ.value}>
                       {occ.label}
@@ -161,13 +166,13 @@ export const GalleriesArchive: React.FC<GalleriesArchiveProps> = ({
                 <select
                   value={activeYear}
                   onChange={(e) => navigateWithFilters({ year: e.target.value })}
-                  aria-label="تصفية حسب السنة الهجرية"
-                  className="rounded-xl border border-border/80 bg-background px-3 py-2.5 text-xs font-medium tabular-nums text-foreground outline-none focus:border-[#6a0000] sm:text-sm"
+                  aria-label={tLabel('Filter by Hijri year', 'تصفية حسب السنة الهجرية')}
+                  className="min-h-[44px] rounded-xl border border-border bg-background px-3 py-2 text-xs font-medium tabular-nums text-foreground focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm"
                 >
-                  <option value="">كل السنوات الهجرية</option>
+                  <option value="">{tLabel('All Hijri years', 'كل السنوات الهجرية')}</option>
                   {availableYears.map((yr) => (
                     <option key={yr} value={String(yr)}>
-                      {yr} هـ
+                      {tLabel(String(yr), `${yr} هـ`)}
                     </option>
                   ))}
                 </select>
@@ -175,9 +180,9 @@ export const GalleriesArchive: React.FC<GalleriesArchiveProps> = ({
 
               <button
                 type="submit"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#6a0000] px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#820000] sm:text-sm"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm"
               >
-                بحث
+                {tLabel('Search', 'بحث')}
               </button>
 
               {hasActiveFilters && (
@@ -187,19 +192,27 @@ export const GalleriesArchive: React.FC<GalleriesArchiveProps> = ({
                     setInputQuery('')
                     router.push('/galleries')
                   }}
-                  className="inline-flex items-center gap-1 rounded-xl border border-border/80 bg-muted/60 px-3 py-2.5 text-xs font-medium text-muted-foreground hover:text-foreground"
+                  className="inline-flex min-h-[44px] items-center gap-1 rounded-xl border border-border bg-muted px-3 py-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <X className="h-3.5 w-3.5" />
-                  <span>إعادة ضبط</span>
+                  <span>{tLabel('Reset', 'إعادة ضبط')}</span>
                 </button>
               )}
             </div>
           </form>
 
           {typeof totalDocs === 'number' && (
-            <div className="border-t border-border/50 pt-3 text-xs text-muted-foreground tabular-nums">
-              عرض <strong className="text-foreground">{galleries.length}</strong> من أصل{' '}
-              <strong className="text-foreground">{totalDocs}</strong> ألبوماً مصوراً
+            <div className="border-t border-border pt-3 text-xs tabular-nums text-muted-foreground">
+              {tLabel(
+                <>
+                  Showing <strong className="text-foreground">{galleries.length}</strong> of{' '}
+                  <strong className="text-foreground">{totalDocs}</strong> photo albums
+                </>,
+                <>
+                  عرض <strong className="text-foreground">{galleries.length}</strong> من أصل{' '}
+                  <strong className="text-foreground">{totalDocs}</strong> ألبوماً مصوراً
+                </>,
+              )}
             </div>
           )}
         </div>
@@ -207,11 +220,16 @@ export const GalleriesArchive: React.FC<GalleriesArchiveProps> = ({
 
       {/* Empty State */}
       {galleries.length === 0 ? (
-        <div className="rounded-2xl border border-border/80 bg-card px-6 py-14 text-center">
-          <Images className="mx-auto mb-3 h-10 w-10 text-muted-foreground/50" />
-          <h2 className="text-base font-bold text-foreground">لا توجد تغطيات مصورة مطابقة</h2>
+        <div className="rounded-2xl border border-border bg-card px-6 py-14 text-center text-card-foreground">
+          <Images className="mx-auto mb-3 h-10 w-10 text-muted-foreground/60" />
+          <h2 className="text-base font-bold text-foreground">
+            {tLabel('No matching photo galleries', 'لا توجد تغطيات مصورة مطابقة')}
+          </h2>
           <p className="mt-1.5 text-sm text-muted-foreground">
-            جرّب تغيير الفلاتر أو مسح كلمة البحث لعرض جميع الألبومات.
+            {tLabel(
+              'Try changing filters or clearing your search query to view all albums.',
+              'جرّب تغيير الفلاتر أو مسح كلمة البحث لعرض جميع الألبومات.',
+            )}
           </p>
           {hasActiveFilters && (
             <button
@@ -220,9 +238,9 @@ export const GalleriesArchive: React.FC<GalleriesArchiveProps> = ({
                 setInputQuery('')
                 router.push('/galleries')
               }}
-              className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[#6a0000] px-4 py-2 text-xs font-bold text-white hover:bg-[#820000]"
+              className="mt-4 inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              عرض جميع الألبومات
+              {tLabel('Show all galleries', 'عرض جميع الألبومات')}
             </button>
           )}
         </div>
@@ -243,9 +261,12 @@ export const GalleriesArchive: React.FC<GalleriesArchiveProps> = ({
             return (
               <article
                 key={gallery.id}
-                className="group flex flex-col overflow-hidden rounded-2xl border border-border/80 bg-card transition-colors hover:border-[#6a0000]/45"
+                className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-card text-card-foreground transition-colors hover:border-foreground/30"
               >
-                <Link href={href} className="relative aspect-[16/10] w-full overflow-hidden bg-muted">
+                <Link
+                  href={href}
+                  className="relative aspect-[16/10] w-full overflow-hidden bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
                   {coverUrl ? (
                     /* eslint-disable-next-line @next/next/no-img-element */
                     <img
@@ -255,22 +276,22 @@ export const GalleriesArchive: React.FC<GalleriesArchiveProps> = ({
                       loading="lazy"
                     />
                   ) : (
-                    <div className="grid h-full w-full place-items-center text-muted-foreground/50">
+                    <div className="grid h-full w-full place-items-center text-muted-foreground/60">
                       <Images className="h-12 w-12" />
                     </div>
                   )}
 
                   {/* Photo Count Overlay Badge */}
                   {count > 0 && (
-                    <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-black/75 px-3 py-1 text-xs font-bold tabular-nums text-white backdrop-blur-xs">
+                    <span className="absolute end-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-black/75 px-3 py-1 text-xs font-bold tabular-nums text-white">
                       <Camera className="h-3.5 w-3.5" />
-                      <span>{count} صورة</span>
+                      <span>{tLabel(`${count} photos`, `${count} صورة`)}</span>
                     </span>
                   )}
 
                   {/* Coverage Type Badge */}
                   {coverageLabel && (
-                    <span className="absolute top-3 right-3 rounded-full bg-[#6a0000]/90 px-3 py-1 text-[11px] font-bold text-white backdrop-blur-xs">
+                    <span className="absolute start-3 top-3 rounded-full bg-primary px-3 py-1 text-[11px] font-bold text-primary-foreground">
                       {coverageLabel}
                     </span>
                   )}
@@ -291,8 +312,13 @@ export const GalleriesArchive: React.FC<GalleriesArchiveProps> = ({
                     )}
                   </div>
 
-                  <h2 className="line-clamp-2 text-base font-bold leading-snug text-foreground group-hover:text-[#6a0000] dark:group-hover:text-red-400 transition-colors">
-                    <Link href={href}>{gallery.title}</Link>
+                  <h2 className="line-clamp-2 text-base font-bold leading-snug text-foreground transition-colors group-hover:text-primary">
+                    <Link
+                      href={href}
+                      className="rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      {gallery.title}
+                    </Link>
                   </h2>
 
                   {gallery.excerpt && (
@@ -301,8 +327,8 @@ export const GalleriesArchive: React.FC<GalleriesArchiveProps> = ({
                     </p>
                   )}
 
-                  <div className="mt-auto flex items-center justify-between gap-2 border-t border-border/50 pt-3 mt-4 text-xs text-muted-foreground">
-                    <div className="flex items-center gap-2 min-w-0">
+                  <div className="mt-auto flex items-center justify-between gap-2 border-t border-border pt-3 text-xs text-muted-foreground">
+                    <div className="flex min-w-0 items-center gap-2">
                       {gallery.location ? (
                         <span className="inline-flex items-center gap-1 truncate">
                           <MapPin className="h-3.5 w-3.5 shrink-0 opacity-70" />
@@ -314,9 +340,9 @@ export const GalleriesArchive: React.FC<GalleriesArchiveProps> = ({
                     </div>
 
                     {hasBundle && (
-                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#6a0000]/10 px-2 py-0.5 text-[11px] font-semibold text-[#6a0000] dark:bg-red-400/15 dark:text-red-300">
+                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-border bg-muted px-2 py-0.5 text-[11px] font-semibold text-foreground">
                         <Layers className="h-3 w-3" />
-                        <span>مرفقات</span>
+                        <span>{tLabel('Attachments', 'مرفقات')}</span>
                       </span>
                     )}
                   </div>

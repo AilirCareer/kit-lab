@@ -1,7 +1,7 @@
 .title-cell-link {
   font-weight: 700;
   font-size: 0.88rem;
-  color: var(--theme-elevation-900, #111827);
+  color: var(--theme-elevation-900);
   text-decoration: none;
   transition: all 0.15s ease-in-out;
   line-height: 1.45;
@@ -14,7 +14,7 @@
   cursor: pointer;
 
   &:hover {
-    color: var(--theme-brand-500, #8b1e1e);
+    color: var(--theme-brand-500);
     text-decoration: none;
   }
 }
@@ -22,26 +22,12 @@
 .title-cell-text {
   font-weight: 600;
   font-size: 0.88rem;
-  color: var(--theme-elevation-600, #4b5563);
+  color: var(--theme-elevation-600);
   line-height: 1.45;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-}
-
-[data-theme='dark'] {
-  .title-cell-link {
-    color: var(--theme-elevation-900, #f4f4f5);
-
-    &:hover {
-      color: #fca5a5;
-    }
-  }
-
-  .title-cell-text {
-    color: var(--theme-elevation-600, #a1a1aa);
-  }
 }
 
 @media (max-width: 767px) {

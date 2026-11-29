@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useEffect, useRef } from 'react'
+import { tLabel } from '@/core/i18n'
 import { youtubeEmbedUrl } from './youtube'
 
 type VideoEmbedProps = {
@@ -118,7 +119,7 @@ export const VideoEmbed: React.FC<VideoEmbedProps> = ({
 
   return (
     <div className="absolute inset-0 flex items-center justify-center bg-muted text-sm text-muted-foreground">
-      لا يوجد مصدر فيديو
+      {tLabel('No video source available', 'لا يوجد مصدر فيديو')}
     </div>
   )
 }

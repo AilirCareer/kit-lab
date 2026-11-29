@@ -12,6 +12,7 @@ import {
   RotateCcw,
   Trash2,
   X,
+  Zap,
 } from 'lucide-react'
 import {
   extractHlsAndRegularFromDataTransfer,
@@ -531,7 +532,7 @@ export const VideoBulkUpload: React.FC = () => {
   }, [rows])
 
   return (
-    <div className="video-bulk-upload" dir="rtl">
+    <div className="video-bulk-upload">
       <input
         ref={folderInputRef}
         type="file"
@@ -607,7 +608,7 @@ export const VideoBulkUpload: React.FC = () => {
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 gap: 10,
-                color: '#b91c1c',
+                color: 'var(--theme-error-700)',
                 fontSize: '0.88rem',
               }}
             >
@@ -624,7 +625,7 @@ export const VideoBulkUpload: React.FC = () => {
 
           {inspecting ? (
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.9rem' }}>
-              <Loader2 size={16} className="video-bulk-upload__spin" color="#6a0000" />
+              <Loader2 size={16} className="video-bulk-upload__spin" color="var(--theme-brand-600)" />
               <span>جارٍ فحص المجلدات ومطابقة العناوين مع الفيديوهات الحالية…</span>
             </div>
           ) : null}
@@ -717,32 +718,32 @@ export const VideoBulkUpload: React.FC = () => {
               ) : null}
 
               {!isQueueRunning && !hasAnyUploaded && rows.length > 0 ? (
-                <div style={{ display: 'flex', gap: '8px', padding: '10px 16px', background: 'var(--theme-elevation-50, #141414)', borderBottom: '1px solid var(--theme-border-color, #27272a)', alignItems: 'center', flexWrap: 'wrap' }}>
-                  <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--theme-elevation-600, #a1a1aa)' }}>إجراء جماعي سريع:</span>
+                <div style={{ display: 'flex', gap: '8px', padding: '10px 16px', background: 'var(--theme-elevation-50)', borderBottom: '1px solid var(--theme-border-color)', alignItems: 'center', flexWrap: 'wrap' }}>
+                  <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--theme-elevation-600)' }}>إجراء جماعي سريع:</span>
                   <button
                     type="button"
-                    style={{ padding: '5px 12px', fontSize: '11px', fontWeight: 700, borderRadius: '6px', background: 'rgba(245, 158, 11, 0.15)', color: '#d97706', border: '1px solid rgba(245, 158, 11, 0.35)', cursor: 'pointer' }}
+                    style={{ padding: '5px 12px', fontSize: '11px', fontWeight: 700, borderRadius: '6px', background: 'var(--theme-warning-100)', color: 'var(--theme-warning-700)', border: '1px solid var(--theme-warning-200)', cursor: 'pointer' }}
                     onClick={() => setAllActionMode('smart')}
                   >
                     تخطي المرفوعة مسبقاً (تلقائي)
                   </button>
                   <button
                     type="button"
-                    style={{ padding: '5px 12px', fontSize: '11px', fontWeight: 700, borderRadius: '6px', background: 'rgba(16, 185, 129, 0.15)', color: '#10b981', border: '1px solid rgba(16, 185, 129, 0.35)', cursor: 'pointer' }}
+                    style={{ padding: '5px 12px', fontSize: '11px', fontWeight: 700, borderRadius: '6px', background: 'var(--theme-success-100)', color: 'var(--theme-success-700)', border: '1px solid var(--theme-success-200)', cursor: 'pointer' }}
                     onClick={() => setAllActionMode('create')}
                   >
                     تعيين الكل كـ «إنشاء جديد» ✓
                   </button>
                   <button
                     type="button"
-                    style={{ padding: '5px 12px', fontSize: '11px', fontWeight: 700, borderRadius: '6px', background: 'rgba(59, 130, 246, 0.15)', color: '#3b82f6', border: '1px solid rgba(59, 130, 246, 0.35)', cursor: 'pointer' }}
+                    style={{ padding: '5px 12px', fontSize: '11px', fontWeight: 700, borderRadius: '6px', background: 'color-mix(in srgb, var(--theme-brand-600) 12%, transparent)', color: 'var(--theme-brand-600)', border: '1px solid color-mix(in srgb, var(--theme-brand-600) 30%, transparent)', cursor: 'pointer' }}
                     onClick={() => setAllActionMode('replace')}
                   >
                     تعيين الكل كـ «استبدال»
                   </button>
                   <button
                     type="button"
-                    style={{ padding: '5px 12px', fontSize: '11px', fontWeight: 700, borderRadius: '6px', background: 'rgba(107, 114, 128, 0.15)', color: '#9ca3af', border: '1px solid rgba(107, 114, 128, 0.35)', cursor: 'pointer' }}
+                    style={{ padding: '5px 12px', fontSize: '11px', fontWeight: 700, borderRadius: '6px', background: 'var(--theme-elevation-100)', color: 'var(--theme-elevation-700)', border: '1px solid var(--theme-elevation-250)', cursor: 'pointer' }}
                     onClick={() => setAllActionMode('skip')}
                   >
                     تعيين الكل كـ «تخطي»
@@ -803,7 +804,7 @@ export const VideoBulkUpload: React.FC = () => {
 
                           <td>
                             {row.validationError ? (
-                              <span style={{ color: '#b91c1c', fontSize: '0.8rem' }}>
+                              <span style={{ color: 'var(--theme-error-700)', fontSize: '0.8rem' }}>
                                 {row.validationError}
                               </span>
                             ) : (
@@ -818,14 +819,15 @@ export const VideoBulkUpload: React.FC = () => {
                                     <span
                                       className="video-bulk-upload__q-tag"
                                       style={{
-                                        background: '#e0f2fe',
-                                        color: '#0369a1',
-                                        borderColor: '#bae6fd',
+                                        background: 'var(--theme-success-100)',
+                                        color: 'var(--theme-success-700)',
+                                        border: '1px solid var(--theme-success-200)',
                                         fontWeight: 600,
                                       }}
                                       title="فهارس التحميل السريع متوفرة (.remux.bin)"
                                     >
-                                      ⚡ Remux
+                                      <Zap size={11} style={{ display: 'inline', verticalAlign: 'middle', marginInlineEnd: 2 }} />
+                                      Remux
                                     </span>
                                   ) : null}
                                 </div>
@@ -838,7 +840,7 @@ export const VideoBulkUpload: React.FC = () => {
 
                           <td>
                             {row.validationError ? (
-                              <span style={{ color: '#9ca3af' }}>—</span>
+                              <span style={{ color: 'var(--theme-elevation-450)' }}>—</span>
                             ) : !isQueueRunning && row.status === 'review' ? (
                               <select
                                 className="video-bulk-upload__select"
@@ -884,7 +886,7 @@ export const VideoBulkUpload: React.FC = () => {
                                       display: 'inline-flex',
                                       alignItems: 'center',
                                       gap: 3,
-                                      color: 'var(--theme-brand-primary, #0f4c81)',
+                                      color: 'var(--theme-brand-600)',
                                       textDecoration: 'none',
                                     }}
                                   >
@@ -941,7 +943,7 @@ export const VideoBulkUpload: React.FC = () => {
                                         display: 'inline-flex',
                                         alignItems: 'center',
                                         gap: 3,
-                                        color: 'var(--theme-brand-primary, #0f4c81)',
+                                        color: 'var(--theme-brand-600)',
                                         textDecoration: 'none',
                                       }}
                                     >

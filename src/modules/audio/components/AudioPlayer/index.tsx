@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation'
 import { Pause, Play } from 'lucide-react'
 
 import { AudioSeek, useAudio } from '@/modules/audio/provider'
+import { tLabel } from '@/core/i18n'
 import { cn } from '@/core/utilities/ui'
 
 type Props = {
@@ -32,28 +33,27 @@ export const AudioPlayer: React.FC<Props> = ({
   const start = () => {
     play({
       src,
-      title: title || 'تسجيل صوتي',
+      title: title || tLabel('Audio recording', 'تسجيل صوتي'),
       href: href || pathname,
     })
   }
 
   return (
     <div
-      dir="rtl"
       className={cn(
-        'flex items-center gap-3 rounded-2xl border border-border/80 bg-card shadow-sm',
+        'flex items-center gap-3 rounded-2xl border border-border bg-card text-card-foreground shadow-sm',
         compact ? 'p-3' : 'my-6 p-4 sm:p-5',
-        active && 'border-[#6a0000]/35',
+        active && 'border-primary/40',
         className,
       )}
     >
       <button
         type="button"
         onClick={start}
-        aria-label={isPlaying ? 'إيقاف' : 'تشغيل'}
+        aria-label={isPlaying ? tLabel('Pause', 'إيقاف') : tLabel('Play', 'تشغيل')}
         className={cn(
-          'flex shrink-0 items-center justify-center rounded-full bg-[#6a0000] text-white shadow-sm transition-transform hover:scale-105 hover:bg-[#990000]',
-          compact ? 'h-10 w-10' : 'h-14 w-14',
+          'flex shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+          compact ? 'h-11 w-11' : 'h-14 w-14',
         )}
       >
         {isPlaying ? (

@@ -1,10 +1,9 @@
 /* ==========================================================================
-   Tweet Stats Filter — Quiet Editorial Controls (Unslop & Impeccable)
+   Tweet Stats Filter — Quiet Editorial Controls
    ========================================================================== */
 
 .tweet-stats-filter {
   margin-bottom: 20px;
-  direction: rtl;
   font-family: inherit;
 
   &__grid {
@@ -15,27 +14,27 @@
 
   &__card {
     appearance: none;
-    background: var(--theme-elevation-0, #ffffff);
-    border: 1px solid var(--theme-elevation-150, #e5e7eb);
+    background: var(--theme-elevation-0);
+    border: 1px solid var(--theme-elevation-150);
     border-radius: 8px;
     padding: 10px 14px;
     display: flex;
     align-items: center;
     gap: 12px;
     cursor: pointer;
-    text-align: right;
+    text-align: start;
     transition: background-color 0.12s ease-out, border-color 0.12s ease-out, box-shadow 0.12s ease-out;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
     position: relative;
     outline: none;
 
     &:hover {
-      background: var(--theme-elevation-50, #f9fafb);
-      border-color: var(--theme-elevation-250, #d1d5db);
+      background: var(--theme-elevation-50);
+      border-color: var(--theme-elevation-250);
     }
 
     &:focus-visible {
-      outline: 2px solid #0f766e;
+      outline: 2px solid var(--theme-brand-600);
       outline-offset: 2px;
     }
 
@@ -44,18 +43,18 @@
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 1px 3px rgba(0, 0, 0, 0.06);
 
       &.tweet-stats-filter__card--all {
-        border-color: #0f766e;
-        background: rgba(15, 118, 110, 0.04);
+        border-color: var(--theme-brand-600);
+        background: color-mix(in srgb, var(--theme-brand-600) 6%, transparent);
       }
 
       &.tweet-stats-filter__card--published {
-        border-color: #059669;
-        background: rgba(5, 150, 105, 0.04);
+        border-color: var(--theme-success-500);
+        background: var(--theme-success-50);
       }
 
       &.tweet-stats-filter__card--draft {
-        border-color: #d97706;
-        background: rgba(217, 119, 6, 0.04);
+        border-color: var(--theme-warning-500);
+        background: var(--theme-warning-50);
       }
     }
   }
@@ -69,36 +68,36 @@
     justify-content: center;
     flex-shrink: 0;
     transition: background-color 0.12s ease-out, color 0.12s ease-out;
-    background: var(--theme-elevation-100, #f3f4f6);
-    color: var(--theme-elevation-600, #4b5563);
+    background: var(--theme-elevation-100);
+    color: var(--theme-elevation-600);
 
     &--all {
-      color: #0f766e;
+      color: var(--theme-brand-600);
     }
 
     &--published {
-      color: #059669;
+      color: var(--theme-success-600);
     }
 
     &--draft {
-      color: #d97706;
+      color: var(--theme-warning-600);
     }
   }
 
   &__card--active &__icon-wrap {
     &--all {
-      background: #0f766e;
-      color: #ffffff;
+      background: var(--theme-brand-600);
+      color: var(--theme-brand-fg, #ffffff);
     }
 
     &--published {
-      background: #059669;
-      color: #ffffff;
+      background: var(--theme-success-500);
+      color: var(--theme-brand-fg, #ffffff);
     }
 
     &--draft {
-      background: #d97706;
-      color: #ffffff;
+      background: var(--theme-warning-500);
+      color: var(--theme-brand-fg, #ffffff);
     }
   }
 
@@ -110,7 +109,7 @@
 
   &__label {
     font-size: 12px;
-    color: var(--theme-elevation-500, #6b7280);
+    color: var(--theme-elevation-500);
     margin-bottom: 2px;
     white-space: nowrap;
     overflow: hidden;
@@ -121,7 +120,7 @@
     font-size: 17px;
     font-weight: 700;
     font-family: var(--font-mono, monospace);
-    color: var(--theme-elevation-900, #111827);
+    color: var(--theme-elevation-900);
     line-height: 1.2;
   }
 }

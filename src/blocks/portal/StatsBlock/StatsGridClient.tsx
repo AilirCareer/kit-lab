@@ -15,10 +15,6 @@ type Props = {
   stats: StatItemWithIcon[]
 }
 
-/**
- * Animated stat counter that types out Arabic numerals character by character
- * when the element scrolls into view.
- */
 const AnimatedNumber: React.FC<{ value: string; isVisible: boolean }> = ({
   value,
   isVisible,
@@ -28,9 +24,8 @@ const AnimatedNumber: React.FC<{ value: string; isVisible: boolean }> = ({
   useEffect(() => {
     if (!isVisible) return
 
-    // Reveal characters one by one with a typing effect
     const totalChars = value.length
-    const stepDuration = Math.max(40, 800 / totalChars) // 800ms total, min 40ms per char
+    const stepDuration = Math.max(40, 600 / totalChars)
     let frame = 0
 
     const interval = setInterval(() => {
@@ -83,41 +78,34 @@ export const StatsGridClient: React.FC<Props> = ({ stats }) => {
   }, [])
 
   return (
-    <div
-      ref={containerRef}
-      className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
-    >
+    <div ref={containerRef} className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
       {stats.map((stat, idx) => {
         const Icon = stat.icon || Award
         return (
           <div
             key={idx}
-            className="group relative flex flex-col items-center text-center rounded-2xl border border-border/80 bg-background/60 p-6 backdrop-blur-xs transition-all duration-300 hover:border-[#6a0000]/40 hover:bg-background/90 hover:-translate-y-1 hover:shadow-lg hover:shadow-[#6a0000]/5"
+            className="flex flex-col items-center rounded-xl border border-border bg-background p-6 text-center transition-colors hover:border-foreground/25"
             style={{
               opacity: isVisible ? 1 : 0,
-              transform: isVisible ? 'translateY(0)' : 'translateY(16px)',
-              transition: `opacity 0.5s ease ${idx * 0.1}s, transform 0.5s ease ${idx * 0.1}s`,
+              transform: isVisible ? 'translateY(0)' : 'translateY(12px)',
+              transition: `opacity 0.35s ease ${idx * 0.08}s, transform 0.35s ease ${idx * 0.08}s`,
             }}
           >
-            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-[#6a0000]/10 text-[#6a0000] dark:text-red-400 transition-transform group-hover:scale-110">
-              <Icon className="h-6 w-6" />
+            <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-lg border border-border bg-muted text-foreground">
+              <Icon className="h-5 w-5" />
             </div>
 
-            <div className="flex items-baseline gap-1 text-3xl sm:text-4xl font-black text-foreground font-sans tracking-tight">
+            <div className="flex items-baseline gap-1 font-sans text-3xl font-bold tracking-tight tabular-nums text-foreground">
               <AnimatedNumber value={stat.number} isVisible={isVisible} />
               {stat.suffix && (
-                <span className="text-xl sm:text-2xl font-bold text-[#6a0000] dark:text-red-400">
-                  {stat.suffix}
-                </span>
+                <span className="text-xl font-semibold text-muted-foreground">{stat.suffix}</span>
               )}
             </div>
 
-            <h3 className="mt-2 text-base font-bold text-foreground">
-              {stat.label}
-            </h3>
+            <h3 className="mt-2 text-sm font-semibold text-foreground">{stat.label}</h3>
 
             {stat.description && (
-              <p className="mt-1 text-xs text-muted-foreground leading-relaxed">
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                 {stat.description}
               </p>
             )}

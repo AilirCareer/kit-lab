@@ -7,7 +7,7 @@
   line-height: 1.25;
 
   &--empty {
-    color: var(--theme-elevation-400, #9ca3af);
+    color: var(--theme-elevation-400);
     font-size: 0.85rem;
   }
 
@@ -23,11 +23,11 @@
     gap: 5px;
     font-size: 0.8rem;
     font-weight: 600;
-    color: var(--theme-elevation-800, #1f2937);
+    color: var(--theme-elevation-800);
   }
 
   &__icon {
-    color: var(--theme-elevation-400, #9ca3af);
+    color: var(--theme-elevation-400);
     flex-shrink: 0;
   }
 
@@ -38,25 +38,8 @@
   &__time {
     font-size: 0.72rem;
     font-weight: 500;
-    color: var(--theme-elevation-500, #6b7280);
+    color: var(--theme-elevation-500);
     padding-inline-start: 17px;
-  }
-}
-
-/* Dark Mode Overrides */
-[data-theme='dark'] {
-  .date-cell {
-    &__main {
-      color: var(--theme-elevation-800, #e4e4e7);
-    }
-
-    &__icon {
-      color: var(--theme-elevation-500, #71717a);
-    }
-
-    &__time {
-      color: var(--theme-elevation-500, #a1a1aa);
-    }
   }
 }
 

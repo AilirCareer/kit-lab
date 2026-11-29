@@ -133,7 +133,7 @@ export const PostStatsFilter: React.FC = () => {
   }
 
   return (
-    <div className="post-stats-filter" dir="rtl">
+    <div className="post-stats-filter">
       <div className="post-stats-filter__grid">
         {CARDS.map(({ id, label, Icon, countKey, accentClass }) => {
           const isActive = activeType === id

@@ -2,9 +2,10 @@
 
 import React from 'react'
 import Link from 'next/link'
-import { ArrowUpRight } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import { Media } from '@/components/Media'
 import { CategoryFallbackCover } from '@/components/CategoryFallbackCover'
+import { tLabel } from '@/core/i18n'
 import { BlockHeader } from '../shared/BlockHeader'
 import {
   excerptClampClass,
@@ -24,23 +25,16 @@ export const GlassmorphicDeckStyle: React.FC<StyleComponentProps> = (props) => {
     showReadCta = true,
     excerptLines = '2',
     dateStyle = 'long',
-    ctaLabel = 'اقرأ',
+    ctaLabel,
   } = props
 
   const { scrollRef, scroll } = useScrollNav(380)
+  const resolvedCta = ctaLabel || tLabel('Read', 'اقرأ')
 
   return (
-    <section
-      className="relative overflow-hidden rounded-3xl border border-slate-800 bg-slate-950 p-6 text-white shadow-2xl md:p-10"
-      dir="rtl"
-      lang="ar"
-    >
-      <div className="pointer-events-none absolute end-1/4 top-0 h-96 w-96 rounded-full bg-purple-600/20 blur-3xl" />
-      <div className="pointer-events-none absolute bottom-0 start-1/4 h-96 w-96 rounded-full bg-cyan-600/20 blur-3xl" />
-
+    <section className="relative overflow-hidden rounded-3xl border border-border bg-muted/40 p-6 text-foreground shadow-sm md:p-10">
       <BlockHeader
         {...props}
-        dark
         onPrev={() => scroll('prev')}
         onNext={() => scroll('next')}
       />
@@ -60,15 +54,15 @@ export const GlassmorphicDeckStyle: React.FC<StyleComponentProps> = (props) => {
           return (
             <article
               key={post.id}
-              className="group flex w-[300px] shrink-0 snap-start flex-col justify-between rounded-2xl border border-white/10 bg-white/5 p-5 shadow-xl backdrop-blur-xl transition-all duration-300 hover:scale-[1.02] hover:border-cyan-400/40 sm:w-[360px]"
+              className="group flex w-[300px] shrink-0 snap-start flex-col justify-between rounded-2xl border border-border bg-card p-5 text-card-foreground shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md sm:w-[360px]"
             >
-              <div className="relative mb-4 aspect-video w-full overflow-hidden rounded-xl border border-white/5 bg-slate-900">
+              <div className="relative mb-4 aspect-video w-full overflow-hidden rounded-xl border border-border bg-muted">
                 {image ? (
                   <Media
                     fill
                     resource={image}
                     size="33vw"
-                    imgClassName="object-cover transition-transform duration-500 group-hover:scale-110"
+                    imgClassName="object-cover transition-transform duration-500 group-hover:scale-105"
                   />
                 ) : (
                   <CategoryFallbackCover
@@ -78,20 +72,25 @@ export const GlassmorphicDeckStyle: React.FC<StyleComponentProps> = (props) => {
                 )}
 
                 {showCategories && categories[0] && (
-                  <span className="absolute start-2.5 top-2.5 rounded-full border border-cyan-500/30 bg-black/60 px-3 py-1 text-[10px] font-bold text-cyan-400 backdrop-blur-md">
+                  <span className="absolute start-2.5 top-2.5 rounded-full border border-border bg-background/95 px-3 py-1 text-[10px] font-bold text-foreground shadow-sm">
                     {categories[0]}
                   </span>
                 )}
               </div>
 
               <div>
-                {date && <p className="mb-1.5 text-xs text-slate-400">{date}</p>}
-                <h3 className="mb-2 line-clamp-2 text-lg font-bold text-white transition-colors group-hover:text-cyan-300">
-                  <Link href={`/posts/${post.slug}`}>{post.title}</Link>
+                {date && <p className="mb-1.5 text-xs text-muted-foreground">{date}</p>}
+                <h3 className="mb-2 line-clamp-2 text-lg font-bold text-card-foreground transition-colors group-hover:text-primary">
+                  <Link
+                    href={`/posts/${post.slug}`}
+                    className="rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    {post.title}
+                  </Link>
                 </h3>
                 {showExcerpt && post.meta?.description && (
                   <p
-                    className={`text-xs leading-relaxed text-slate-300 ${excerptClampClass(excerptLines)}`}
+                    className={`text-xs leading-relaxed text-muted-foreground ${excerptClampClass(excerptLines)}`}
                   >
                     {post.meta.description}
                   </p>
@@ -99,13 +98,13 @@ export const GlassmorphicDeckStyle: React.FC<StyleComponentProps> = (props) => {
               </div>
 
               {showReadCta && (
-                <div className="mt-6 flex items-center justify-end border-t border-white/10 pt-4 text-xs">
+                <div className="mt-5 flex items-center justify-end border-t border-border pt-3 text-xs">
                   <Link
                     href={`/posts/${post.slug}`}
-                    className="inline-flex items-center gap-1 font-semibold text-cyan-400 hover:text-cyan-300"
+                    className="inline-flex min-h-[44px] items-center gap-1 rounded-md px-2 font-semibold text-primary transition-colors hover:text-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
-                    {ctaLabel || 'اقرأ'}
-                    <ArrowUpRight className="h-3.5 w-3.5 scale-x-[-1]" />
+                    <span>{resolvedCta}</span>
+                    <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" />
                   </Link>
                 </div>
               )}

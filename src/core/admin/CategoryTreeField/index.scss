@@ -90,8 +90,8 @@
   line-height: 1;
 
   &:hover:not(:disabled) {
-    background: var(--theme-error-100, #fee2e2);
-    color: var(--theme-error-500, #b91c1c);
+    background: var(--theme-error-100);
+    color: var(--theme-error-500);
   }
 }
 
@@ -289,7 +289,7 @@
 }
 
 .category-tree-field.error .category-tree-field__panel {
-  border-color: var(--theme-error-500, #b91c1c);
+  border-color: var(--theme-error-500);
 }
 
 .category-tree-field__sheet-close {
@@ -354,8 +354,8 @@
     padding: 0 12px;
     border: 0;
     border-radius: 10px;
-    background: var(--theme-elevation-800, #111827);
-    color: var(--theme-elevation-0, #ffffff);
+    background: var(--theme-elevation-800);
+    color: var(--theme-elevation-0);
     font: inherit;
     font-weight: 700;
     cursor: pointer;

@@ -33,13 +33,16 @@ export default async function AudioPage({ searchParams: searchParamsPromise }: A
   })
 
   return (
-    <div className="container py-10" dir="rtl" lang="ar">
+    <div className="container py-10">
       <header className="mb-8 max-w-3xl">
         <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-          المكتبة الصوتية
+          {tLabel('Audio Library', 'المكتبة الصوتية')}
         </h1>
         <p className="mt-3 text-base leading-relaxed text-muted-foreground">
-          خطب الجمعة والكلمات والمحاضرات الصوتية. اختر تسجيلاً للاستماع المباشر أثناء تصفحك للموقع، أو تصفح تفاصيل المحاور والنصوص المرتبطة.
+          {tLabel(
+            'Recorded lectures, sermons, and talks. Play directly while browsing or open a recording for chapters and transcripts.',
+            'خطب الجمعة والكلمات والمحاضرات الصوتية. اختر تسجيلاً للاستماع المباشر أثناء تصفحك للموقع، أو تصفح تفاصيل المحاور والنصوص المرتبطة.',
+          )}
         </p>
       </header>
 

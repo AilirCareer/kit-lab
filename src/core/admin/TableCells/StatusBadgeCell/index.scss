@@ -30,74 +30,47 @@
 
   /* Published Style */
   &--published {
-    background: rgba(16, 185, 129, 0.12);
-    color: #047857;
-    border-color: rgba(16, 185, 129, 0.25);
+    background: var(--theme-success-100);
+    color: var(--theme-success-700);
+    border-color: var(--theme-success-250);
 
     .status-badge-cell__dot {
-      background: #10b981;
-      box-shadow: 0 0 6px rgba(16, 185, 129, 0.6);
+      background: var(--theme-success-500);
     }
   }
 
   /* Draft Style */
   &--draft {
-    background: rgba(245, 158, 11, 0.12);
-    color: #b45309;
-    border-color: rgba(245, 158, 11, 0.25);
+    background: var(--theme-warning-100);
+    color: var(--theme-warning-700);
+    border-color: var(--theme-warning-250);
 
     .status-badge-cell__dot {
-      background: #f59e0b;
-      box-shadow: 0 0 6px rgba(245, 158, 11, 0.6);
+      background: var(--theme-warning-500);
     }
   }
 
   /* Changed Style (Draft on top of Published) */
   &--changed {
-    background: rgba(59, 130, 246, 0.12);
-    color: #1d4ed8;
-    border-color: rgba(59, 130, 246, 0.25);
+    background: color-mix(in srgb, var(--color-blue-500) 14%, transparent);
+    color: var(--color-blue-700);
+    border-color: color-mix(in srgb, var(--color-blue-500) 28%, transparent);
 
     .status-badge-cell__dot {
-      background: #3b82f6;
-      box-shadow: 0 0 6px rgba(59, 130, 246, 0.6);
+      background: var(--color-blue-500);
     }
   }
 }
 
-/* Dark Mode Support */
 [data-theme='dark'] {
   .status-badge-cell {
-    &--published {
-      background: rgba(16, 185, 129, 0.2);
-      color: #34d399;
-      border-color: rgba(52, 211, 153, 0.3);
-
-      .status-badge-cell__dot {
-        background: #34d399;
-        box-shadow: 0 0 8px rgba(52, 211, 153, 0.8);
-      }
-    }
-
-    &--draft {
-      background: rgba(245, 158, 11, 0.2);
-      color: #fbbf24;
-      border-color: rgba(251, 191, 36, 0.3);
-
-      .status-badge-cell__dot {
-        background: #fbbf24;
-        box-shadow: 0 0 8px rgba(251, 191, 36, 0.8);
-      }
-    }
-
     &--changed {
-      background: rgba(59, 130, 246, 0.2);
-      color: #60a5fa;
-      border-color: rgba(96, 165, 250, 0.3);
+      background: color-mix(in srgb, var(--color-blue-400) 18%, transparent);
+      color: var(--color-blue-300);
+      border-color: color-mix(in srgb, var(--color-blue-400) 32%, transparent);
 
       .status-badge-cell__dot {
-        background: #60a5fa;
-        box-shadow: 0 0 8px rgba(96, 165, 250, 0.8);
+        background: var(--color-blue-400);
       }
     }
   }

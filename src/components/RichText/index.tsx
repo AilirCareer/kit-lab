@@ -134,7 +134,7 @@ const jsxConverters: JSXConvertersFunction<NodeTypes> = ({ defaultConverters }) 
     },
     quote: ({ node, nodesToJSX }) => {
       return (
-        <blockquote className="my-5 border-r-2 border-border pr-4 not-italic">
+        <blockquote className="my-5 border-s-2 border-border ps-4 not-italic">
           {nodesToJSX({ nodes: node.children })}
         </blockquote>
       )
@@ -152,7 +152,7 @@ const jsxConverters: JSXConvertersFunction<NodeTypes> = ({ defaultConverters }) 
           <div
             data-footnote-row
             className={cn(
-              'text-sm text-muted-foreground leading-[1.9] pt-2 px-2 transition-colors',
+              'text-sm text-muted-foreground leading-[1.85] pt-2 px-2 transition-colors',
               anyNode.isLastInFootnote ? 'pb-2 border-b border-border/40 last:border-0' : 'pb-0.5',
             )}
           >
@@ -165,7 +165,7 @@ const jsxConverters: JSXConvertersFunction<NodeTypes> = ({ defaultConverters }) 
         return (
           <div
             className={cn(
-              'text-sm text-muted-foreground leading-[1.9] pr-6 px-2',
+              'text-sm text-muted-foreground leading-[1.85] ps-6 px-2',
               anyNode.isLastInFootnote ? 'pb-2 border-b border-border/40 last:border-0' : 'pb-0.5',
             )}
           >
@@ -176,13 +176,13 @@ const jsxConverters: JSXConvertersFunction<NodeTypes> = ({ defaultConverters }) 
 
       if (styleType === 'sermon-summary') {
         return (
-          <p className="leading-[2] my-1.5 text-foreground/85 font-medium">
+          <p className="leading-relaxed my-1.5 text-foreground/85 font-medium">
             {children}
           </p>
         )
       }
 
-      return <p className="leading-[2.15] my-4 text-justify font-normal">{children}</p>
+      return <p className="leading-[1.75] my-4 font-normal">{children}</p>
     },
     blocks: {
       banner: ({ node }) => <BannerBlock className="col-start-2 mb-4" {...node.fields} />,

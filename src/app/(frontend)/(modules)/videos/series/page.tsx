@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import React from 'react'
 import Link from 'next/link'
-import { Layers, ChevronLeft, Film } from 'lucide-react'
+import { Layers, ChevronRight, Film } from 'lucide-react'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import { siteConfig } from '@/config/site.config'
@@ -43,43 +43,57 @@ export default async function SeriesIndexPage() {
   const seriesList = await getAllSeries({ draft })
 
   return (
-    <div className="min-h-screen bg-background py-8 sm:py-12" dir="rtl">
+    <div className="min-h-screen bg-background py-8 text-foreground sm:py-12">
       {draft && <LivePreviewListener />}
       <div className="container mx-auto px-4">
         {/* Breadcrumb & Navigation */}
-        <nav aria-label="مسار التنقل" className="mb-6 flex items-center gap-2 text-xs text-muted-foreground">
-          <Link href="/" className="hover:text-foreground transition-colors">
-            الرئيسية
+        <nav
+          aria-label={tLabel('Breadcrumb', 'مسار التنقل')}
+          className="mb-6 flex items-center gap-2 text-xs text-muted-foreground"
+        >
+          <Link
+            href="/"
+            className="rounded-sm transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            {tLabel('Home', 'الرئيسية')}
           </Link>
-          <ChevronLeft className="h-3 w-3" />
-          <Link href="/videos" className="hover:text-foreground transition-colors">
-            المكتبة المرئية
+          <ChevronRight className="h-3 w-3 shrink-0 rtl:rotate-180" />
+          <Link
+            href="/videos"
+            className="rounded-sm transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            {tLabel('Video Library', 'المكتبة المرئية')}
           </Link>
-          <ChevronLeft className="h-3 w-3" />
-          <span className="font-semibold text-foreground">السلاسل وقوائم التشغيل</span>
+          <ChevronRight className="h-3 w-3 shrink-0 rtl:rotate-180" />
+          <span className="font-semibold text-foreground">
+            {tLabel('Series & Playlists', 'السلاسل وقوائم التشغيل')}
+          </span>
         </nav>
 
         {/* Header */}
-        <div className="mb-10 flex flex-col justify-between gap-4 border-b border-border/70 pb-6 sm:flex-row sm:items-end">
+        <div className="mb-10 flex flex-col justify-between gap-4 border-b border-border pb-6 sm:flex-row sm:items-end">
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 rounded-full bg-[#6a0000]/10 px-3 py-1 text-xs font-bold text-[#6a0000] dark:bg-red-950/60 dark:text-red-400">
-              <Layers className="h-3.5 w-3.5" />
-              <span>قوائم التشغيل المصنفة</span>
+            <div className="inline-flex items-center gap-2 rounded-full border border-border bg-muted px-3 py-1 text-xs font-bold text-foreground">
+              <Layers className="h-3.5 w-3.5 text-primary" />
+              <span>{tLabel('Curated Playlists', 'قوائم التشغيل المصنفة')}</span>
             </div>
             <h1 className="text-2xl font-black text-foreground sm:text-3xl md:text-4xl">
-              السلاسل المرئية المتسلسلة
+              {tLabel('Video Series', 'السلاسل المرئية المتسلسلة')}
             </h1>
             <p className="max-w-2xl text-xs leading-relaxed text-muted-foreground sm:text-sm">
-              مجموعات المحاضرات والدروس والوقفات القرآنية والعقائدية لسماحة الشيخ مرتبة في سلاسل وقوائم تشغيل متسلسلة لمتابعتها تباعاً.
+              {tLabel(
+                'Collections of lectures and lessons organized into sequential playlists for continuous viewing.',
+                'مجموعات المحاضرات والدروس المرتبة في سلاسل وقوائم تشغيل متسلسلة لمتابعتها تباعاً.',
+              )}
             </p>
           </div>
 
           <Link
             href="/videos"
-            className="inline-flex items-center gap-2 rounded-xl border border-border/80 bg-muted/60 px-4 py-2.5 text-xs font-bold text-foreground hover:bg-muted transition-colors shrink-0"
+            className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-xl border border-border bg-card px-4 py-2.5 text-xs font-bold text-card-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <Film className="h-4 w-4 text-[#6a0000] dark:text-red-400" />
-            <span>استعراض كل التسجيلات الفردية</span>
+            <Film className="h-4 w-4 text-primary" />
+            <span>{tLabel('Browse individual videos', 'استعراض كل التسجيلات الفردية')}</span>
           </Link>
         </div>
 
@@ -94,16 +108,19 @@ export default async function SeriesIndexPage() {
           <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border py-16 text-center">
             <Layers className="h-10 w-10 text-muted-foreground opacity-50" />
             <h3 className="mt-4 text-base font-bold text-foreground">
-              لا توجد سلاسل مرئية منشورة حالياً
+              {tLabel('No video series published yet', 'لا توجد سلاسل مرئية منشورة حالياً')}
             </h3>
             <p className="mt-1 text-xs text-muted-foreground">
-              يمكنك متابعة التسجيلات الفردية عبر المكتبة المرئية.
+              {tLabel(
+                'You can browse individual recordings in the video library.',
+                'يمكنك متابعة التسجيلات الفردية عبر المكتبة المرئية.',
+              )}
             </p>
             <Link
               href="/videos"
-              className="mt-4 rounded-xl bg-[#6a0000] px-4 py-2 text-xs font-bold text-white hover:bg-[#880000] dark:bg-red-700"
+              className="mt-4 inline-flex min-h-[44px] items-center rounded-xl bg-primary px-5 py-2 text-xs font-bold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              الذهاب إلى المكتبة المرئية
+              {tLabel('Go to Video Library', 'الذهاب إلى المكتبة المرئية')}
             </Link>
           </div>
         )}

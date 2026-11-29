@@ -2,8 +2,9 @@
 
 import React from 'react'
 import Link from 'next/link'
-import { ArrowUpLeft, Calendar, Clock, CircleDot } from 'lucide-react'
+import { ArrowRight, Calendar, Clock, CircleDot } from 'lucide-react'
 import { Media } from '@/components/Media'
+import { tLabel } from '@/core/i18n'
 import { BlockHeader } from '../shared/BlockHeader'
 import {
   estimateReadTime,
@@ -26,38 +27,41 @@ export const TimelineStreamStyle: React.FC<StyleComponentProps> = (props) => {
     showReadCta = true,
     excerptLines = '2',
     dateStyle = 'long',
-    ctaLabel = 'اقرأ التغطية',
-    fallbackAuthor = 'فريق التحرير',
+    ctaLabel = tLabel('Read coverage', 'اقرأ التغطية'),
+    fallbackAuthor = tLabel('Editorial Team', 'فريق التحرير'),
   } = props
 
   if (!posts || posts.length === 0) return null
 
   return (
-    <section className="py-8" dir="rtl" lang="ar">
+    <section className="py-8">
       <BlockHeader {...props} />
 
       {/* Timeline Container */}
-      <div className="relative pr-6 sm:pr-8 border-r-2 border-primary/20 space-y-8">
+      <div className="relative space-y-8 border-s-2 border-border ps-6 sm:ps-8">
         {posts.map((post) => {
           const image = getPostImage(post)
           const categories = getCategoryTitles(post)
-          const authorName = getAuthorName(post, fallbackAuthor || 'فريق التحرير')
+          const authorName = getAuthorName(
+            post,
+            fallbackAuthor || tLabel('Editorial Team', 'فريق التحرير'),
+          )
           const date = formatDate(post.publishedAt || post.createdAt, dateStyle || 'long')
           const readTime = estimateReadTime(post)
 
           return (
-            <div key={post.id} className="relative group">
-              {/* Illuminated Timeline Node */}
-              <div className="absolute -right-[31px] sm:-right-[39px] top-4 flex h-6 w-6 items-center justify-center rounded-full bg-background border-2 border-primary group-hover:scale-125 transition-transform group-hover:bg-primary text-primary group-hover:text-primary-foreground shadow-md">
+            <div key={post.id} className="group relative">
+              {/* Timeline Node */}
+              <div className="absolute -start-[37px] top-4 flex h-6 w-6 items-center justify-center rounded-full border-2 border-primary bg-background text-primary shadow-sm transition-transform group-hover:scale-110 group-hover:bg-primary group-hover:text-primary-foreground sm:-start-[45px]">
                 <CircleDot className="h-3 w-3" />
               </div>
 
               {/* Card content floating off node */}
-              <article className="rounded-3xl border border-border/70 bg-card p-6 sm:p-7 shadow-sm transition-all duration-300 hover:border-primary/40 hover:shadow-xl hover:-translate-y-1">
-                <div className="flex flex-col lg:flex-row gap-6">
+              <article className="rounded-3xl border border-border bg-card p-6 text-card-foreground shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md sm:p-7">
+                <div className="flex flex-col gap-6 lg:flex-row">
                   {/* Image container if present */}
                   {image && (
-                    <div className="relative aspect-[16/10] lg:aspect-square w-full lg:w-48 shrink-0 overflow-hidden rounded-2xl bg-muted">
+                    <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden rounded-2xl bg-muted lg:aspect-square lg:w-48">
                       <Media
                         resource={image}
                         size="240px"
@@ -70,37 +74,42 @@ export const TimelineStreamStyle: React.FC<StyleComponentProps> = (props) => {
                   <div className="flex flex-1 flex-col justify-between space-y-3">
                     <div>
                       {/* Meta badges row */}
-                      <div className="flex flex-wrap items-center gap-3 text-xs mb-2">
+                      <div className="mb-2 flex flex-wrap items-center gap-3 text-xs">
                         {showDate && date && (
-                          <span className="inline-flex items-center gap-1 font-bold text-primary bg-primary/10 px-3 py-1 rounded-full">
-                            <Calendar className="w-3.5 h-3.5" />
+                          <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-3 py-1 font-bold text-primary">
+                            <Calendar className="h-3.5 w-3.5" />
                             <time dateTime={post.publishedAt || post.createdAt}>{date}</time>
                           </span>
                         )}
 
                         {showCategories && categories[0] && (
-                          <span className="font-semibold text-muted-foreground bg-muted px-2.5 py-0.5 rounded-md">
+                          <span className="rounded-md bg-muted px-2.5 py-0.5 font-semibold text-muted-foreground">
                             {categories[0]}
                           </span>
                         )}
 
                         {showReadTime && (
-                          <span className="text-muted-foreground flex items-center gap-1">
-                            <Clock className="w-3.5 h-3.5" />
+                          <span className="flex items-center gap-1 text-muted-foreground">
+                            <Clock className="h-3.5 w-3.5" />
                             <span>{readTime}</span>
                           </span>
                         )}
                       </div>
 
                       {/* Title */}
-                      <h3 className="text-xl sm:text-2xl font-bold leading-snug text-foreground transition-colors group-hover:text-primary mb-2">
-                        <Link href={`/posts/${post.slug}`}>{post.title}</Link>
+                      <h3 className="mb-2 text-xl font-bold leading-snug text-foreground transition-colors group-hover:text-primary sm:text-2xl">
+                        <Link
+                          href={`/posts/${post.slug}`}
+                          className="rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        >
+                          {post.title}
+                        </Link>
                       </h3>
 
                       {/* Excerpt */}
                       {showExcerpt && post.meta?.description && (
                         <p
-                          className={`text-sm text-muted-foreground leading-relaxed ${excerptClampClass(
+                          className={`text-sm leading-relaxed text-muted-foreground ${excerptClampClass(
                             excerptLines,
                           )}`}
                         >
@@ -110,16 +119,18 @@ export const TimelineStreamStyle: React.FC<StyleComponentProps> = (props) => {
                     </div>
 
                     {/* Footer */}
-                    <div className="pt-3 border-t border-border/50 flex items-center justify-between text-xs text-muted-foreground">
-                      {showAuthor && <span>الكاتب: {authorName}</span>}
+                    <div className="flex items-center justify-between border-t border-border pt-3 text-xs text-muted-foreground">
+                      {showAuthor && (
+                        <span>{tLabel(`By ${authorName}`, `الكاتب: ${authorName}`)}</span>
+                      )}
 
                       {showReadCta && (
                         <Link
                           href={`/posts/${post.slug}`}
-                          className="font-bold text-primary hover:underline flex items-center gap-1"
+                          className="inline-flex min-h-[40px] items-center gap-1 rounded-md px-2 font-bold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
-                          <span>{ctaLabel || 'اقرأ التغطية'}</span>
-                          <ArrowUpLeft className="w-4 h-4" />
+                          <span>{ctaLabel || tLabel('Read coverage', 'اقرأ التغطية')}</span>
+                          <ArrowRight className="h-4 w-4 rtl:rotate-180" />
                         </Link>
                       )}
                     </div>

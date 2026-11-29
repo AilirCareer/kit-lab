@@ -1,6 +1,7 @@
 import React from 'react'
 import Link from 'next/link'
-import { ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react'
+import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react'
+import { tLabel } from '@/core/i18n'
 import { cn } from '@/core/utilities/ui'
 import { titleSizeClass } from './helpers'
 import type { SliderDisplayOptions } from './types'
@@ -24,7 +25,7 @@ export const BlockHeader: React.FC<BlockHeaderProps> = ({
   showNavControls = true,
   onPrev,
   onNext,
-  dark = false,
+  dark: _dark = false,
   className,
 }) => {
   if (showHeader === false) return null
@@ -44,28 +45,22 @@ export const BlockHeader: React.FC<BlockHeaderProps> = ({
     >
       <div className={cn('max-w-3xl', alignCenter && 'mx-auto')}>
         {eyebrow && (
-          <p
-            className={cn(
-              'mb-2 text-xs font-semibold tracking-wide',
-              dark ? 'text-cyan-400' : 'text-primary',
-            )}
-          >
+          <p className="mb-2 text-xs font-semibold tracking-wide text-primary">
             {eyebrow}
           </p>
         )}
         {title && (
           <h2
             className={cn(
-              'font-extrabold tracking-tight',
+              'font-extrabold tracking-tight text-foreground',
               titleSizeClass(titleSize),
-              dark ? 'text-white' : 'text-foreground',
             )}
           >
             {title}
           </h2>
         )}
         {subtitle && (
-          <p className={cn('mt-2 text-base', dark ? 'text-slate-400' : 'text-muted-foreground')}>
+          <p className="mt-2 text-base text-muted-foreground">
             {subtitle}
           </p>
         )}
@@ -81,13 +76,10 @@ export const BlockHeader: React.FC<BlockHeaderProps> = ({
           {hasLink && (
             <Link
               href={headerLinkUrl!}
-              className={cn(
-                'inline-flex items-center gap-1.5 text-sm font-semibold transition-colors',
-                dark ? 'text-cyan-300 hover:text-cyan-200' : 'text-primary hover:opacity-80',
-              )}
+              className="group inline-flex min-h-[44px] items-center gap-1.5 rounded-md px-2 text-sm font-semibold text-primary transition-colors hover:text-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              {headerLinkLabel}
-              <ArrowUpRight className="h-4 w-4 scale-x-[-1]" />
+              <span>{headerLinkLabel}</span>
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5" />
             </Link>
           )}
 
@@ -96,28 +88,18 @@ export const BlockHeader: React.FC<BlockHeaderProps> = ({
               <button
                 type="button"
                 onClick={onPrev}
-                className={cn(
-                  'rounded-full border p-3 transition-all active:scale-95',
-                  dark
-                    ? 'border-white/10 bg-white/10 text-white hover:bg-white/20'
-                    : 'border-border bg-background/80 text-foreground hover:bg-accent',
-                )}
-                aria-label="السابق"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-border bg-card text-foreground transition-colors hover:bg-accent active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                aria-label={tLabel('Previous', 'السابق')}
               >
-                <ChevronRight className="h-5 w-5" />
+                <ChevronLeft className="h-5 w-5 rtl:rotate-180" />
               </button>
               <button
                 type="button"
                 onClick={onNext}
-                className={cn(
-                  'rounded-full border p-3 transition-all active:scale-95',
-                  dark
-                    ? 'border-white/10 bg-white/10 text-white hover:bg-white/20'
-                    : 'border-border bg-background/80 text-foreground hover:bg-accent',
-                )}
-                aria-label="التالي"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-border bg-card text-foreground transition-colors hover:bg-accent active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                aria-label={tLabel('Next', 'التالي')}
               >
-                <ChevronLeft className="h-5 w-5" />
+                <ChevronRight className="h-5 w-5 rtl:rotate-180" />
               </button>
             </div>
           )}

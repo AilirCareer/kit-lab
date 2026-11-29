@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react'
 import { BookOpen, Download } from 'lucide-react'
 import { Media } from '@/components/Media'
+import { tLabel } from '@/core/i18n'
 import type { Book } from '@/payload-types'
 import {
   getBookCoverImage,
@@ -20,13 +21,8 @@ export const BookStickyBar: React.FC<{ book: Book }> = ({ book }) => {
 
   useEffect(() => {
     const handleScroll = () => {
-      // Show when scrolled down past ~350px
       const scrollY = window.scrollY || document.documentElement.scrollTop
-      if (scrollY > 350) {
-        setIsVisible(true)
-      } else {
-        setIsVisible(false)
-      }
+      setIsVisible(scrollY > 350)
     }
 
     window.addEventListener('scroll', handleScroll, { passive: true })
@@ -37,19 +33,17 @@ export const BookStickyBar: React.FC<{ book: Book }> = ({ book }) => {
 
   return (
     <aside
-      aria-label="شريط الوصول السريع للكتاب"
+      aria-label={tLabel('Book quick actions', 'شريط الوصول السريع للكتاب')}
       className={cn(
-        'fixed bottom-0 inset-x-0 z-40 block lg:hidden border-t border-border/80 bg-background/95 p-3 backdrop-blur-lg shadow-2xl transition-all duration-300 transform',
+        'fixed bottom-0 inset-x-0 z-40 block lg:hidden border-t border-border bg-background/95 p-3 shadow-lg transition-all duration-300',
         isVisible ? 'translate-y-0 opacity-100' : 'translate-y-full opacity-0 pointer-events-none',
       )}
-      dir="rtl"
-      lang="ar"
     >
       <div className="container flex items-center justify-between gap-3">
         {/* Book snippet */}
         <div className="flex items-center gap-2.5 min-w-0 flex-1">
           {cover ? (
-            <div className="relative h-10 w-7 shrink-0 overflow-hidden rounded shadow-xs border border-border">
+            <div className="relative h-10 w-7 shrink-0 overflow-hidden rounded border border-border">
               <Media
                 resource={cover}
                 fill
@@ -61,7 +55,7 @@ export const BookStickyBar: React.FC<{ book: Book }> = ({ book }) => {
             </div>
           ) : (
             <div className="flex h-10 w-7 shrink-0 items-center justify-center rounded bg-muted text-muted-foreground">
-              <BookOpen className="h-4 w-4" />
+              <BookOpen className="h-4 w-4" aria-hidden />
             </div>
           )}
 
@@ -69,8 +63,8 @@ export const BookStickyBar: React.FC<{ book: Book }> = ({ book }) => {
             <span className="block truncate text-xs font-bold text-foreground">
               {book.title}
             </span>
-            <span className="block text-[10px] text-muted-foreground">
-              المكتبة الرقمية
+            <span className="block text-[11px] text-muted-foreground">
+              {tLabel('Digital Library', 'المكتبة الرقمية')}
             </span>
           </div>
         </div>
@@ -80,10 +74,10 @@ export const BookStickyBar: React.FC<{ book: Book }> = ({ book }) => {
           {canRead && (
             <a
               href="#reader"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 text-xs font-black text-primary-foreground shadow-xs hover:bg-primary/90 active:scale-95 transition-all"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <BookOpen className="h-3.5 w-3.5" />
-              <span>اقرأ</span>
+              <BookOpen className="h-3.5 w-3.5" aria-hidden />
+              <span>{tLabel('Read', 'اقرأ')}</span>
             </a>
           )}
 
@@ -93,11 +87,12 @@ export const BookStickyBar: React.FC<{ book: Book }> = ({ book }) => {
               download
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 rounded-xl border border-border bg-card px-2.5 py-2 text-xs font-bold text-foreground hover:bg-muted active:scale-95 transition-all"
-              title="تحميل الملف"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-border bg-card px-3.5 py-2 text-xs font-semibold text-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              title={tLabel('Download file', 'تحميل الملف')}
+              aria-label={tLabel('Download PDF', 'تحميل PDF')}
             >
-              <Download className="h-3.5 w-3.5 text-primary" />
-              <span className="sr-only sm:not-sr-only">تحميل</span>
+              <Download className="h-3.5 w-3.5 text-primary" aria-hidden />
+              <span className="sr-only sm:not-sr-only">{tLabel('Download', 'تحميل')}</span>
             </a>
           )}
         </div>

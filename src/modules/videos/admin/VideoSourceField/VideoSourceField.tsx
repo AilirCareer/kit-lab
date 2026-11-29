@@ -18,6 +18,7 @@ import {
   Trash2,
   X,
   XCircle,
+  Zap,
 } from 'lucide-react'
 import { formatResolutionSuffix } from '@/core/storage/downloadFilename'
 import { normalizeQualityTier, type HlsVariantInfo } from '@/modules/videos/lib/hlsParser'
@@ -579,7 +580,7 @@ export const VideoSourceField: UIFieldClientComponent = () => {
   }, [linkedMp4Doc])
 
   return (
-    <div className="video-source-field" dir="rtl">
+    <div className="video-source-field">
       <input
         ref={folderInputRef}
         type="file"
@@ -645,7 +646,7 @@ export const VideoSourceField: UIFieldClientComponent = () => {
         <div className="video-source-field__progress-card">
           <div className="video-source-field__progress-header">
             <div className="video-source-field__progress-title">
-              <Loader2 size={18} className="video-source-field__spin" color="#6a0000" />
+              <Loader2 size={18} className="video-source-field__spin" color="var(--theme-brand-600)" />
               <span>{phaseLabelArabic(uploadState)}</span>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -771,7 +772,7 @@ export const VideoSourceField: UIFieldClientComponent = () => {
                           className="video-source-field__remux-badge"
                           style={{
                             fontSize: '11px',
-                            color: '#0284c7',
+                            color: 'var(--theme-success-700)',
                             fontWeight: 600,
                             display: 'inline-flex',
                             alignItems: 'center',
@@ -779,20 +780,21 @@ export const VideoSourceField: UIFieldClientComponent = () => {
                             textDecoration: 'none',
                             padding: '1px 6px',
                             borderRadius: '4px',
-                            background: 'rgba(2, 132, 199, 0.08)',
-                            border: '1px solid rgba(2, 132, 199, 0.25)',
+                            background: 'var(--theme-success-100)',
+                            border: '1px solid var(--theme-success-200)',
                             cursor: 'pointer',
                             transition: 'all 0.15s ease',
                           }}
                           title="اضغط لتحميل ملف MP4 قياسي مع شريط التقديم/التأخير المفعّل"
                         >
-                          ⚡ Remux MP4 ↓
+                          <Zap size={11} />
+                          Remux MP4 ↓
                         </a>
                       ) : (
                         <span
                           style={{
                             fontSize: '11px',
-                            color: '#0284c7',
+                            color: 'var(--theme-success-700)',
                             fontWeight: 600,
                             display: 'inline-flex',
                             alignItems: 'center',
@@ -800,7 +802,8 @@ export const VideoSourceField: UIFieldClientComponent = () => {
                           }}
                           title="فهرس Remux متوفر: يتم تحميله كملف MP4 قياسي مع شريط التقديم/التأخير"
                         >
-                          ⚡ Remux MP4
+                          <Zap size={11} />
+                          Remux MP4
                         </span>
                       )
                     ) : null}

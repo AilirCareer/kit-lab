@@ -3,9 +3,10 @@
 import React, { useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { ChevronDown, ChevronLeft, Home } from 'lucide-react'
+import { ChevronDown, ChevronRight, Home } from 'lucide-react'
 
 import { CMSLink } from '@/components/Link'
+import { tLabel } from '@/core/i18n'
 import { cn } from '@/core/utilities/ui'
 import type { NavItem } from '../navTree'
 
@@ -32,9 +33,7 @@ function resolveHref(item: NavItem): string | null {
 function isItemActive(item: NavItem, pathname: string): boolean {
   const href = resolveHref(item)
   if (!href) return false
-
   if (href === '/') return pathname === '/'
-
   return pathname === href || pathname.startsWith(`${href}/`)
 }
 
@@ -52,7 +51,7 @@ function NavLabel({
   if (item.link) {
     return (
       <span onClick={onNavigate} className="inline-flex items-center gap-1.5">
-        {showHomeIcon && <Home className="w-4 h-4 opacity-80" />}
+        {showHomeIcon && <Home className="h-4 w-4 opacity-70" />}
         <CMSLink {...item.link} className={className} appearance="inline" />
       </span>
     )
@@ -70,7 +69,7 @@ function NavLabel({
       className={cn('inline-flex items-center gap-1.5', className)}
       onClick={onNavigate}
     >
-      {showHomeIcon && <Home className="w-4 h-4 opacity-80" />}
+      {showHomeIcon && <Home className="h-4 w-4 opacity-70" />}
       <span>{item.label}</span>
     </Link>
   )
@@ -90,7 +89,7 @@ function DesktopSubMenuItem({
     isItemActive(item, pathname) ||
     Boolean(item.children?.some((sub) => isItemActive(sub, pathname)))
   const [isSubOpen, setIsSubOpen] = useState(false)
-  const timerRef = useRef<NodeJS.Timeout | null>(null)
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const handleMouseEnter = () => {
     if (timerRef.current) clearTimeout(timerRef.current)
@@ -100,7 +99,7 @@ function DesktopSubMenuItem({
   const handleMouseLeave = () => {
     timerRef.current = setTimeout(() => {
       setIsSubOpen(false)
-    }, 250)
+    }, 200)
   }
 
   return (
@@ -112,9 +111,7 @@ function DesktopSubMenuItem({
       <div
         className="flex items-center justify-between"
         onClick={() => {
-          if (hasChildren) {
-            setIsSubOpen((prev) => !prev)
-          }
+          if (hasChildren) setIsSubOpen((prev) => !prev)
         }}
       >
         <NavLabel
@@ -126,10 +123,10 @@ function DesktopSubMenuItem({
             }
           }}
           className={cn(
-            'flex-1 flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm transition-all duration-150 focus-visible:outline-none',
+            'flex-1 flex items-center justify-between rounded-md px-3 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
             childActive
-              ? 'bg-[#6a0000]/10 font-bold text-[#6a0000] ring-1 ring-inset ring-[#6a0000]/10 dark:bg-red-400/10 dark:text-red-300'
-              : 'text-gray-700 hover:-translate-x-0.5 hover:bg-[#6a0000]/[0.06] hover:text-[#6a0000] dark:text-gray-200 dark:hover:bg-white/[0.06] dark:hover:text-red-300',
+              ? 'bg-accent font-semibold text-foreground'
+              : 'text-muted-foreground hover:bg-accent hover:text-foreground',
           )}
         />
         {hasChildren && (
@@ -139,13 +136,14 @@ function DesktopSubMenuItem({
               e.stopPropagation()
               setIsSubOpen((prev) => !prev)
             }}
-            className="p-1.5 text-gray-400 hover:text-[#6a0000] transition-colors focus-visible:outline-none"
-            aria-label="عرض القائمة الفرعية"
+            className="grid h-8 w-8 place-items-center rounded-md text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            aria-label={tLabel('Toggle submenu', 'عرض القائمة الفرعية')}
+            aria-expanded={isSubOpen}
           >
-            <ChevronLeft
+            <ChevronRight
               className={cn(
-                'w-4 h-4 transition-transform duration-200',
-                isSubOpen && '-translate-x-0.5 text-[#6a0000] dark:text-red-400',
+                'h-4 w-4 transition-transform duration-150 rtl:rotate-180',
+                isSubOpen && 'text-foreground',
               )}
             />
           </button>
@@ -155,18 +153,17 @@ function DesktopSubMenuItem({
       {hasChildren && (
         <div
           className={cn(
-            'absolute right-full top-0 z-50 origin-top-right transform pr-2 -mr-1 pt-0 transition-all duration-200 ease-out',
+            'absolute start-full top-0 z-50 ps-1.5 transition-all duration-150',
             isSubOpen
-              ? 'opacity-100 translate-x-0 scale-100 pointer-events-auto'
-              : 'opacity-0 translate-x-2 scale-95 pointer-events-none group-hover/subitem:opacity-100 group-hover/subitem:translate-x-0 group-hover/subitem:scale-100 group-hover/subitem:pointer-events-auto',
+              ? 'opacity-100 translate-x-0 pointer-events-auto'
+              : 'opacity-0 translate-x-1 pointer-events-none group-hover/subitem:opacity-100 group-hover/subitem:translate-x-0 group-hover/subitem:pointer-events-auto',
           )}
         >
-          <div className="min-w-[15rem] overflow-hidden rounded-2xl border border-black/[0.08] bg-white/95 p-2 text-right shadow-[0_24px_70px_rgba(25,3,5,0.24)] backdrop-blur-2xl dark:border-white/[0.09] dark:bg-[#14171e]/95">
-            <div className="mb-1.5 flex items-center gap-2 px-2.5 py-2 text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#6a0000] dark:bg-red-400" />
+          <div className="min-w-[14rem] rounded-lg border border-border bg-popover p-1.5 text-popover-foreground shadow-md">
+            <div className="px-2.5 py-1.5 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
               {item.label}
             </div>
-            <ul className="space-y-1">
+            <ul className="space-y-0.5">
               {item.children!.map((subChild) => {
                 const subChildActive = isItemActive(subChild, pathname)
                 return (
@@ -178,10 +175,10 @@ function DesktopSubMenuItem({
                         onCloseParent()
                       }}
                       className={cn(
-                        'flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm transition-all duration-150 focus-visible:outline-none',
+                        'flex items-center justify-between rounded-md px-3 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                         subChildActive
-                          ? 'bg-[#6a0000]/10 font-bold text-[#6a0000] ring-1 ring-inset ring-[#6a0000]/10 dark:bg-red-400/10 dark:text-red-300'
-                          : 'text-gray-700 hover:-translate-x-0.5 hover:bg-[#6a0000]/[0.06] hover:text-[#6a0000] dark:text-gray-200 dark:hover:bg-white/[0.06] dark:hover:text-red-300',
+                          ? 'bg-accent font-semibold text-foreground'
+                          : 'text-muted-foreground hover:bg-accent hover:text-foreground',
                       )}
                     />
                   </li>
@@ -209,7 +206,7 @@ function DesktopItem({
     Boolean(item.children?.some((child) => isItemActive(child, pathname)))
 
   const [isOpen, setIsOpen] = useState(false)
-  const timerRef = useRef<NodeJS.Timeout | null>(null)
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const handleMouseEnter = () => {
     if (timerRef.current) clearTimeout(timerRef.current)
@@ -232,19 +229,19 @@ function DesktopItem({
   }
 
   const linkClass = cn(
-    'relative flex cursor-pointer select-none items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-bold tracking-normal transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 lg:text-[15px]',
+    'relative flex cursor-pointer select-none items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
     active
-      ? 'bg-white text-[#751317] shadow-[0_6px_18px_rgba(28,0,2,0.22)] dark:bg-white/95 dark:text-[#491013]'
-      : 'text-white/90 hover:bg-white/[0.11] hover:text-white',
+      ? 'bg-accent text-foreground font-semibold'
+      : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground',
   )
 
   return (
     <div
-      className="group relative flex h-full flex-shrink-0 items-center"
+      className="group relative flex h-full shrink-0 items-center"
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >
-      <div onClick={toggleDropdown} className="flex items-center h-full">
+      <div onClick={toggleDropdown} className="flex h-full items-center">
         <NavLabel item={item} className={linkClass} showHomeIcon={isHome} />
         {hasChildren && (
           <button
@@ -253,18 +250,13 @@ function DesktopItem({
               e.stopPropagation()
               setIsOpen((prev) => !prev)
             }}
-            className={cn(
-              '-mr-2 rounded-lg p-1.5 transition-all duration-200 focus-visible:outline-none',
-              active
-                ? 'text-[#751317] hover:bg-black/[0.05] dark:text-[#491013]'
-                : 'text-white/70 hover:bg-white/10 hover:text-white',
-            )}
+            className="grid h-8 w-7 place-items-center rounded-md text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             aria-expanded={isOpen}
-            aria-label="عرض القائمة الفرعية"
+            aria-label={tLabel('Toggle submenu', 'عرض القائمة الفرعية')}
           >
             <ChevronDown
               className={cn(
-                'w-3.5 h-3.5 transition-transform duration-300',
+                'h-3.5 w-3.5 transition-transform duration-150',
                 isOpen && 'rotate-180',
               )}
             />
@@ -275,18 +267,14 @@ function DesktopItem({
       {hasChildren && (
         <div
           className={cn(
-            'absolute right-0 top-full z-50 origin-top-right transform pt-2.5 transition-all duration-200 ease-out',
+            'absolute start-0 top-full z-50 pt-2 transition-all duration-150',
             isOpen
-              ? 'opacity-100 translate-y-0 scale-100 pointer-events-auto'
-              : 'opacity-0 translate-y-2 scale-95 pointer-events-none',
+              ? 'opacity-100 translate-y-0 pointer-events-auto'
+              : 'opacity-0 translate-y-1 pointer-events-none',
           )}
         >
-          <div className="min-w-[16rem] rounded-2xl border border-black/[0.08] bg-white/95 p-2 text-right shadow-[0_24px_70px_rgba(25,3,5,0.24)] backdrop-blur-2xl dark:border-white/[0.09] dark:bg-[#14171e]/95">
-            <div className="mb-1.5 flex items-center gap-2 px-2.5 py-2 text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#6a0000] dark:bg-red-400" />
-              {item.label}
-            </div>
-            <ul className="space-y-1">
+          <div className="min-w-[14rem] rounded-lg border border-border bg-popover p-1.5 text-popover-foreground shadow-md">
+            <ul className="space-y-0.5">
               {item.children!.map((child) => (
                 <DesktopSubMenuItem
                   key={child.id}
@@ -326,32 +314,29 @@ function MobileSubItem({
             item={item}
             onNavigate={hasChildren && (!item.url || item.url === '#') ? undefined : onNavigate}
             className={cn(
-              'block rounded-xl px-3 py-2.5 text-sm transition-colors',
+              'flex min-h-[44px] items-center rounded-md px-3 py-2 text-sm transition-colors',
               childActive
-                ? 'bg-[#6a0000]/10 font-bold text-[#6a0000] dark:text-red-300'
-                : 'text-gray-700 hover:bg-white hover:text-[#6a0000] dark:text-gray-300 dark:hover:bg-white/[0.05] dark:hover:text-red-400',
+                ? 'bg-accent font-semibold text-foreground'
+                : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground',
             )}
           />
         </div>
         {hasChildren && (
           <button
             type="button"
-            className="rounded-lg p-1.5 text-gray-500 hover:bg-muted hover:text-[#6a0000] focus-visible:outline-none dark:text-gray-400"
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             aria-expanded={open}
             onClick={() => setOpen((prev) => !prev)}
-            aria-label={open ? 'إخفاء التصنيفات الفرعية' : 'إظهار التصنيفات الفرعية'}
+            aria-label={open ? tLabel('Collapse submenu', 'إخفاء القائمة الفرعية') : tLabel('Expand submenu', 'إظهار القائمة الفرعية')}
           >
             <ChevronDown
-              className={cn(
-                'w-4 h-4 transition-transform duration-200',
-                open && 'rotate-180 text-[#6a0000] dark:text-red-400',
-              )}
+              className={cn('h-4 w-4 transition-transform duration-150', open && 'rotate-180')}
             />
           </button>
         )}
       </div>
       {hasChildren && open && (
-        <div className="mr-3 my-1 space-y-1 border-r border-[#6a0000]/20 pr-2 pl-1 py-1">
+        <div className="ms-3 my-1 space-y-0.5 border-s border-border ps-2.5 py-0.5">
           {item.children!.map((subChild) => {
             const subActive = isItemActive(subChild, pathname)
             return (
@@ -360,10 +345,10 @@ function MobileSubItem({
                 item={subChild}
                 onNavigate={onNavigate}
                 className={cn(
-                  'block rounded-lg px-2.5 py-2 text-xs font-medium transition-colors',
+                  'flex min-h-[44px] items-center rounded-md px-2.5 py-2 text-xs font-medium transition-colors',
                   subActive
-                    ? 'bg-[#6a0000]/10 font-bold text-[#6a0000] dark:text-red-300'
-                    : 'text-gray-600 hover:text-[#6a0000] dark:text-gray-400 dark:hover:text-red-400',
+                    ? 'bg-accent font-semibold text-foreground'
+                    : 'text-muted-foreground hover:text-foreground',
                 )}
               />
             )
@@ -378,12 +363,10 @@ function MobileItem({
   item,
   pathname,
   onNavigate,
-  index,
 }: {
   item: NavItem
   pathname: string
   onNavigate?: () => void
-  index: number
 }) {
   const hasChildren = Boolean(item.children?.length)
   const isHome = item.id === 'home' || resolveHref(item) === '/'
@@ -393,10 +376,10 @@ function MobileItem({
     Boolean(item.children?.some((child) => isItemActive(child, pathname)))
 
   const linkClass = cn(
-    'flex w-full items-center gap-2 rounded-xl px-3 py-3 text-base font-bold transition-all focus-visible:outline-none',
+    'flex min-h-[44px] w-full items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
     active
-      ? 'bg-[#6a0000]/[0.08] text-[#6a0000] dark:bg-red-400/10 dark:text-red-300'
-      : 'text-gray-800 hover:bg-muted/70 hover:text-[#6a0000] dark:text-gray-200 dark:hover:text-red-400',
+      ? 'bg-accent font-semibold text-foreground'
+      : 'text-foreground hover:bg-accent/60',
   )
 
   const handleTitleClick = () => {
@@ -408,10 +391,7 @@ function MobileItem({
   }
 
   return (
-    <div
-      className="animate-in fade-in slide-in-from-bottom-2 fill-mode-backwards duration-300"
-      style={{ animationDelay: `${index * 30}ms` }}
-    >
+    <div>
       <div className="flex items-center justify-between gap-1">
         <div className="flex-1" onClick={handleTitleClick}>
           <NavLabel
@@ -424,23 +404,20 @@ function MobileItem({
         {hasChildren && (
           <button
             type="button"
-            className="rounded-xl p-2.5 text-gray-500 transition-all hover:bg-muted hover:text-[#6a0000] focus-visible:outline-none dark:text-gray-400 dark:hover:text-red-300"
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             aria-expanded={open}
-            aria-label={open ? 'إخفاء القائمة الفرعية' : 'إظهار القائمة الفرعية'}
+            aria-label={open ? tLabel('Collapse submenu', 'إخفاء القائمة الفرعية') : tLabel('Expand submenu', 'إظهار القائمة الفرعية')}
             onClick={() => setOpen((value) => !value)}
           >
             <ChevronDown
-              className={cn(
-                'w-5 h-5 transition-transform duration-300',
-                open && 'rotate-180 text-[#6a0000] dark:text-red-400',
-              )}
+              className={cn('h-4 w-4 transition-transform duration-150', open && 'rotate-180')}
             />
           </button>
         )}
       </div>
 
       {hasChildren && open && (
-        <div className="mr-4 my-1 space-y-1 rounded-2xl border border-[#6a0000]/10 bg-[#6a0000]/[0.035] p-2 pr-3 animate-in fade-in slide-in-from-top-2 duration-200 dark:border-red-400/10 dark:bg-white/[0.03]">
+        <div className="ms-3 my-1 space-y-0.5 border-s border-border ps-3 py-1">
           {item.children!.map((child) => (
             <MobileSubItem
               key={child.id}
@@ -460,14 +437,16 @@ export const HeaderNav: React.FC<HeaderNavProps> = ({ items, variant = 'desktop'
 
   if (variant === 'mobile') {
     return (
-      <nav className="flex flex-col gap-0.5 text-right w-full" aria-label="القائمة الرئيسية">
-        {items.map((item, index) => (
+      <nav
+        className="flex w-full flex-col gap-0.5 text-start"
+        aria-label={tLabel('Primary navigation', 'القائمة الرئيسية')}
+      >
+        {items.map((item) => (
           <MobileItem
             key={item.id}
             item={item}
             pathname={pathname}
             onNavigate={onNavigate}
-            index={index}
           />
         ))}
       </nav>
@@ -476,8 +455,8 @@ export const HeaderNav: React.FC<HeaderNavProps> = ({ items, variant = 'desktop'
 
   return (
     <nav
-      className="flex h-full flex-row items-center gap-1 overflow-visible text-white"
-      aria-label="القائمة الرئيسية"
+      className="flex h-full flex-row items-center gap-1 overflow-visible"
+      aria-label={tLabel('Primary navigation', 'القائمة الرئيسية')}
     >
       {items.map((item) => (
         <DesktopItem key={item.id} item={item} pathname={pathname} />

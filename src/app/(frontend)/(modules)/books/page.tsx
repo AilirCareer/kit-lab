@@ -39,7 +39,7 @@ export default async function Page() {
   return (
     <>
       <PageClient />
-      <Suspense fallback={<div className="container py-24 text-center">جاري تحميل المكتبة...</div>}>
+      <Suspense fallback={<div className="container py-24 text-center text-muted-foreground">{tLabel('Loading library...', 'جاري تحميل المكتبة...')}</div>}>
         <BooksDirectory
           books={booksRes.docs as Book[]}
           categories={categoriesRes.docs as LibraryCategory[]}

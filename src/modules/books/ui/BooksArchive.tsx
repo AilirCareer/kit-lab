@@ -1,6 +1,7 @@
 import React from 'react'
 import Link from 'next/link'
 
+import { tLabel } from '@/core/i18n'
 import { BookCover } from '@/modules/books/blocks/BooksBlock/shared/BookCover'
 import { getBookCoverImage, getBookHref } from '@/modules/books/blocks/BooksBlock/shared/helpers'
 import type { Book } from '@/payload-types'
@@ -14,14 +15,14 @@ export type BooksArchiveItem = Pick<
 export const BooksArchive: React.FC<{ books: BooksArchiveItem[] }> = ({ books }) => {
   if (!books?.length) {
     return (
-      <div className="container py-12 text-center text-muted-foreground" dir="rtl" lang="ar">
-        لا توجد كتب متاحة حالياً.
+      <div className="container py-12 text-center text-muted-foreground">
+        {tLabel('No books available at the moment.', 'لا توجد كتب متاحة حالياً.')}
       </div>
     )
   }
 
   return (
-    <div className="container" dir="rtl" lang="ar">
+    <div className="container">
       <ul className="grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3 lg:grid-cols-4">
         {books.map((book) => {
           const fullBook = book as Book
@@ -40,20 +41,20 @@ export const BooksArchive: React.FC<{ books: BooksArchiveItem[] }> = ({ books })
                     showCoverImage
                     variant="default"
                     size="350px"
-                    className="w-full transition-transform duration-500 group-hover:-translate-y-1"
+                    className="w-full transition-transform duration-300 group-hover:-translate-y-1"
                   />
                 </div>
 
                 {categories[0] && (
-                  <span className="mb-1 text-[10px] font-bold tracking-wide text-muted-foreground">
+                  <span className="mb-1 text-[11px] font-semibold tracking-wide text-muted-foreground">
                     {categories[0].title}
                   </span>
                 )}
 
-                <h2 className="text-base font-bold leading-snug">
+                <h2 className="text-base font-bold leading-snug text-foreground">
                   <Link
                     href={href}
-                    className="transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                    className="rounded-sm transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     {book.title}
                   </Link>

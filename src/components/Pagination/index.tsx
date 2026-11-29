@@ -22,7 +22,7 @@ export const Pagination: React.FC<{
   const router = useRouter()
   const searchParams = useSearchParams()
 
-  const { basePath = '/posts', className, isEnglish = false, page, totalPages } = props
+  const { basePath = '/posts', className, isEnglish, page, totalPages } = props
   const hasNextPage = page < totalPages
   const hasPrevPage = page > 1
 
@@ -31,7 +31,6 @@ export const Pagination: React.FC<{
 
   const hrefForPage = (pageNumber: number) => {
     const params = new URLSearchParams(searchParams.toString())
-    // Category pages use path-based filtering; drop legacy query param.
     params.delete('category')
     const query = params.toString()
     const normalizedBase = basePath.replace(/\/$/, '') || '/posts'
@@ -40,7 +39,10 @@ export const Pagination: React.FC<{
   }
 
   return (
-    <div className={cn('my-12', className)} dir={isEnglish ? 'ltr' : 'rtl'}>
+    <div
+      className={cn('my-10', className)}
+      {...(isEnglish !== undefined ? { dir: isEnglish ? 'ltr' : 'rtl' } : {})}
+    >
       <PaginationComponent>
         <PaginationContent>
           <PaginationItem>

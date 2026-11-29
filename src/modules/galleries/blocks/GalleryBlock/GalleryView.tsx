@@ -1,9 +1,10 @@
 'use client'
 
 import React, { useCallback, useEffect, useRef, useState } from 'react'
-import { ChevronLeft, ChevronRight, Expand, Images, Loader2, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Expand, Images, Loader2, Plus, X } from 'lucide-react'
 import { Media } from '@/components/Media'
 import { PaginationControls } from '@/blocks/portal/PostsBlock/shared/PaginationControls'
+import { isRtlLocale, tLabel } from '@/core/i18n'
 import { cn } from '@/core/utilities/ui'
 import type { Post } from '@/payload-types'
 import {
@@ -47,8 +48,8 @@ const GalleryHeader: React.FC<{
       </div>
 
       {count > 0 && (
-        <span className="w-fit rounded-full border border-border/70 bg-card px-3.5 py-1.5 text-xs font-semibold text-muted-foreground">
-          {count} صورة
+        <span className="w-fit rounded-full border border-border bg-card px-3.5 py-1.5 text-xs font-semibold tabular-nums text-muted-foreground">
+          {tLabel(`${count} photos`, `${count} صورة`)}
         </span>
       )}
     </div>
@@ -69,12 +70,15 @@ const GalleryCard: React.FC<{
     <button
       type="button"
       onClick={() => onOpen(item)}
-      aria-label={item.title ? `عرض ${item.title}` : 'عرض الصورة'}
+      aria-label={
+        item.title
+          ? tLabel(`View ${item.title}`, `عرض ${item.title}`)
+          : tLabel('View image', 'عرض الصورة')
+      }
       className={cn(
-        'group relative block w-full overflow-hidden rounded-2xl bg-muted text-start outline-none',
-        'shadow-sm ring-1 ring-black/5 transition-all duration-500',
-        'hover:shadow-xl hover:shadow-black/10 hover:ring-primary/25',
-        'focus-visible:ring-2 focus-visible:ring-primary',
+        'group relative block w-full overflow-hidden rounded-2xl border border-border bg-muted text-start transition-colors',
+        'hover:border-foreground/30',
+        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
         className,
       )}
     >
@@ -89,21 +93,21 @@ const GalleryCard: React.FC<{
           fill={!isMasonry}
           size={size}
           imgClassName={cn(
-            'object-cover transition-transform duration-700 ease-out group-hover:scale-110',
+            'object-cover transition-transform duration-700 ease-out group-hover:scale-105',
             isMasonry && 'h-auto w-full',
           )}
           className={isMasonry ? 'block w-full' : 'absolute inset-0 h-full w-full'}
         />
 
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent opacity-70 transition-opacity duration-500 group-hover:opacity-90" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent opacity-70 transition-opacity duration-500 group-hover:opacity-90" />
 
-        <span className="absolute end-3 top-3 flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-white/15 text-white opacity-0 backdrop-blur-md transition-all duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">
+        <span className="absolute end-3 top-3 flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-black/60 text-white opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">
           <Expand className="h-4 w-4" />
         </span>
 
         {item.title && (
           <div className="absolute inset-x-0 bottom-0 p-4">
-            <h3 className="line-clamp-2 text-sm font-bold leading-snug tracking-tight text-white drop-shadow-sm sm:text-base">
+            <h3 className="line-clamp-2 text-sm font-bold leading-snug tracking-tight text-white sm:text-base">
               {item.title}
             </h3>
           </div>
@@ -123,13 +127,16 @@ const FilmstripCard: React.FC<{
     type="button"
     data-film-card
     onClick={() => onOpen(item)}
-    aria-label={item.title ? `عرض ${item.title}` : 'عرض الصورة'}
+    aria-label={
+      item.title
+        ? tLabel(`View ${item.title}`, `عرض ${item.title}`)
+        : tLabel('View image', 'عرض الصورة')
+    }
     className={cn(
-      'group relative shrink-0 snap-center overflow-hidden rounded-3xl bg-zinc-900 text-start outline-none',
+      'group relative shrink-0 snap-center overflow-hidden rounded-2xl border border-border bg-muted text-start transition-colors',
       filmstripCardWidthClass(orientation),
-      'shadow-lg shadow-black/20 ring-1 ring-white/10 transition-all duration-500',
-      'hover:-translate-y-1 hover:shadow-2xl hover:shadow-black/30 hover:ring-primary/40',
-      'focus-visible:ring-2 focus-visible:ring-primary',
+      'hover:border-foreground/30',
+      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
     )}
   >
     <div className={cn('relative overflow-hidden', filmstripAspectClass(orientation))}>
@@ -137,16 +144,16 @@ const FilmstripCard: React.FC<{
         resource={item.image}
         fill
         size="50vw"
-        imgClassName="object-cover transition-transform duration-700 ease-out group-hover:scale-110"
+        imgClassName="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
         className="absolute inset-0 h-full w-full"
       />
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent opacity-80 transition-opacity duration-500 group-hover:opacity-95" />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-80 transition-opacity duration-500 group-hover:opacity-95" />
 
-      <span className="absolute start-4 top-4 rounded-full border border-white/20 bg-black/40 px-2.5 py-1 font-mono text-[11px] font-bold tracking-wider text-white/90 backdrop-blur-md">
+      <span className="absolute start-4 top-4 rounded-full border border-white/20 bg-black/60 px-2.5 py-1 font-mono text-[11px] font-bold tracking-wider text-white">
         {String(index + 1).padStart(2, '0')}
       </span>
 
-      <span className="absolute end-4 top-4 flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-white/15 text-white opacity-0 backdrop-blur-md transition-all duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">
+      <span className="absolute end-4 top-4 flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-black/60 text-white opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">
         <Expand className="h-4 w-4" />
       </span>
 
@@ -249,13 +256,14 @@ const FilmstripTrack: React.FC<{
     if (!el) return
 
     const onKeyDown = (e: KeyboardEvent) => {
+      const rtl = getComputedStyle(el).direction === 'rtl'
       if (e.key === 'ArrowLeft') {
         e.preventDefault()
-        scrollByCard('next')
+        scrollByCard(rtl ? 'next' : 'prev')
       }
       if (e.key === 'ArrowRight') {
         e.preventDefault()
-        scrollByCard('prev')
+        scrollByCard(rtl ? 'prev' : 'next')
       }
     }
 
@@ -267,17 +275,14 @@ const FilmstripTrack: React.FC<{
 
   return (
     <div className="relative">
-      <div className="overflow-hidden rounded-[1.75rem] bg-zinc-950 ring-1 ring-white/10">
+      <div className="overflow-hidden rounded-2xl border border-border bg-card">
         <div className="relative px-1 py-5 sm:px-2 sm:py-6">
-          <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-zinc-950 to-transparent sm:w-24" />
-          <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-gradient-to-l from-zinc-950 to-transparent sm:w-24" />
-
           <div
             ref={scrollerRef}
             tabIndex={0}
             role="region"
-            aria-label="شريط الصور"
-            className="flex snap-x snap-mandatory gap-5 overflow-x-auto px-8 pb-1 scroll-smooth outline-none cursor-grab active:cursor-grabbing select-none sm:px-14"
+            aria-label={tLabel('Photo filmstrip', 'شريط الصور')}
+            className="flex cursor-grab snap-x snap-mandatory select-none gap-5 overflow-x-auto scroll-smooth px-8 pb-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing sm:px-14"
             style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
           >
             {items.map((item, index) => (
@@ -296,23 +301,27 @@ const FilmstripTrack: React.FC<{
                 onClick={onLoadMore}
                 disabled={isLoadingMore}
                 className={cn(
-                  'flex shrink-0 snap-center flex-col items-center justify-center gap-3 rounded-3xl border border-dashed border-white/20 bg-white/5 text-white transition-colors hover:border-primary/50 hover:bg-white/10 disabled:opacity-60',
+                  'flex shrink-0 snap-center flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border bg-muted/40 text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60',
                   filmstripLoadMoreClass(orientation),
                 )}
               >
                 {isLoadingMore ? (
                   <>
-                    <Loader2 className="h-7 w-7 animate-spin text-white/80" />
-                    <span className="text-sm font-semibold text-white/80">جاري التحميل...</span>
+                    <Loader2 className="h-7 w-7 animate-spin text-muted-foreground" />
+                    <span className="text-sm font-semibold text-muted-foreground">
+                      {tLabel('Loading...', 'جاري التحميل...')}
+                    </span>
                   </>
                 ) : (
                   <>
-                    <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary text-lg font-bold text-primary-foreground">
-                      +
+                    <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                      <Plus className="h-5 w-5" />
                     </span>
-                    <span className="text-sm font-bold">تحميل المزيد</span>
+                    <span className="text-sm font-bold">{tLabel('Load more', 'تحميل المزيد')}</span>
                     {remaining > 0 && (
-                      <span className="text-xs text-white/55">{remaining} صورة متبقية</span>
+                      <span className="text-xs text-muted-foreground">
+                        {tLabel(`${remaining} remaining`, `${remaining} صورة متبقية`)}
+                      </span>
                     )}
                   </>
                 )}
@@ -326,19 +335,19 @@ const FilmstripTrack: React.FC<{
                 type="button"
                 onClick={() => scrollByCard('prev')}
                 disabled={!canPrev}
-                className="absolute start-2 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white backdrop-blur-md transition-all hover:bg-white/20 disabled:pointer-events-none disabled:opacity-25 sm:start-3 sm:h-12 sm:w-12"
-                aria-label="السابق"
+                className="absolute start-2 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background/95 text-foreground shadow-sm transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-30 sm:start-3 sm:h-12 sm:w-12"
+                aria-label={tLabel('Previous', 'السابق')}
               >
-                <ChevronRight className="h-5 w-5" />
+                <ChevronLeft className="h-5 w-5 rtl:rotate-180" />
               </button>
               <button
                 type="button"
                 onClick={() => scrollByCard('next')}
                 disabled={!canNext}
-                className="absolute end-2 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white backdrop-blur-md transition-all hover:bg-white/20 disabled:pointer-events-none disabled:opacity-25 sm:end-3 sm:h-12 sm:w-12"
-                aria-label="التالي"
+                className="absolute end-2 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background/95 text-foreground shadow-sm transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-30 sm:end-3 sm:h-12 sm:w-12"
+                aria-label={tLabel('Next', 'التالي')}
               >
-                <ChevronLeft className="h-5 w-5" />
+                <ChevronRight className="h-5 w-5 rtl:rotate-180" />
               </button>
             </>
           )}
@@ -384,21 +393,21 @@ const GalleryLightbox: React.FC<{
 
   return (
     <div
-      className="fixed inset-0 z-50 flex flex-col bg-black/95 backdrop-blur-xl"
+      className="fixed inset-0 z-50 flex flex-col bg-black/95 text-white"
       role="dialog"
       aria-modal="true"
-      aria-label={active.title || 'معرض الصور'}
+      aria-label={active.title || tLabel('Photo gallery', 'معرض الصور')}
       onClick={onClose}
     >
       <div className="relative flex shrink-0 items-center justify-between px-4 py-3 sm:px-6">
-        <span className="rounded-full border border-white/10 bg-white/10 px-3 py-1 text-xs font-semibold text-white/80 backdrop-blur-md">
+        <span className="rounded-full border border-white/15 bg-black/60 px-3 py-1 font-mono text-xs font-semibold tabular-nums text-white/90">
           {activeIndex + 1} / {items.length}
         </span>
         <button
           type="button"
           onClick={onClose}
-          className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white backdrop-blur-md transition-colors hover:bg-white/20"
-          aria-label="إغلاق"
+          className="flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-black/60 text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          aria-label={tLabel('Close', 'إغلاق')}
         >
           <X className="h-5 w-5" />
         </button>
@@ -410,7 +419,7 @@ const GalleryLightbox: React.FC<{
       >
         <Media
           resource={active.image}
-          imgClassName="h-auto max-h-[68vh] w-auto max-w-full rounded-lg object-contain shadow-2xl"
+          imgClassName="h-auto max-h-[68vh] w-auto max-w-full rounded-lg object-contain"
           size="1600px"
         />
 
@@ -419,25 +428,25 @@ const GalleryLightbox: React.FC<{
             <button
               type="button"
               onClick={onPrev}
-              className="absolute start-3 top-1/2 z-20 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white backdrop-blur-md transition-all hover:scale-105 hover:bg-white/20 sm:start-4"
-              aria-label="السابق"
+              className="absolute start-3 top-1/2 z-20 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/60 text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:start-4"
+              aria-label={tLabel('Previous', 'السابق')}
             >
-              <ChevronRight className="h-6 w-6" />
+              <ChevronLeft className="h-6 w-6 rtl:rotate-180" />
             </button>
             <button
               type="button"
               onClick={onNext}
-              className="absolute end-3 top-1/2 z-20 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white backdrop-blur-md transition-all hover:scale-105 hover:bg-white/20 sm:end-4"
-              aria-label="التالي"
+              className="absolute end-3 top-1/2 z-20 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/60 text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:end-4"
+              aria-label={tLabel('Next', 'التالي')}
             >
-              <ChevronLeft className="h-6 w-6" />
+              <ChevronRight className="h-6 w-6 rtl:rotate-180" />
             </button>
           </>
         )}
       </div>
 
       <div
-        className="shrink-0 border-t border-white/10 bg-black/40 px-4 py-4 backdrop-blur-md sm:px-6"
+        className="shrink-0 border-t border-white/15 bg-black/80 px-4 py-4 sm:px-6"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mx-auto flex max-w-5xl flex-col gap-4">
@@ -447,17 +456,17 @@ const GalleryLightbox: React.FC<{
                 <h3 className="text-lg font-bold tracking-tight sm:text-xl">{active.title}</h3>
               )}
               {active.caption && (
-                <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-white/70">
+                <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-white/75">
                   {active.caption}
                 </p>
               )}
               {active.href && (
                 <a
                   href={active.href}
-                  className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline"
+                  className="mt-2 inline-flex min-h-[40px] items-center gap-1 rounded-md text-sm font-semibold text-white underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  عرض المنشور
-                  <ChevronLeft className="h-4 w-4" />
+                  {tLabel('View post', 'عرض المنشور')}
+                  <ChevronRight className="h-4 w-4 rtl:rotate-180" />
                 </a>
               )}
             </div>
@@ -477,12 +486,12 @@ const GalleryLightbox: React.FC<{
                     type="button"
                     data-thumb={item.id}
                     onClick={() => onSelect(item)}
-                    aria-label={item.title || 'صورة'}
+                    aria-label={item.title || tLabel('Photo', 'صورة')}
                     aria-current={isActive}
                     className={cn(
-                      'relative h-16 w-16 shrink-0 overflow-hidden rounded-lg transition-all sm:h-20 sm:w-20',
+                      'relative h-16 w-16 shrink-0 overflow-hidden rounded-lg transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-20 sm:w-20',
                       isActive
-                        ? 'ring-2 ring-primary ring-offset-2 ring-offset-black'
+                        ? 'ring-2 ring-white ring-offset-2 ring-offset-black'
                         : 'opacity-50 hover:opacity-100',
                     )}
                   >
@@ -611,10 +620,11 @@ export const GalleryView: React.FC<GalleryViewProps> = (props) => {
   useEffect(() => {
     if (!active) return
 
+    const rtl = isRtlLocale()
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') closeLightbox()
-      if (e.key === 'ArrowLeft') handleNext()
-      if (e.key === 'ArrowRight') handlePrev()
+      if (e.key === 'ArrowLeft') (rtl ? handleNext : handlePrev)()
+      if (e.key === 'ArrowRight') (rtl ? handlePrev : handleNext)()
     }
 
     const previousOverflow = document.body.style.overflow
@@ -632,7 +642,7 @@ export const GalleryView: React.FC<GalleryViewProps> = (props) => {
   const displayCount = totalDocs || items.length
 
   return (
-    <section className="py-4" dir="rtl" lang="ar">
+    <section className="py-4">
       <GalleryHeader
         showHeader={props.showHeader}
         eyebrow={props.eyebrow}
@@ -683,8 +693,8 @@ export const GalleryView: React.FC<GalleryViewProps> = (props) => {
           hasNextPage={hasNext}
           isLoadingMore={isLoadingMore}
           onLoadMore={handleLoadMore}
-          loadMoreLabel="تحميل المزيد من الصور"
-          itemNoun="صورة"
+          loadMoreLabel={tLabel('Load more photos', 'تحميل المزيد من الصور')}
+          itemNoun={tLabel('photos', 'صورة')}
         />
       )}
 

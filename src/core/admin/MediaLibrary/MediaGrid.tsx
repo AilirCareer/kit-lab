@@ -667,9 +667,9 @@ export const MediaGrid: React.FC<MediaGridProps> = ({
               gap: '10px',
               padding: '10px 14px',
               borderRadius: '10px',
-              border: '1px solid #fde68a',
-              background: '#fffbeb',
-              color: '#92400e',
+              border: '1px solid var(--theme-warning-300)',
+              background: 'var(--theme-warning-50)',
+              color: 'var(--theme-warning-700)',
               fontSize: '0.88rem',
               fontWeight: 600,
             }}
@@ -684,8 +684,8 @@ export const MediaGrid: React.FC<MediaGridProps> = ({
                   gap: '5px',
                   padding: '5px 12px',
                   borderRadius: '8px',
-                  background: 'var(--theme-brand-primary, #0f4c81)',
-                  color: '#ffffff',
+                  background: 'var(--theme-brand-600)',
+                  color: 'var(--theme-brand-fg)',
                   textDecoration: 'none',
                   fontSize: '0.82rem',
                 }}
@@ -700,7 +700,7 @@ export const MediaGrid: React.FC<MediaGridProps> = ({
                 style={{
                   border: 'none',
                   background: 'transparent',
-                  color: '#92400e',
+                  color: 'var(--theme-warning-700)',
                   cursor: 'pointer',
                   padding: '4px',
                 }}
@@ -894,7 +894,7 @@ export const MediaGrid: React.FC<MediaGridProps> = ({
       {/* Media Grid / Table Views */}
       {docs.length > 0 ? (
         viewMode === 'table' ? (
-          <div className="media-library__table-wrap" dir="rtl">
+          <div className="media-library__table-wrap">
             <table className="media-table">
               <thead>
                 <tr>
@@ -1110,7 +1110,8 @@ export const MediaGrid: React.FC<MediaGridProps> = ({
 
                     {folderName ? (
                       <span className="media-library__tile-folder-pill" title={`مجلد: ${folderName}`}>
-                        📁 {folderName}
+                        <Folder size={11} style={{ display: 'inline', verticalAlign: 'middle', marginInlineEnd: 3 }} />
+                        {folderName}
                       </span>
                     ) : null}
                   </button>
@@ -1261,7 +1262,7 @@ export const MediaGrid: React.FC<MediaGridProps> = ({
 
       {/* Sticky Bulk Action Bar */}
       {selectedIds.size > 0 ? (
-        <div className="media-bulk-bar" role="toolbar" aria-label="شريط الإجراءات الجماعية" dir="rtl">
+        <div className="media-bulk-bar" role="toolbar" aria-label="شريط الإجراءات الجماعية">
           <div className="media-bulk-bar__info">
             <span className="media-bulk-bar__badge">{selectedIds.size}</span>
             <span className="media-bulk-bar__text">
@@ -1320,10 +1321,10 @@ export const MediaGrid: React.FC<MediaGridProps> = ({
       {/* Create Folder Modal */}
       {createFolderModalOpen && (
         <div className="media-modal-backdrop" onClick={() => setCreateFolderModalOpen(false)}>
-          <div className="media-modal" onClick={(e) => e.stopPropagation()} dir="rtl">
+          <div className="media-modal" onClick={(e) => e.stopPropagation()}>
             <div className="media-modal__header">
               <div className="media-modal__title-wrap">
-                <FolderPlus size={20} color="#841919" />
+                <FolderPlus size={20} color="var(--theme-brand-600)" />
                 <h3>إنشاء مجلد وسائط جديد</h3>
               </div>
               <button
@@ -1374,10 +1375,10 @@ export const MediaGrid: React.FC<MediaGridProps> = ({
       {/* Move to Folder Modal */}
       {moveFolderModalOpen && (
         <div className="media-modal-backdrop" onClick={() => setMoveFolderModalOpen(false)}>
-          <div className="media-modal" onClick={(e) => e.stopPropagation()} dir="rtl">
+          <div className="media-modal" onClick={(e) => e.stopPropagation()}>
             <div className="media-modal__header">
               <div className="media-modal__title-wrap">
-                <Folder size={20} color="#841919" />
+                <Folder size={20} color="var(--theme-brand-600)" />
                 <h3>نقل {selectedIds.size} ملف إلى مجلد</h3>
               </div>
               <button
@@ -1442,10 +1443,10 @@ export const MediaGrid: React.FC<MediaGridProps> = ({
       {/* Quick Inspector Modal */}
       {inspectingDoc && (
         <div className="media-modal-backdrop" onClick={() => setInspectingDoc(null)}>
-          <div className="media-inspector-modal" onClick={(e) => e.stopPropagation()} dir="rtl">
+          <div className="media-inspector-modal" onClick={(e) => e.stopPropagation()}>
             <div className="media-inspector-modal__header">
               <div className="media-inspector-modal__title-wrap">
-                <Eye size={18} color="#841919" />
+                <Eye size={18} color="var(--theme-brand-600)" />
                 <h3>معاينة الوسائط السريعة</h3>
               </div>
               <button
@@ -1567,7 +1568,7 @@ export const MediaGrid: React.FC<MediaGridProps> = ({
                       className="media-inspector-modal__btn-copy"
                       onClick={() => handleCopyDocUrl(inspectingDoc)}
                     >
-                      {copiedLink ? <Check size={14} color="#059669" /> : <Copy size={14} />}
+                      {copiedLink ? <Check size={14} color="var(--theme-success-500)" /> : <Copy size={14} />}
                       <span>{copiedLink ? 'تم النسخ ✓' : 'نسخ الرابط'}</span>
                     </button>
                     <a

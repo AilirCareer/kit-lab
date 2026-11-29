@@ -12,7 +12,6 @@ interface SearchHighlightProps {
 
 /**
  * Renders text with query matches wrapped in styled <mark> tags.
- * Handles case-insensitive matches, multi-word queries, Arabic character variations, and Tashkeel.
  */
 export const SearchHighlight: React.FC<SearchHighlightProps> = ({
   text,
@@ -43,7 +42,6 @@ export const SearchHighlight: React.FC<SearchHighlightProps> = ({
       <span className={className}>
         {parts.map((part, i) => {
           if (!part) return null
-          // With a single outer capturing group in `split(regex)`, odd indices are always matches
           const isMatch = i % 2 === 1
 
           return isMatch ? (
@@ -51,7 +49,7 @@ export const SearchHighlight: React.FC<SearchHighlightProps> = ({
               key={i}
               className={
                 highlightClassName ||
-                'bg-[#6a0000]/15 text-[#6a0000] dark:bg-red-400/25 dark:text-red-300 font-bold rounded-xs px-0.5 not-italic inline [box-decoration-break:clone]'
+                'inline [box-decoration-break:clone] rounded-xs bg-accent px-0.5 font-semibold not-italic text-foreground'
               }
             >
               {part}

@@ -113,18 +113,21 @@ export const TweetsArchiveClient: React.FC<TweetsArchiveClientProps> = ({
   }
 
   return (
-    <div className="container max-w-4xl mx-auto py-6 sm:py-10" dir={siteConfig.locale.direction}>
+    <div className="container mx-auto max-w-4xl py-6 sm:py-10">
       {/* Breadcrumb */}
       <nav
         aria-label={tLabel('Breadcrumb', 'مسار التنقل')}
-        className="flex items-center gap-2 text-xs text-muted-foreground mb-4"
+        className="mb-4 flex items-center gap-2 text-xs text-muted-foreground"
       >
-        <Link href="/" className="inline-flex items-center gap-1 hover:text-foreground transition-colors">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-1 rounded-sm transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
           <Home className="h-3.5 w-3.5" />
           <span>{tLabel('Home', 'الرئيسية')}</span>
         </Link>
-        <span>/</span>
-        <span className="text-foreground font-semibold">
+        <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/60 rtl:rotate-180" />
+        <span className="font-semibold text-foreground">
           {tLabel('Micro-posts Archive', 'التدوينات والتغريدات الرسمية')}
         </span>
       </nav>
@@ -135,10 +138,10 @@ export const TweetsArchiveClient: React.FC<TweetsArchiveClientProps> = ({
       {/* Toolbar / Search */}
       <div
         ref={searchBarRef}
-        className="sticky top-0 z-20 -mx-1 px-1 py-3 my-3 bg-background/95 backdrop-blur-md"
+        className="sticky top-0 z-20 -mx-1 my-3 bg-background px-1 py-3"
       >
         <div className="relative flex items-center">
-          <Search className="absolute start-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+          <Search className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <input
             type="text"
             value={searchQuery}
@@ -148,9 +151,9 @@ export const TweetsArchiveClient: React.FC<TweetsArchiveClientProps> = ({
             }}
             placeholder={tLabel('Filter micro-posts...', 'بحث فوري في نصوص التدوينات والتغريدات...')}
             aria-label={tLabel('Search micro-posts', 'بحث في التدوينات والتغريدات')}
-            className="w-full h-11 ps-10 pe-28 sm:pe-32 rounded-xl text-xs sm:text-sm bg-card border border-border/80 text-foreground placeholder:text-muted-foreground/70 shadow-xs focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary transition-all"
+            className="min-h-[44px] w-full rounded-xl border border-border bg-card pe-32 ps-10 text-xs text-foreground placeholder:text-muted-foreground transition-colors focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:pe-36 sm:text-sm"
           />
-          <div className="absolute end-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1.5">
+          <div className="absolute end-2 top-1/2 flex -translate-y-1/2 items-center gap-1.5">
             {searchQuery && (
               <button
                 type="button"
@@ -159,12 +162,12 @@ export const TweetsArchiveClient: React.FC<TweetsArchiveClientProps> = ({
                   setPage(1)
                 }}
                 aria-label={tLabel('Clear search', 'مسح البحث')}
-                className="p-1 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+                className="flex h-10 w-10 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
             )}
-            <span className="text-[11px] font-medium text-muted-foreground bg-muted/80 px-2 py-0.5 rounded-lg tabular-nums select-none whitespace-nowrap">
+            <span className="select-none whitespace-nowrap rounded-lg bg-muted px-2 py-0.5 text-[11px] font-medium tabular-nums text-muted-foreground">
               {filteredTweets.length}{' '}
               {searchQuery.trim()
                 ? tLabel('results', 'نتيجة')
@@ -187,8 +190,8 @@ export const TweetsArchiveClient: React.FC<TweetsArchiveClientProps> = ({
             />
           ))
         ) : (
-          <div className="py-16 text-center rounded-2xl border border-dashed border-border bg-card/40">
-            <MessageSquareQuote className="h-10 w-10 mx-auto text-muted-foreground/30 mb-2" />
+          <div className="rounded-2xl border border-dashed border-border bg-card py-16 text-center text-card-foreground">
+            <MessageSquareQuote className="mx-auto mb-2 h-10 w-10 text-muted-foreground/40" />
             <p className="text-sm font-medium text-foreground">
               {searchQuery
                 ? tLabel('No micro-posts match your search.', 'لا توجد تدوينات تطابق بحثك.')
@@ -198,7 +201,7 @@ export const TweetsArchiveClient: React.FC<TweetsArchiveClientProps> = ({
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="mt-3 text-xs text-primary hover:underline font-semibold"
+                className="mt-3 inline-flex min-h-[40px] items-center rounded-md px-3 text-xs font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {tLabel('Reset search', 'إعادة ضبط البحث')}
               </button>
@@ -209,18 +212,18 @@ export const TweetsArchiveClient: React.FC<TweetsArchiveClientProps> = ({
 
       {/* Pagination Bar */}
       {totalPages > 1 && (
-        <div className="flex items-center justify-between mt-8 pt-4 border-t border-border">
+        <div className="mt-8 flex items-center justify-between border-t border-border pt-4">
           <button
             type="button"
             disabled={page <= 1}
             onClick={() => handlePageChange(page - 1)}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-border bg-card hover:bg-muted disabled:opacity-40 disabled:pointer-events-none transition-colors"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-border bg-card px-4 py-2 text-xs font-semibold text-card-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40 sm:text-sm"
           >
-            <ChevronRight className="h-4 w-4" />
+            <ChevronLeft className="h-4 w-4 rtl:rotate-180" />
             <span>{tLabel('Previous', 'الصفحة السابقة')}</span>
           </button>
 
-          <span className="text-xs text-muted-foreground font-mono">
+          <span className="font-mono text-xs text-muted-foreground">
             {tLabel(
               `Page ${page} of ${totalPages} (${filteredTweets.length} posts)`,
               `صفحة ${page} من ${totalPages} (${filteredTweets.length} تدوينة)`,
@@ -231,10 +234,10 @@ export const TweetsArchiveClient: React.FC<TweetsArchiveClientProps> = ({
             type="button"
             disabled={page >= totalPages}
             onClick={() => handlePageChange(page + 1)}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-border bg-card hover:bg-muted disabled:opacity-40 disabled:pointer-events-none transition-colors"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-border bg-card px-4 py-2 text-xs font-semibold text-card-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40 sm:text-sm"
           >
             <span>{tLabel('Next', 'الصفحة التالية')}</span>
-            <ChevronLeft className="h-4 w-4" />
+            <ChevronRight className="h-4 w-4 rtl:rotate-180" />
           </button>
         </div>
       )}

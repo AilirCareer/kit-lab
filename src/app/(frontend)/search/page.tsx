@@ -5,6 +5,7 @@ import type { Where } from 'payload'
 import React from 'react'
 import SearchPageClient, { type SearchCategoryFacet } from './page.client'
 import { Search as SearchIcon } from 'lucide-react'
+import { tLabel } from '@/core/i18n'
 import { siteConfig } from '@/config/site.config'
 import { getMediaUrl, mediaImagePresets } from '@/core/storage/getMediaUrl'
 import { getPostHref } from '@/core/utilities/postPath'
@@ -581,38 +582,46 @@ function renderSearchPage(props: {
     : null
 
   return (
-    <div className="pt-10 sm:pt-16 pb-24" dir="rtl">
+    <div className="pt-10 pb-24 sm:pt-14">
       <div className="container mb-8">
-        {/* Page Title Header */}
-        <div className="max-w-2xl mx-auto text-center mb-8">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#6a0000]/10 px-3.5 py-1 text-xs font-bold text-[#6a0000] dark:bg-red-400/15 dark:text-red-400 mb-3">
-            <SearchIcon className="w-3.5 h-3.5" />
-            البحث في الموقع
+        <div className="mx-auto mb-8 max-w-2xl text-center">
+          <span className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-border bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">
+            <SearchIcon className="h-3.5 w-3.5" />
+            <span>{tLabel('Site Search', 'البحث في الموقع')}</span>
           </span>
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-foreground tracking-tight mb-3">
-            نتائج البحث
+          <h1 className="mb-3 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+            {tLabel('Search Results', 'نتائج البحث')}
           </h1>
 
           {props.query ? (
-            <p className="text-sm sm:text-base text-muted-foreground">
+            <p className="text-sm text-muted-foreground sm:text-base">
               {props.totalDocs > 0 ? (
                 <>
-                  تم العثور على{' '}
-                  <span className="font-bold text-foreground tabular-nums">{props.totalDocs}</span> نتيجة لـ «
-                  <span className="font-bold text-[#6a0000] dark:text-red-400">{props.query}</span>»
+                  {tLabel('Found', 'تم العثور على')}{' '}
+                  <span className="font-semibold tabular-nums text-foreground">
+                    {props.totalDocs}
+                  </span>{' '}
+                  {tLabel('results for', 'نتيجة لـ')} «
+                  <span className="font-semibold text-foreground">{props.query}</span>»
                   {activeCategoryFacet && (
-                    <span className="text-xs sm:text-sm font-medium text-muted-foreground mr-1.5">
-                      في قسم «<span className="font-bold text-foreground">{activeCategoryFacet.title}</span>»
+                    <span className="ms-1.5 text-xs font-medium text-muted-foreground sm:text-sm">
+                      {tLabel('in', 'في')}{' '}
+                      «<span className="font-semibold text-foreground">{activeCategoryFacet.title}</span>»
                     </span>
                   )}
                 </>
               ) : (
-                <>لم يتم العثور على أي نتائج تطابق «{props.query}»</>
+                <>
+                  {tLabel(`No results matched "${props.query}"`, `لم يتم العثور على نتائج تطابق «${props.query}»`)}
+                </>
               )}
             </p>
           ) : (
-            <p className="text-sm sm:text-base text-muted-foreground">
-              ابحث في كافة المقالات والبيانات والتدوينات والمرئيات والصوتيات والتغطيات والكتب وصفحات الموقع
+            <p className="text-sm text-muted-foreground sm:text-base">
+              {tLabel(
+                'Search across all articles, videos, audio, galleries, books, and pages.',
+                'ابحث في كافة المقالات والمرئيات والصوتيات والتغطيات والكتب وصفحات الموقع',
+              )}
             </p>
           )}
         </div>

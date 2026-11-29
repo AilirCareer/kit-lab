@@ -25,6 +25,7 @@ import {
 } from '@vidstack/react/player/layouts/default'
 import '@vidstack/react/player/styles/default/theme.css'
 import '@vidstack/react/player/styles/default/layouts/video.css'
+import '../vidstack.css'
 import {
   Check,
   ChevronLeft,
@@ -38,6 +39,7 @@ import {
 import { extractYouTubeId, youtubeEmbedUrl } from '@/modules/videos/blocks/VideoSection/shared/youtube'
 import { sortHlsVariantsDescending, type HlsVariantInfo } from '@/modules/videos/lib/hlsParser'
 import { saveVideoProgress } from '@/modules/videos/ui/watchHistory'
+import { tLabel } from '@/core/i18n'
 import { cn } from '@/core/utilities/ui'
 
 export interface VideoPlayerProps {
@@ -185,7 +187,9 @@ const TheaterToggleButton: React.FC<TheaterToggleButtonProps> = ({
   const isFullscreen = useMediaState('fullscreen')
   if (isFullscreen) return null
 
-  const label = isTheater ? 'وضع المشاهدة العادي' : 'وضع المسرح السينمائي (T)'
+  const label = isTheater
+    ? tLabel('Standard view', 'وضع المشاهدة العادي')
+    : tLabel('Theater mode (T)', 'وضع المسرح السينمائي (T)')
 
   return (
     <Tooltip.Root showDelay={500}>
@@ -193,11 +197,11 @@ const TheaterToggleButton: React.FC<TheaterToggleButtonProps> = ({
         <button
           type="button"
           onClick={onToggleTheater}
-          aria-label="وضع المسرح"
+          aria-label={tLabel('Theater mode', 'وضع المسرح')}
           aria-pressed={isTheater}
           className={cn(
-            'vds-button hidden sm:inline-flex',
-            isTheater && 'text-[#f87171]',
+            'vds-button hidden sm:inline-flex focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+            isTheater && 'bg-primary text-primary-foreground',
           )}
         >
           <Tv className="vds-icon h-5 w-5" />
@@ -230,16 +234,18 @@ const VideoSettingsMenu: React.FC<VideoSettingsMenuProps> = ({
   const autoQuality = useMediaState('autoQuality')
 
   const playbackRates = [0.5, 0.75, 1, 1.25, 1.5, 2]
-  const currentRateHint = playbackRate === 1 ? 'عادي' : `${playbackRate}x`
+  const currentRateHint = playbackRate === 1 ? tLabel('Normal', 'عادي') : `${playbackRate}x`
 
   const hasHlsQualities = canSetQuality && qualities.length > 1
   const hasVariants = variants.length > 0
   const canChooseQuality = hasHlsQualities || hasVariants
 
-  let currentQualityHint = 'تلقائي'
+  let currentQualityHint = tLabel('Auto', 'تلقائي')
   if (hasHlsQualities) {
     if (autoQuality) {
-      currentQualityHint = currentQuality?.height ? `تلقائي (${currentQuality.height}p)` : 'تلقائي'
+      currentQualityHint = currentQuality?.height
+        ? tLabel(`Auto (${currentQuality.height}p)`, `تلقائي (${currentQuality.height}p)`)
+        : tLabel('Auto', 'تلقائي')
     } else if (currentQuality?.height) {
       currentQualityHint = `${currentQuality.height}p`
     }
@@ -247,7 +253,7 @@ const VideoSettingsMenu: React.FC<VideoSettingsMenuProps> = ({
     if (selectedVariantIndex >= 0 && variants[selectedVariantIndex]) {
       currentQualityHint = variants[selectedVariantIndex].quality
     } else {
-      currentQualityHint = 'تلقائي'
+      currentQualityHint = tLabel('Auto', 'تلقائي')
     }
   }
 
@@ -264,45 +270,45 @@ const VideoSettingsMenu: React.FC<VideoSettingsMenuProps> = ({
       placement={noModal ? 'top end' : !isSmallLayout ? 'top end' : undefined}
       offset={!isSmallLayout ? 24 : 0}
     >
-      {/* Mobile sheet drag handle and subtle brand title */}
-      <div className="mx-auto mb-2 mt-1 h-1 w-10 rounded-full bg-white/20 sm:hidden" />
-      <div className="flex items-center justify-between px-3 py-1.5 text-xs font-semibold text-neutral-400 border-b border-white/10 mb-1 sm:hidden">
+      {/* Mobile sheet drag handle and subtle title */}
+      <div className="mx-auto mb-2 mt-1 h-1 w-10 rounded-full bg-muted-foreground/30 sm:hidden" />
+      <div className="mb-1 flex items-center justify-between border-b border-border px-3 py-1.5 text-xs font-semibold text-muted-foreground sm:hidden">
         <span className="flex items-center gap-2">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#dc2626]" />
-          <span>إعدادات العرض</span>
+          <span className="h-1.5 w-1.5 rounded-full bg-primary" />
+          <span>{tLabel('Playback Settings', 'إعدادات العرض')}</span>
         </span>
       </div>
 
       {/* 1. PLAYBACK SPEED SUBMENU */}
       <Menu.Root className="vds-speed-menu vds-menu w-full">
-        <Menu.Button className="vds-menu-item flex items-center justify-between w-full min-h-[44px] px-3 py-2 rounded-xl hover:bg-white/10 active:bg-white/15 transition-colors cursor-pointer group">
+        <Menu.Button className="vds-menu-item group flex min-h-[44px] w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2 transition-colors hover:bg-accent active:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           {/* Submenu Header Back Button (Visible when expanded) */}
-          <span className="vds-menu-close-icon ml-2 inline-flex items-center">
-            <ChevronRight className="h-4 w-4 text-neutral-300" />
+          <span className="vds-menu-close-icon me-2 inline-flex items-center">
+            <ChevronLeft className="h-4 w-4 text-muted-foreground rtl:rotate-180" />
           </span>
 
-          {/* Collapsed Item: Right Icon + Label */}
-          <div className="flex items-center gap-2.5 flex-1 text-right">
-            <span className="vds-menu-item-icon inline-flex h-7 w-7 items-center justify-center rounded-lg bg-white/5 text-neutral-300 group-hover:bg-white/10 group-hover:text-white transition-colors">
+          {/* Collapsed Item: Start Icon + Label */}
+          <div className="flex flex-1 items-center gap-2.5 text-start">
+            <span className="vds-menu-item-icon inline-flex h-7 w-7 items-center justify-center rounded-lg bg-muted text-muted-foreground transition-colors group-hover:bg-accent group-hover:text-accent-foreground">
               <Gauge className="h-4 w-4" />
             </span>
-            <span className="vds-menu-item-label font-medium text-sm text-neutral-100">
-              سرعة التشغيل
+            <span className="vds-menu-item-label text-sm font-medium text-popover-foreground">
+              {tLabel('Speed', 'سرعة التشغيل')}
             </span>
           </div>
 
-          {/* Collapsed Item: Left Hint + Left Chevron */}
+          {/* Collapsed Item: End Hint + Chevron */}
           <div className="flex items-center gap-1.5">
-            <span className="vds-menu-item-hint text-xs text-neutral-400 font-normal">
+            <span className="vds-menu-item-hint text-xs font-normal text-muted-foreground">
               {currentRateHint}
             </span>
-            <span className="vds-menu-open-icon inline-flex items-center text-neutral-500">
-              <ChevronLeft className="h-4 w-4" />
+            <span className="vds-menu-open-icon inline-flex items-center text-muted-foreground">
+              <ChevronRight className="h-4 w-4 rtl:rotate-180" />
             </span>
           </div>
         </Menu.Button>
 
-        <Menu.Items className="vds-menu-items p-1.5 space-y-1">
+        <Menu.Items className="vds-menu-items space-y-1 p-1.5">
           <Menu.RadioGroup
             value={String(playbackRate)}
             onChange={(val) => {
@@ -314,21 +320,21 @@ const VideoSettingsMenu: React.FC<VideoSettingsMenuProps> = ({
           >
             {playbackRates.map((rate) => {
               const isSelected = playbackRate === rate
-              const label = rate === 1 ? 'عادي (1x)' : `${rate}x`
+              const label = rate === 1 ? tLabel('Normal (1x)', 'عادي (1x)') : `${rate}x`
               return (
                 <Menu.Radio
                   key={rate}
                   value={String(rate)}
                   className={cn(
-                    'flex items-center justify-between w-full min-h-[42px] px-3 py-2 rounded-xl text-sm transition-colors cursor-pointer',
+                    'flex min-h-[44px] w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                     isSelected
-                      ? 'bg-red-500/10 text-red-400 font-semibold'
-                      : 'text-neutral-200 hover:bg-white/5',
+                      ? 'bg-primary font-semibold text-primary-foreground'
+                      : 'text-popover-foreground hover:bg-accent',
                   )}
                 >
                   <span className="vds-radio-label">{label}</span>
                   {isSelected ? (
-                    <Check className="h-4 w-4 text-[#dc2626]" />
+                    <Check className="h-4 w-4" />
                   ) : (
                     <span className="h-4 w-4" />
                   )}
@@ -342,39 +348,39 @@ const VideoSettingsMenu: React.FC<VideoSettingsMenuProps> = ({
       {/* 2. QUALITY SUBMENU (Only rendered when video has multiple streams or variants) */}
       {canChooseQuality && (
         <Menu.Root className="vds-quality-menu vds-menu w-full">
-          <Menu.Button className="vds-menu-item flex items-center justify-between w-full min-h-[44px] px-3 py-2 rounded-xl hover:bg-white/10 active:bg-white/15 transition-colors cursor-pointer group">
+          <Menu.Button className="vds-menu-item group flex min-h-[44px] w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2 transition-colors hover:bg-accent active:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
             {/* Submenu Header Back Button (Visible when expanded) */}
-            <span className="vds-menu-close-icon ml-2 inline-flex items-center">
-              <ChevronRight className="h-4 w-4 text-neutral-300" />
+            <span className="vds-menu-close-icon me-2 inline-flex items-center">
+              <ChevronLeft className="h-4 w-4 text-muted-foreground rtl:rotate-180" />
             </span>
 
-            {/* Collapsed Item: Right Icon + Label */}
-            <div className="flex items-center gap-2.5 flex-1 text-right">
-              <span className="vds-menu-item-icon inline-flex h-7 w-7 items-center justify-center rounded-lg bg-white/5 text-neutral-300 group-hover:bg-white/10 group-hover:text-white transition-colors">
+            {/* Collapsed Item: Start Icon + Label */}
+            <div className="flex flex-1 items-center gap-2.5 text-start">
+              <span className="vds-menu-item-icon inline-flex h-7 w-7 items-center justify-center rounded-lg bg-muted text-muted-foreground transition-colors group-hover:bg-accent group-hover:text-accent-foreground">
                 <SlidersHorizontal className="h-4 w-4" />
               </span>
-              <span className="vds-menu-item-label font-medium text-sm text-neutral-100">
-                الجودة
+              <span className="vds-menu-item-label text-sm font-medium text-popover-foreground">
+                {tLabel('Quality', 'الجودة')}
               </span>
             </div>
 
-            {/* Collapsed Item: Left Hint + Left Chevron */}
+            {/* Collapsed Item: End Hint + Chevron */}
             <div className="flex items-center gap-1.5">
-              <div className="vds-menu-item-hint flex items-center gap-1.5 text-xs text-neutral-400 font-normal">
+              <div className="vds-menu-item-hint flex items-center gap-1.5 text-xs font-normal text-muted-foreground">
                 {isCurrent4K && (
-                  <span className="rounded bg-amber-500/90 px-1.5 py-0.5 font-mono text-[10px] font-black text-black">
+                  <span className="rounded bg-primary px-1.5 py-0.5 font-mono text-[10px] font-bold text-primary-foreground">
                     4K
                   </span>
                 )}
                 <span>{currentQualityHint}</span>
               </div>
-              <span className="vds-menu-open-icon inline-flex items-center text-neutral-500">
-                <ChevronLeft className="h-4 w-4" />
+              <span className="vds-menu-open-icon inline-flex items-center text-muted-foreground">
+                <ChevronRight className="h-4 w-4 rtl:rotate-180" />
               </span>
             </div>
           </Menu.Button>
 
-          <Menu.Items className="vds-menu-items p-1.5 space-y-1">
+          <Menu.Items className="vds-menu-items space-y-1 p-1.5">
             {hasHlsQualities ? (
               // HLS Adaptive levels (Desktop / hls.js)
               <Menu.RadioGroup
@@ -390,21 +396,21 @@ const VideoSettingsMenu: React.FC<VideoSettingsMenuProps> = ({
                 <Menu.Radio
                   value="-1"
                   className={cn(
-                    'flex items-center justify-between w-full min-h-[42px] px-3 py-2 rounded-xl text-sm transition-colors cursor-pointer',
+                    'flex min-h-[44px] w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                     autoQuality
-                      ? 'bg-red-500/10 text-red-400 font-semibold'
-                      : 'text-neutral-200 hover:bg-white/5',
+                      ? 'bg-primary font-semibold text-primary-foreground'
+                      : 'text-popover-foreground hover:bg-accent',
                   )}
                 >
                   <div className="flex items-center gap-2">
-                    <Sparkles className="h-3.5 w-3.5 text-amber-400" />
-                    <span>تلقائي (Auto)</span>
+                    <Sparkles className="h-3.5 w-3.5" />
+                    <span>{tLabel('Auto', 'تلقائي (Auto)')}</span>
                     {currentQuality?.height ? (
-                      <span className="text-xs text-neutral-400">({currentQuality.height}p)</span>
+                      <span className="text-xs opacity-75">({currentQuality.height}p)</span>
                     ) : null}
                   </div>
                   {autoQuality ? (
-                    <Check className="h-4 w-4 text-[#dc2626]" />
+                    <Check className="h-4 w-4" />
                   ) : (
                     <span className="h-4 w-4" />
                   )}
@@ -422,31 +428,52 @@ const VideoSettingsMenu: React.FC<VideoSettingsMenuProps> = ({
                       key={`${q.height}-${q.bitrate}-${idx}`}
                       value={String(idx)}
                       className={cn(
-                        'flex items-center justify-between w-full min-h-[42px] px-3 py-2 rounded-xl text-sm transition-colors cursor-pointer',
+                        'flex min-h-[44px] w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                         isSelected
-                          ? 'bg-red-500/10 text-red-400 font-semibold'
-                          : 'text-neutral-200 hover:bg-white/5',
+                          ? 'bg-primary font-semibold text-primary-foreground'
+                          : 'text-popover-foreground hover:bg-accent',
                       )}
                     >
                       <div className="flex items-center gap-2">
                         <span className="font-mono">{q.height}p</span>
                         {is4K ? (
-                          <span className="rounded bg-amber-500/90 px-1.5 py-0.5 font-mono text-[10px] font-black text-black">
+                          <span
+                            className={cn(
+                              'rounded px-1.5 py-0.5 font-mono text-[10px] font-bold',
+                              isSelected
+                                ? 'bg-primary-foreground/20 text-primary-foreground'
+                                : 'bg-primary text-primary-foreground',
+                            )}
+                          >
                             4K Ultra HD
                           </span>
                         ) : isFHD ? (
-                          <span className="rounded bg-white/15 px-1.5 py-0.5 font-mono text-[10px] font-bold text-neutral-300">
+                          <span
+                            className={cn(
+                              'rounded px-1.5 py-0.5 font-mono text-[10px] font-bold',
+                              isSelected
+                                ? 'bg-primary-foreground/20 text-primary-foreground'
+                                : 'bg-muted text-muted-foreground',
+                            )}
+                          >
                             FHD
                           </span>
                         ) : isHD ? (
-                          <span className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[10px] font-bold text-neutral-400">
+                          <span
+                            className={cn(
+                              'rounded px-1.5 py-0.5 font-mono text-[10px] font-bold',
+                              isSelected
+                                ? 'bg-primary-foreground/20 text-primary-foreground'
+                                : 'bg-muted text-muted-foreground',
+                            )}
+                          >
                             HD
                           </span>
                         ) : null}
                       </div>
 
                       {isSelected ? (
-                        <Check className="h-4 w-4 text-[#dc2626]" />
+                        <Check className="h-4 w-4" />
                       ) : (
                         <span className="h-4 w-4" />
                       )}
@@ -469,18 +496,18 @@ const VideoSettingsMenu: React.FC<VideoSettingsMenuProps> = ({
                 <Menu.Radio
                   value="-1"
                   className={cn(
-                    'flex items-center justify-between w-full min-h-[42px] px-3 py-2 rounded-xl text-sm transition-colors cursor-pointer',
+                    'flex min-h-[44px] w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                     selectedVariantIndex === -1
-                      ? 'bg-red-500/10 text-red-400 font-semibold'
-                      : 'text-neutral-200 hover:bg-white/5',
+                      ? 'bg-primary font-semibold text-primary-foreground'
+                      : 'text-popover-foreground hover:bg-accent',
                   )}
                 >
                   <div className="flex items-center gap-2">
-                    <Sparkles className="h-3.5 w-3.5 text-amber-400" />
-                    <span>تلقائي (Auto)</span>
+                    <Sparkles className="h-3.5 w-3.5" />
+                    <span>{tLabel('Auto', 'تلقائي (Auto)')}</span>
                   </div>
                   {selectedVariantIndex === -1 ? (
-                    <Check className="h-4 w-4 text-[#dc2626]" />
+                    <Check className="h-4 w-4" />
                   ) : (
                     <span className="h-4 w-4" />
                   )}
@@ -495,27 +522,41 @@ const VideoSettingsMenu: React.FC<VideoSettingsMenuProps> = ({
                       key={`${v.quality}-${v.playlistFilename}-${idx}`}
                       value={String(idx)}
                       className={cn(
-                        'flex items-center justify-between w-full min-h-[42px] px-3 py-2 rounded-xl text-sm transition-colors cursor-pointer',
+                        'flex min-h-[44px] w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                         isSelected
-                          ? 'bg-red-500/10 text-red-400 font-semibold'
-                          : 'text-neutral-200 hover:bg-white/5',
+                          ? 'bg-primary font-semibold text-primary-foreground'
+                          : 'text-popover-foreground hover:bg-accent',
                       )}
                     >
                       <div className="flex items-center gap-2">
                         <span>{v.label}</span>
                         {is4K ? (
-                          <span className="rounded bg-amber-500/90 px-1.5 py-0.5 font-mono text-[10px] font-black text-black">
+                          <span
+                            className={cn(
+                              'rounded px-1.5 py-0.5 font-mono text-[10px] font-bold',
+                              isSelected
+                                ? 'bg-primary-foreground/20 text-primary-foreground'
+                                : 'bg-primary text-primary-foreground',
+                            )}
+                          >
                             4K
                           </span>
                         ) : v.badge ? (
-                          <span className="rounded bg-white/15 px-1.5 py-0.5 font-mono text-[10px] font-bold text-neutral-300">
+                          <span
+                            className={cn(
+                              'rounded px-1.5 py-0.5 font-mono text-[10px] font-bold',
+                              isSelected
+                                ? 'bg-primary-foreground/20 text-primary-foreground'
+                                : 'bg-muted text-muted-foreground',
+                            )}
+                          >
                             {v.badge}
                           </span>
                         ) : null}
                       </div>
 
                       {isSelected ? (
-                        <Check className="h-4 w-4 text-[#dc2626]" />
+                        <Check className="h-4 w-4" />
                       ) : (
                         <span className="h-4 w-4" />
                       )}
@@ -532,18 +573,21 @@ const VideoSettingsMenu: React.FC<VideoSettingsMenuProps> = ({
 
   return (
     <Menu.Root className="vds-settings-menu vds-menu">
-      <DefaultTooltip content="الإعدادات" placement={isSmallLayout ? 'bottom' : 'top'}>
+      <DefaultTooltip
+        content={tLabel('Settings', 'الإعدادات')}
+        placement={isSmallLayout ? 'bottom' : 'top'}
+      >
         <Menu.Button
-          className="vds-menu-button vds-button group"
-          aria-label="الإعدادات"
+          className="vds-menu-button vds-button group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          aria-label={tLabel('Settings', 'الإعدادات')}
         >
-          <Settings className="vds-icon h-5 w-5 text-neutral-200 transition-transform duration-300 group-hover:rotate-45 group-hover:text-white" />
+          <Settings className="vds-icon h-5 w-5 transition-transform duration-300 group-hover:rotate-45" />
         </Menu.Button>
       </DefaultTooltip>
       {noModal || !isSmallLayout ? (
         menuContent
       ) : (
-        <Menu.Portal container={menuContainer} className="vds-video-layout dark">
+        <Menu.Portal container={menuContainer} className="vds-video-layout">
           {menuContent}
         </Menu.Portal>
       )}
@@ -817,7 +861,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
           'relative aspect-video w-full overflow-hidden bg-black',
           isTheater
             ? 'rounded-none border-0'
-            : 'rounded-none border-0 sm:rounded-2xl sm:border sm:border-white/10 sm:shadow-2xl',
+            : 'rounded-none border-0 sm:rounded-2xl sm:border sm:border-border',
           className,
         )}
       >
@@ -838,22 +882,24 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
     return (
       <div
         className={cn(
-          'flex aspect-video w-full items-center justify-center bg-neutral-900 text-neutral-400',
-          isTheater ? 'rounded-none' : 'rounded-none sm:rounded-3xl',
+          'flex aspect-video w-full items-center justify-center border border-border bg-muted text-muted-foreground',
+          isTheater ? 'rounded-none' : 'rounded-none sm:rounded-2xl',
           className,
         )}
       >
-        <p className="text-sm font-semibold">ملف الفيديو غير متوفر حالياً.</p>
+        <p className="text-sm font-semibold">
+          {tLabel('Video file is currently unavailable.', 'ملف الفيديو غير متوفر حالياً.')}
+        </p>
       </div>
     )
   }
 
   const playerStyle: MediaPlayerProps['style'] = {
-    '--video-brand': '#dc2626',
-    '--video-focus-ring-color': '#6a0000',
-    '--video-bg': '#000000',
-    '--video-load-button-bg': 'rgba(106, 0, 0, 0.9)',
-    '--video-load-button-color': '#ffffff',
+    '--video-brand': 'var(--primary)',
+    '--video-focus-ring-color': 'var(--ring)',
+    '--video-bg': 'black',
+    '--video-load-button-bg': 'var(--primary)',
+    '--video-load-button-color': 'var(--primary-foreground)',
     '--video-sm-play-button-bg': 'rgba(0, 0, 0, 0.55)',
   }
 
@@ -916,7 +962,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
           'w-full overflow-hidden bg-black',
           isTheater
             ? '[--video-border-radius:0px] [--video-border:0px]'
-            : '[--video-border-radius:0px] [--video-border:0px] sm:[--video-border-radius:1rem] sm:[--video-border:1px_solid_rgba(255,255,255,0.12)] sm:shadow-2xl',
+            : '[--video-border-radius:0px] [--video-border:0px] sm:[--video-border-radius:1rem] sm:[--video-border:1px_solid_var(--border)]',
           className,
         )}
       >
@@ -929,7 +975,10 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
         <DefaultVideoLayout
           icons={defaultLayoutIcons}
           colorScheme="dark"
-          translations={ARABIC_TRANSLATIONS}
+          translations={tLabel<Partial<DefaultLayoutTranslations> | undefined>(
+            undefined,
+            ARABIC_TRANSLATIONS,
+          )}
           playbackRates={[0.5, 0.75, 1, 1.25, 1.5, 2]}
           seekStep={10}
           slots={{

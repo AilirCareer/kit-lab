@@ -50,7 +50,7 @@ export const FootnoteLink: React.FC<FootnoteLinkProps> = ({
       className={cn(
         'inline-block scroll-mt-32 no-underline transition-colors select-none',
         isBacklink
-          ? 'font-bold text-primary hover:underline ml-1.5'
+          ? 'font-bold text-primary hover:underline ms-1.5'
           : 'text-[0.82em] font-semibold text-primary/90 hover:text-primary align-super px-0.5',
       )}
     >

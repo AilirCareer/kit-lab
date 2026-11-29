@@ -1,6 +1,7 @@
 import React from 'react'
 import Link from 'next/link'
-import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react'
+import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react'
+import { tLabel } from '@/core/i18n'
 import { cn } from '@/core/utilities/ui'
 
 interface PortalSectionHeaderProps {
@@ -22,7 +23,7 @@ export const PortalSectionHeader: React.FC<PortalSectionHeaderProps> = ({
   subtitle,
   icon,
   linkUrl,
-  linkText = 'عرض المزيد',
+  linkText,
   className,
   onPrev,
   onNext,
@@ -34,29 +35,24 @@ export const PortalSectionHeader: React.FC<PortalSectionHeaderProps> = ({
     linkUrl === '/posts' || (linkText && linkText.includes('كل المقالات'))
 
   const validLinkUrl = !isGenericPostsLink && linkUrl ? linkUrl : undefined
+  const resolvedLinkText = linkText || tLabel('View all', 'عرض المزيد')
 
   return (
-    <div
-      className={cn(
-        'relative mb-6 sm:mb-8 flex flex-col gap-2',
-        className,
-      )}
-      dir="rtl"
-    >
-      <div className="flex items-center justify-between gap-4">
-        {/* Right side: Modern Title with Accent Indicator */}
+    <div className={cn('mb-6 flex flex-col gap-3 border-b border-border pb-4 sm:mb-8', className)}>
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          {/* Glowing Crimson Icon / Indicator */}
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#6a0000]/15 to-[#990000]/10 text-[#6a0000] dark:text-red-400 border border-[#6a0000]/20 shadow-sm">
-            {icon ? icon : <span className="h-2.5 w-2.5 rounded-full bg-[#6a0000] dark:bg-red-400 ring-4 ring-[#6a0000]/15 dark:ring-red-400/15" />}
-          </div>
+          {icon && (
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-muted text-foreground">
+              {icon}
+            </div>
+          )}
 
           <div>
-            <h2 className="text-xl sm:text-2xl lg:text-[1.65rem] font-black tracking-tight text-foreground transition-colors">
+            <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
               {validLinkUrl ? (
                 <Link
                   href={validLinkUrl}
-                  className="hover:text-[#6a0000] dark:hover:text-red-400 transition-colors"
+                  className="hover:underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
                 >
                   {title}
                 </Link>
@@ -65,53 +61,45 @@ export const PortalSectionHeader: React.FC<PortalSectionHeaderProps> = ({
               )}
             </h2>
             {subtitle && (
-              <p className="text-xs sm:text-sm text-muted-foreground mt-0.5 font-normal">
-                {subtitle}
-              </p>
+              <p className="mt-0.5 text-sm text-muted-foreground">{subtitle}</p>
             )}
           </div>
         </div>
 
-        {/* Left side: Controls / View All link */}
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2">
           {showSliderControls && (
-            <div className="flex items-center gap-1.5 bg-muted/60 p-1 rounded-xl border border-border/50 backdrop-blur-sm">
-              <button
-                type="button"
-                onClick={onNext}
-                disabled={!canNext}
-                aria-label="التالي"
-                className="flex h-7 w-7 items-center justify-center rounded-lg bg-background text-foreground shadow-xs transition-all hover:bg-[#6a0000] hover:text-white disabled:opacity-30 disabled:hover:bg-background disabled:hover:text-foreground active:scale-95"
-              >
-                <ChevronRight className="h-4 w-4" />
-              </button>
+            <div className="flex items-center gap-1 rounded-lg border border-border bg-muted/40 p-1">
               <button
                 type="button"
                 onClick={onPrev}
                 disabled={!canPrev}
-                aria-label="السابق"
-                className="flex h-7 w-7 items-center justify-center rounded-lg bg-background text-foreground shadow-xs transition-all hover:bg-[#6a0000] hover:text-white disabled:opacity-30 disabled:hover:bg-background disabled:hover:text-foreground active:scale-95"
+                aria-label={tLabel('Previous', 'السابق')}
+                className="flex h-9 w-9 items-center justify-center rounded-md bg-background text-foreground transition-colors hover:bg-accent disabled:opacity-35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <ChevronLeft className="h-4 w-4" />
+                <ChevronLeft className="h-4 w-4 rtl:rotate-180" />
+              </button>
+              <button
+                type="button"
+                onClick={onNext}
+                disabled={!canNext}
+                aria-label={tLabel('Next', 'التالي')}
+                className="flex h-9 w-9 items-center justify-center rounded-md bg-background text-foreground transition-colors hover:bg-accent disabled:opacity-35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <ChevronRight className="h-4 w-4 rtl:rotate-180" />
               </button>
             </div>
           )}
 
-          {validLinkUrl && linkText && !isGenericPostsLink && (
+          {validLinkUrl && resolvedLinkText && !isGenericPostsLink && (
             <Link
               href={validLinkUrl}
-              className="group inline-flex items-center gap-1.5 rounded-xl border border-border/60 bg-card/60 px-3.5 py-1.5 text-xs font-bold text-foreground transition-all hover:border-[#6a0000]/40 hover:bg-[#6a0000]/5 hover:text-[#6a0000] dark:hover:text-red-400 backdrop-blur-sm"
+              className="group inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-border bg-background px-3.5 py-2 text-xs font-medium text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <span>{linkText}</span>
-              <ArrowLeft className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-x-1" />
+              <span>{resolvedLinkText}</span>
+              <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5" />
             </Link>
           )}
         </div>
-      </div>
-
-      {/* Modern Gradient Line Accent */}
-      <div className="relative h-[3px] w-full overflow-hidden rounded-full bg-border/40">
-        <div className="absolute right-0 top-0 h-full w-32 bg-gradient-to-l from-[#6a0000] via-[#990000] to-transparent" />
       </div>
     </div>
   )

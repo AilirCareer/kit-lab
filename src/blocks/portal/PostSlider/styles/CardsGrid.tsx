@@ -2,7 +2,8 @@
 
 import React from 'react'
 import Link from 'next/link'
-import { ArrowUpRight } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
+import { tLabel } from '@/core/i18n'
 import { BlockHeader } from '../shared/BlockHeader'
 import {
   excerptClampClass,
@@ -21,14 +22,15 @@ export const CardsGridStyle: React.FC<StyleComponentProps> = (props) => {
     showExcerpt = true,
     showReadCta = true,
     excerptLines = '3',
-    ctaLabel = 'اقرأ',
-    fallbackAuthor = 'فريق التحرير',
+    ctaLabel,
+    fallbackAuthor,
   } = props
 
   const { scrollRef, scroll } = useScrollNav(360)
+  const resolvedCta = ctaLabel || tLabel('Read', 'اقرأ')
 
   return (
-    <section className="py-8" dir="rtl" lang="ar">
+    <section className="py-8">
       <BlockHeader {...props} onPrev={() => scroll('prev')} onNext={() => scroll('next')} />
 
       <div
@@ -38,15 +40,13 @@ export const CardsGridStyle: React.FC<StyleComponentProps> = (props) => {
       >
         {posts.map((post, i) => {
           const categories = getCategoryTitles(post)
-          const authorName = getAuthorName(post, fallbackAuthor || 'فريق التحرير')
+          const authorName = getAuthorName(post, fallbackAuthor || undefined)
 
           return (
             <article
               key={post.id}
-              className="group relative flex w-[310px] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-2xl border border-border/80 bg-card p-6 shadow-md transition-all duration-300 hover:-translate-y-1.5 hover:shadow-2xl sm:w-[350px]"
+              className="group relative flex w-[310px] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-2xl border border-border bg-card p-6 text-card-foreground shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-md sm:w-[350px]"
             >
-              <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-l from-blue-500 via-indigo-500 to-purple-500" />
-
               <div>
                 <div className="mb-4 flex items-center justify-between gap-2">
                   {showCategories && categories[0] ? (
@@ -60,8 +60,13 @@ export const CardsGridStyle: React.FC<StyleComponentProps> = (props) => {
                   )}
                 </div>
 
-                <h3 className="mb-3 line-clamp-2 text-xl font-bold text-foreground transition-colors group-hover:text-primary">
-                  <Link href={`/posts/${post.slug}`}>{post.title}</Link>
+                <h3 className="mb-3 line-clamp-2 text-xl font-bold text-card-foreground transition-colors group-hover:text-primary">
+                  <Link
+                    href={`/posts/${post.slug}`}
+                    className="rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    {post.title}
+                  </Link>
                 </h3>
 
                 {showExcerpt && post.meta?.description && (
@@ -73,22 +78,22 @@ export const CardsGridStyle: React.FC<StyleComponentProps> = (props) => {
                 )}
               </div>
 
-              <div className="mt-8 flex items-center justify-between border-t border-border/60 pt-4">
+              <div className="mt-8 flex items-center justify-between border-t border-border pt-4">
                 {showAuthor && (
                   <div className="flex items-center gap-2">
-                    <div className="flex h-7 w-7 items-center justify-center rounded-full bg-indigo-500/10 text-xs font-bold text-indigo-600 dark:text-indigo-400">
+                    <div className="flex h-7 w-7 items-center justify-center rounded-full bg-muted text-xs font-bold text-foreground">
                       {authorName.charAt(0)}
                     </div>
-                    <span className="text-xs font-medium text-foreground">{authorName}</span>
+                    <span className="text-xs font-medium text-card-foreground">{authorName}</span>
                   </div>
                 )}
                 {showReadCta && (
                   <Link
                     href={`/posts/${post.slug}`}
-                    className="rounded-full bg-accent p-2 transition-colors hover:bg-primary hover:text-primary-foreground"
-                    aria-label={ctaLabel || 'اقرأ'}
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-accent text-accent-foreground transition-colors hover:bg-primary hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    aria-label={resolvedCta}
                   >
-                    <ArrowUpRight className="h-4 w-4 scale-x-[-1]" />
+                    <ArrowRight className="h-4 w-4 rtl:rotate-180" />
                   </Link>
                 )}
               </div>

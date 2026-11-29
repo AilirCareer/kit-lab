@@ -1,4 +1,5 @@
 import type { Post } from '@/payload-types'
+import { tLabel } from '@/core/i18n'
 import type { DateStyle, ExcerptLines } from './types'
 
 export const getPostImage = (post: Post) => {
@@ -9,14 +10,15 @@ export const getPostImage = (post: Post) => {
 
 export const formatDate = (dateStr?: string | null, style: DateStyle = 'long') => {
   if (!dateStr) return null
+  const locale = tLabel('en-US', 'ar')
   if (style === 'short') {
-    return new Date(dateStr).toLocaleDateString('ar', {
+    return new Date(dateStr).toLocaleDateString(locale, {
       day: 'numeric',
       month: 'numeric',
       year: 'numeric',
     })
   }
-  return new Date(dateStr).toLocaleDateString('ar', {
+  return new Date(dateStr).toLocaleDateString(locale, {
     month: 'long',
     day: 'numeric',
     year: 'numeric',
@@ -30,15 +32,16 @@ export const getCategoryTitles = (post: Post) => {
     .filter(Boolean) as string[]
 }
 
-export const getAuthorName = (post: Post, fallback = 'فريق التحرير') => {
+export const getAuthorName = (post: Post, fallback?: string) => {
+  const defaultFallback = fallback || tLabel('Editorial Team', 'فريق التحرير')
   if (post.populatedAuthors && post.populatedAuthors.length > 0) {
-    return post.populatedAuthors[0]?.name || fallback
+    return post.populatedAuthors[0]?.name || defaultFallback
   }
-  return fallback
+  return defaultFallback
 }
 
 export const formatIndex = (n: number) =>
-  n.toLocaleString('ar-EG', { minimumIntegerDigits: 2 })
+  n.toLocaleString(tLabel('en-US', 'ar-EG'), { minimumIntegerDigits: 2 })
 
 export const excerptClampClass = (lines?: ExcerptLines | null) => {
   if (lines === '1') return 'line-clamp-1'

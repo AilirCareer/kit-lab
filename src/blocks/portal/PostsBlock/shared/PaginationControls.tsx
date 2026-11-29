@@ -4,6 +4,7 @@ import React from 'react'
 import Link from 'next/link'
 import { usePathname, useSearchParams } from 'next/navigation'
 import { Loader2, ChevronRight, ChevronLeft, Plus } from 'lucide-react'
+import { tLabel } from '@/core/i18n'
 import type { PaginationType } from './types'
 
 export type PaginationControlsProps = {
@@ -33,8 +34,8 @@ export const PaginationControls: React.FC<PaginationControlsProps> = (props) => 
     hasPrevPage = false,
     isLoadingMore = false,
     onLoadMore,
-    loadMoreLabel = 'تحميل المزيد من المقالات',
-    itemNoun = 'مقال',
+    loadMoreLabel = tLabel('Load more articles', 'تحميل المزيد من المقالات'),
+    itemNoun = tLabel('articles', 'مقال'),
   } = props
 
   const pathname = usePathname()
@@ -51,32 +52,36 @@ export const PaginationControls: React.FC<PaginationControlsProps> = (props) => 
     const remaining = Math.max(0, totalDocs - currentLoadedCount)
 
     return (
-      <div className="mt-12 flex flex-col items-center justify-center space-y-3" dir="rtl">
+      <div className="mt-12 flex flex-col items-center justify-center space-y-3">
         <button
+          type="button"
           onClick={onLoadMore}
           disabled={isLoadingMore || !hasNextPage}
-          className="group relative inline-flex items-center justify-center gap-2.5 rounded-2xl bg-primary px-8 py-3.5 text-sm font-bold text-primary-foreground shadow-lg transition-all duration-300 hover:bg-primary/90 hover:shadow-primary/25 hover:scale-105 active:scale-95 disabled:opacity-50 disabled:pointer-events-none"
+          className="group relative inline-flex min-h-[44px] items-center justify-center gap-2.5 rounded-xl bg-primary px-8 py-3 text-sm font-bold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
         >
           {isLoadingMore ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin text-primary-foreground" />
-              <span>جاري التحميل...</span>
+              <span>{tLabel('Loading...', 'جاري التحميل...')}</span>
             </>
           ) : (
             <>
               <Plus className="h-4 w-4 transition-transform group-hover:rotate-90" />
               <span>{loadMoreLabel}</span>
               {remaining > 0 && (
-                <span className="mr-1 rounded-full bg-primary-foreground/20 px-2 py-0.5 text-xs font-semibold">
-                  ({remaining} متبقي)
+                <span className="ms-1 rounded-full bg-primary-foreground/20 px-2 py-0.5 text-xs font-semibold">
+                  {tLabel(`(${remaining} remaining)`, `(${remaining} متبقي)`)}
                 </span>
               )}
             </>
           )}
         </button>
 
-        <p className="text-xs text-muted-foreground font-medium">
-          تم عرض {currentLoadedCount} من أصل {totalDocs} {itemNoun}
+        <p className="text-xs font-medium text-muted-foreground">
+          {tLabel(
+            `Showing ${currentLoadedCount} of ${totalDocs} ${itemNoun}`,
+            `تم عرض ${currentLoadedCount} من أصل ${totalDocs} ${itemNoun}`,
+          )}
         </p>
       </div>
     )
@@ -101,29 +106,28 @@ export const PaginationControls: React.FC<PaginationControlsProps> = (props) => 
   return (
     <nav
       className="mt-14 flex items-center justify-center gap-2"
-      aria-label="التنقل بين الصفحات"
-      dir="rtl"
+      aria-label={tLabel('Pagination', 'التنقل بين الصفحات')}
     >
       {/* Previous Page Link */}
       <Link
         href={hasPrevPage ? createPageUrl(page - 1) : '#'}
         aria-disabled={!hasPrevPage}
-        className={`inline-flex items-center gap-1 rounded-xl border border-border/80 px-3.5 py-2 text-xs font-bold transition-all ${
+        className={`inline-flex min-h-[44px] items-center gap-1 rounded-xl border border-border px-3.5 py-2 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
           hasPrevPage
-            ? 'bg-card hover:bg-primary hover:text-primary-foreground hover:border-primary text-foreground'
-            : 'pointer-events-none opacity-40 bg-muted text-muted-foreground'
+            ? 'bg-card text-foreground hover:border-primary hover:bg-primary hover:text-primary-foreground'
+            : 'pointer-events-none bg-muted text-muted-foreground opacity-40'
         }`}
       >
-        <ChevronRight className="h-4 w-4" />
-        <span>السابق</span>
+        <ChevronLeft className="h-4 w-4 rtl:rotate-180" />
+        <span>{tLabel('Previous', 'السابق')}</span>
       </Link>
 
       {/* Number Links */}
-      <div className="flex items-center gap-1.5 mx-2">
+      <div className="mx-2 flex items-center gap-1.5">
         {pagesArray.map((p, idx) => {
           if (p === '...') {
             return (
-              <span key={idx} className="px-2 py-1 text-xs text-muted-foreground font-mono">
+              <span key={idx} className="px-2 py-1 font-mono text-xs text-muted-foreground">
                 ...
               </span>
             )
@@ -136,10 +140,11 @@ export const PaginationControls: React.FC<PaginationControlsProps> = (props) => 
             <Link
               key={idx}
               href={createPageUrl(pageNum)}
-              className={`flex h-9 w-9 items-center justify-center rounded-xl text-xs font-bold transition-all ${
+              aria-current={isCurrent ? 'page' : undefined}
+              className={`flex h-11 w-11 items-center justify-center rounded-xl text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                 isCurrent
-                  ? 'bg-primary text-primary-foreground shadow-md shadow-primary/20 scale-105'
-                  : 'bg-card border border-border/70 text-foreground hover:border-primary hover:text-primary'
+                  ? 'bg-primary text-primary-foreground shadow-sm'
+                  : 'border border-border bg-card text-foreground hover:border-primary hover:bg-accent'
               }`}
             >
               {pageNum}
@@ -152,14 +157,14 @@ export const PaginationControls: React.FC<PaginationControlsProps> = (props) => 
       <Link
         href={hasNextPage ? createPageUrl(page + 1) : '#'}
         aria-disabled={!hasNextPage}
-        className={`inline-flex items-center gap-1 rounded-xl border border-border/80 px-3.5 py-2 text-xs font-bold transition-all ${
+        className={`inline-flex min-h-[44px] items-center gap-1 rounded-xl border border-border px-3.5 py-2 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
           hasNextPage
-            ? 'bg-card hover:bg-primary hover:text-primary-foreground hover:border-primary text-foreground'
-            : 'pointer-events-none opacity-40 bg-muted text-muted-foreground'
+            ? 'bg-card text-foreground hover:border-primary hover:bg-primary hover:text-primary-foreground'
+            : 'pointer-events-none bg-muted text-muted-foreground opacity-40'
         }`}
       >
-        <span>التالي</span>
-        <ChevronLeft className="h-4 w-4" />
+        <span>{tLabel('Next', 'التالي')}</span>
+        <ChevronRight className="h-4 w-4 rtl:rotate-180" />
       </Link>
     </nav>
   )

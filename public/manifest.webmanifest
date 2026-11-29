@@ -1,12 +1,12 @@
 {
   "id": "/",
-  "name": "Payload Reusable Kit",
+  "name": "Starter Kit",
   "short_name": "Starter",
-  "description": "Modular Payload CMS + Next.js web platform.",
+  "description": "Minimal modular Payload CMS + Next.js web platform.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "theme_color": "#0f4c81",
+  "theme_color": "#ffffff",
   "background_color": "#ffffff",
   "icons": [
     {

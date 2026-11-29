@@ -1,4 +1,5 @@
 import type { Category, Media, Post } from '@/payload-types'
+import { tLabel } from '@/core/i18n'
 import type { DateStyle, ExcerptLines, GridColumns } from './types'
 
 export const getPostImage = (post: Post): Media | null => {
@@ -17,7 +18,10 @@ export const getCategoryTitles = (post: Post): string[] => {
   return cats.map((cat) => cat.title).filter(Boolean) as string[]
 }
 
-export const getAuthorName = (post: Post, fallback = 'فريق التحرير'): string => {
+export const getAuthorName = (
+  post: Post,
+  fallback = tLabel('Editorial Team', 'فريق التحرير'),
+): string => {
   if (post.populatedAuthors && post.populatedAuthors.length > 0) {
     return post.populatedAuthors[0]?.name || fallback
   }
@@ -25,18 +29,16 @@ export const getAuthorName = (post: Post, fallback = 'فريق التحرير'):
 }
 
 export const getAuthorInitial = (name: string): string => {
-  if (!name) return 'ف'
+  if (!name) return tLabel('E', 'ف')
   const trimmed = name.trim()
   return trimmed.charAt(0).toUpperCase()
 }
 
 const AVATAR_COLORS = [
-  'bg-indigo-500/15 text-indigo-600 border-indigo-500/30 dark:text-indigo-400',
-  'bg-emerald-500/15 text-emerald-600 border-emerald-500/30 dark:text-emerald-400',
-  'bg-amber-500/15 text-amber-600 border-amber-500/30 dark:text-amber-400',
-  'bg-purple-500/15 text-purple-600 border-purple-500/30 dark:text-purple-400',
-  'bg-rose-500/15 text-rose-600 border-rose-500/30 dark:text-rose-400',
-  'bg-sky-500/15 text-sky-600 border-sky-500/30 dark:text-sky-400',
+  'bg-muted text-foreground border-border',
+  'bg-secondary text-secondary-foreground border-border',
+  'bg-accent text-accent-foreground border-border',
+  'bg-primary/10 text-primary border-border',
 ]
 
 export const getAvatarColorClass = (name: string): string => {
@@ -53,14 +55,15 @@ export const formatDate = (dateStr?: string | null, style: DateStyle = 'long'): 
   try {
     const d = new Date(dateStr)
     if (isNaN(d.getTime())) return null
+    const locale = tLabel('en-US', 'ar-EG')
     if (style === 'short') {
-      return d.toLocaleDateString('ar-EG', {
+      return d.toLocaleDateString(locale, {
         day: 'numeric',
         month: 'numeric',
         year: 'numeric',
       })
     }
-    return d.toLocaleDateString('ar-EG', {
+    return d.toLocaleDateString(locale, {
       month: 'long',
       day: 'numeric',
       year: 'numeric',
@@ -85,7 +88,7 @@ export const estimateReadTime = (post: Post): string => {
 
   const estimatedWords = Math.max(120, Math.round(textLength * 1.5))
   const minutes = Math.max(1, Math.ceil(estimatedWords / 180))
-  return `${minutes} دقيقة قراءة`
+  return tLabel(`${minutes} min read`, `${minutes} دقيقة قراءة`)
 }
 
 export const excerptClampClass = (lines?: ExcerptLines | null): string => {
@@ -101,4 +104,4 @@ export const gridColumnsClass = (columns?: GridColumns | null): string => {
 }
 
 export const formatArabicIndex = (n: number): string =>
-  n.toLocaleString('ar-EG', { minimumIntegerDigits: 2 })
+  n.toLocaleString(tLabel('en-US', 'ar-EG'), { minimumIntegerDigits: 2 })
