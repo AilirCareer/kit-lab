@@ -2,9 +2,10 @@
 
 import React, { useState, useMemo, useEffect } from 'react'
 import Link from 'next/link'
-import { Search, LayoutGrid, List, ArrowUpLeft, X } from 'lucide-react'
+import { Search, LayoutGrid, List, ArrowRight, X } from 'lucide-react'
 import { Media } from '@/components/Media'
 import { CategoryFallbackCover } from '@/components/CategoryFallbackCover'
+import { tLabel } from '@/core/i18n'
 import { BlockHeader } from '../shared/BlockHeader'
 import { PaginationControls } from '../shared/PaginationControls'
 import {
@@ -31,8 +32,8 @@ export const FilterableMasonryStyle: React.FC<StyleComponentProps> = (props) => 
     showReadCta = true,
     excerptLines = '2',
     dateStyle = 'long',
-    ctaLabel = 'اقرأ المقال',
-    fallbackAuthor = 'فريق التحرير',
+    ctaLabel = tLabel('Read article', 'اقرأ المقال'),
+    fallbackAuthor = tLabel('Editorial Team', 'فريق التحرير'),
     enablePagination = true,
     paginationType = 'loadMore',
     page: serverPage = 1,
@@ -123,26 +124,29 @@ export const FilterableMasonryStyle: React.FC<StyleComponentProps> = (props) => 
   if (!postsList || postsList.length === 0) return null
 
   return (
-    <section className="py-8" dir="rtl" lang="ar">
+    <section className="py-8">
       <BlockHeader {...props} />
 
       {/* Control Bar: Search Input, Category Filter Pills, View Mode Switcher */}
-      <div className="mb-8 space-y-4 rounded-3xl border border-border/70 bg-card/70 p-4 sm:p-6 backdrop-blur-md shadow-sm">
-        <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+      <div className="mb-8 space-y-4 rounded-3xl border border-border bg-card p-4 shadow-sm sm:p-6">
+        <div className="flex flex-col items-center justify-between gap-4 md:flex-row">
           {/* Real-time Search Input */}
           <div className="relative w-full md:w-80">
-            <Search className="absolute right-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Search className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <input
               type="text"
-              placeholder="ابحث في المقالات..."
+              aria-label={tLabel('Search articles', 'ابحث في المقالات')}
+              placeholder={tLabel('Search articles...', 'ابحث في المقالات...')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full rounded-2xl border border-border/80 bg-background/80 pr-10 pl-9 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all"
+              className="min-h-[44px] w-full rounded-2xl border border-border bg-background pe-11 ps-10 py-2.5 text-sm text-foreground placeholder:text-muted-foreground transition-colors focus:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             />
             {searchQuery && (
               <button
+                type="button"
+                aria-label={tLabel('Clear search', 'مسح البحث')}
                 onClick={() => setSearchQuery('')}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                className="absolute end-1 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-xl text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -150,44 +154,50 @@ export const FilterableMasonryStyle: React.FC<StyleComponentProps> = (props) => 
           </div>
 
           {/* View Mode Toggle Buttons */}
-          <div className="flex items-center gap-1 rounded-2xl bg-muted p-1 border border-border/60 self-end md:self-auto">
+          <div className="flex items-center gap-1 self-end rounded-2xl border border-border bg-muted p-1 md:self-auto">
             <button
+              type="button"
+              aria-pressed={viewMode === 'grid'}
               onClick={() => setViewMode('grid')}
-              className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition-all ${
+              className={`flex min-h-[40px] items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                 viewMode === 'grid'
                   ? 'bg-background text-primary shadow-sm'
                   : 'text-muted-foreground hover:text-foreground'
               }`}
             >
               <LayoutGrid className="h-4 w-4" />
-              <span>شبكي</span>
+              <span>{tLabel('Grid', 'شبكي')}</span>
             </button>
             <button
+              type="button"
+              aria-pressed={viewMode === 'list'}
               onClick={() => setViewMode('list')}
-              className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition-all ${
+              className={`flex min-h-[40px] items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                 viewMode === 'list'
                   ? 'bg-background text-primary shadow-sm'
                   : 'text-muted-foreground hover:text-foreground'
               }`}
             >
               <List className="h-4 w-4" />
-              <span>قائمة</span>
+              <span>{tLabel('List', 'قائمة')}</span>
             </button>
           </div>
         </div>
 
         {/* Category Pill Filters */}
         {allCategories.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-border/40">
+          <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3">
             <button
+              type="button"
+              aria-pressed={selectedCategory === 'ALL'}
               onClick={() => setSelectedCategory('ALL')}
-              className={`rounded-full px-4 py-1.5 text-xs font-bold transition-all ${
+              className={`min-h-[40px] rounded-full px-4 py-2 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                 selectedCategory === 'ALL'
-                  ? 'bg-primary text-primary-foreground shadow-md'
-                  : 'bg-muted/80 text-muted-foreground hover:bg-muted hover:text-foreground'
+                  ? 'bg-primary text-primary-foreground shadow-sm'
+                  : 'bg-muted text-muted-foreground hover:bg-accent hover:text-foreground'
               }`}
             >
-              الكل ({postsList.length})
+              {tLabel('All', 'الكل')} ({postsList.length})
             </button>
 
             {allCategories.map((cat, idx) => {
@@ -195,11 +205,13 @@ export const FilterableMasonryStyle: React.FC<StyleComponentProps> = (props) => 
               return (
                 <button
                   key={idx}
+                  type="button"
+                  aria-pressed={selectedCategory === cat}
                   onClick={() => setSelectedCategory(cat)}
-                  className={`rounded-full px-4 py-1.5 text-xs font-bold transition-all ${
+                  className={`min-h-[40px] rounded-full px-4 py-2 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                     selectedCategory === cat
-                      ? 'bg-primary text-primary-foreground shadow-md'
-                      : 'bg-muted/80 text-muted-foreground hover:bg-muted hover:text-foreground'
+                      ? 'bg-primary text-primary-foreground shadow-sm'
+                      : 'bg-muted text-muted-foreground hover:bg-accent hover:text-foreground'
                   }`}
                 >
                   {cat} ({count})
@@ -212,17 +224,25 @@ export const FilterableMasonryStyle: React.FC<StyleComponentProps> = (props) => 
 
       {/* Empty Filter Results State */}
       {filteredPosts.length === 0 && (
-        <div className="rounded-3xl border border-dashed border-border/80 p-12 text-center text-muted-foreground space-y-3">
-          <p className="text-lg font-bold text-foreground">لم يتم العثور على نتائج</p>
-          <p className="text-sm">جرّب تغيير كلمات البحث أو إعادة ضبط تصفية التصنيفات.</p>
+        <div className="space-y-3 rounded-3xl border border-dashed border-border p-12 text-center text-muted-foreground">
+          <p className="text-lg font-bold text-foreground">
+            {tLabel('No results found', 'لم يتم العثور على نتائج')}
+          </p>
+          <p className="text-sm">
+            {tLabel(
+              'Try changing your search terms or resetting category filters.',
+              'جرّب تغيير كلمات البحث أو إعادة ضبط تصفية التصنيفات.',
+            )}
+          </p>
           <button
+            type="button"
             onClick={() => {
               setSearchQuery('')
               setSelectedCategory('ALL')
             }}
-            className="inline-flex items-center justify-center rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground hover:bg-primary/90 transition-colors"
+            className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-primary px-5 py-2.5 text-xs font-bold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            إعادة ضبط الفلاتر
+            {tLabel('Reset filters', 'إعادة ضبط الفلاتر')}
           </button>
         </div>
       )}
@@ -233,17 +253,20 @@ export const FilterableMasonryStyle: React.FC<StyleComponentProps> = (props) => 
           {filteredPosts.map((post) => {
             const image = getPostImage(post)
             const categories = getCategoryTitles(post)
-            const authorName = getAuthorName(post, fallbackAuthor || 'فريق التحرير')
+            const authorName = getAuthorName(
+              post,
+              fallbackAuthor || tLabel('Editorial Team', 'فريق التحرير'),
+            )
             const avatarColor = getAvatarColorClass(authorName)
             const initial = getAuthorInitial(authorName)
 
             return (
               <article
                 key={post.id}
-                className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-border/70 bg-card p-5 shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl hover:border-primary/40"
+                className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-border bg-card p-5 text-card-foreground shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-md"
               >
                 <div>
-                  <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-muted mb-4">
+                  <div className="relative mb-4 aspect-[16/10] w-full overflow-hidden rounded-xl bg-muted">
                     {image ? (
                       <Media
                         resource={image}
@@ -257,14 +280,19 @@ export const FilterableMasonryStyle: React.FC<StyleComponentProps> = (props) => 
                       />
                     )}
                     {image && showCategories && categories[0] && (
-                      <span className="absolute top-3 right-3 rounded-full bg-background/90 backdrop-blur-md px-3 py-1 text-xs font-bold text-foreground">
+                      <span className="absolute start-3 top-3 rounded-full border border-border bg-background/95 px-3 py-1 text-xs font-bold text-foreground">
                         {categories[0]}
                       </span>
                     )}
                   </div>
 
-                  <h3 className="text-lg font-bold leading-snug text-foreground transition-colors group-hover:text-primary mb-2">
-                    <Link href={`/posts/${post.slug}`}>{post.title}</Link>
+                  <h3 className="mb-2 text-lg font-bold leading-snug text-foreground transition-colors group-hover:text-primary">
+                    <Link
+                      href={`/posts/${post.slug}`}
+                      className="rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      {post.title}
+                    </Link>
                   </h3>
 
                   {showExcerpt && post.meta?.description && (
@@ -274,10 +302,12 @@ export const FilterableMasonryStyle: React.FC<StyleComponentProps> = (props) => 
                   )}
                 </div>
 
-                <div className="mt-5 pt-3 border-t border-border/50 flex items-center justify-between text-xs text-muted-foreground">
+                <div className="mt-5 flex items-center justify-between border-t border-border pt-3 text-xs text-muted-foreground">
                   {showAuthor && (
                     <div className="flex items-center gap-2">
-                      <div className={`flex h-6 w-6 items-center justify-center rounded-full border text-[10px] font-bold ${avatarColor}`}>
+                      <div
+                        className={`flex h-6 w-6 items-center justify-center rounded-full border text-[10px] font-bold ${avatarColor}`}
+                      >
                         {initial}
                       </div>
                       <span>{authorName}</span>
@@ -286,10 +316,10 @@ export const FilterableMasonryStyle: React.FC<StyleComponentProps> = (props) => 
                   {showReadCta && (
                     <Link
                       href={`/posts/${post.slug}`}
-                      className="font-bold text-primary hover:underline flex items-center gap-1"
+                      className="inline-flex min-h-[40px] items-center gap-1 rounded-md px-2 font-bold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
-                      <span>اقرأ</span>
-                      <ArrowUpLeft className="w-3.5 h-3.5" />
+                      <span>{tLabel('Read', 'اقرأ')}</span>
+                      <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" />
                     </Link>
                   )}
                 </div>
@@ -307,9 +337,9 @@ export const FilterableMasonryStyle: React.FC<StyleComponentProps> = (props) => 
             return (
               <article
                 key={post.id}
-                className="group flex flex-col sm:flex-row items-center justify-between gap-5 rounded-2xl border border-border/70 bg-card p-4 transition-all hover:border-primary/40 hover:bg-accent/30 shadow-sm"
+                className="group flex flex-col items-center justify-between gap-5 rounded-2xl border border-border bg-card p-4 text-card-foreground shadow-sm transition-colors hover:border-primary/40 hover:bg-accent/30 sm:flex-row"
               >
-                <div className="flex items-center gap-4 w-full sm:w-auto">
+                <div className="flex w-full items-center gap-4 sm:w-auto">
                   <div className="relative aspect-square w-20 shrink-0 overflow-hidden rounded-xl bg-muted">
                     {image ? (
                       <Media
@@ -330,22 +360,29 @@ export const FilterableMasonryStyle: React.FC<StyleComponentProps> = (props) => 
                     {showCategories && categories[0] && (
                       <span className="text-xs font-bold text-primary">{categories[0]}</span>
                     )}
-                    <h3 className="text-base font-bold text-foreground leading-snug line-clamp-1 group-hover:text-primary">
-                      <Link href={`/posts/${post.slug}`}>{post.title}</Link>
+                    <h3 className="line-clamp-1 text-base font-bold leading-snug text-foreground group-hover:text-primary">
+                      <Link
+                        href={`/posts/${post.slug}`}
+                        className="rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      >
+                        {post.title}
+                      </Link>
                     </h3>
                     {showDate && date && (
-                      <span className="text-xs text-muted-foreground block">{date}</span>
+                      <span className="block text-xs text-muted-foreground">{date}</span>
                     )}
                   </div>
                 </div>
 
-                <Link
-                  href={`/posts/${post.slug}`}
-                  className="shrink-0 inline-flex items-center gap-1 rounded-xl bg-primary/10 px-4 py-2 text-xs font-bold text-primary hover:bg-primary hover:text-primary-foreground transition-all self-end sm:self-center"
-                >
-                  <span>{ctaLabel || 'اقرأ المقال'}</span>
-                  <ArrowUpLeft className="w-4 h-4" />
-                </Link>
+                {showReadCta && (
+                  <Link
+                    href={`/posts/${post.slug}`}
+                    className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 self-end rounded-xl bg-primary/10 px-4 py-2 text-xs font-bold text-primary transition-colors hover:bg-primary hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:self-center"
+                  >
+                    <span>{ctaLabel || tLabel('Read article', 'اقرأ المقال')}</span>
+                    <ArrowRight className="h-4 w-4 rtl:rotate-180" />
+                  </Link>
+                )}
               </article>
             )
           })}

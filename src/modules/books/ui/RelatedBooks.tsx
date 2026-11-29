@@ -1,6 +1,7 @@
 import React from 'react'
 import Link from 'next/link'
-import { BookOpen, ChevronLeft } from 'lucide-react'
+import { BookOpen, ChevronRight } from 'lucide-react'
+import { tLabel } from '@/core/i18n'
 import type { Book } from '@/payload-types'
 import { BookCover } from '@/modules/books/blocks/BooksBlock/shared/BookCover'
 import {
@@ -13,25 +14,25 @@ export const RelatedBooks: React.FC<{ books: Book[] }> = ({ books }) => {
   if (!books || books.length === 0) return null
 
   return (
-    <section className="border-t border-border/80 py-12 sm:py-16" dir="rtl" lang="ar">
+    <section className="border-t border-border py-12 sm:py-16">
       <div className="container">
         {/* Section Header */}
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-primary">
-              المكتبة الرقمية
+            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              {tLabel('Digital Library', 'المكتبة الرقمية')}
             </span>
-            <h2 className="text-xl sm:text-2xl font-black text-foreground">
-              إصدارات وكتب أخرى قد تهمك
+            <h2 className="mt-1 text-xl sm:text-2xl font-bold text-foreground">
+              {tLabel('More books you may like', 'إصدارات وكتب أخرى قد تهمك')}
             </h2>
           </div>
 
           <Link
             href="/books"
-            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-primary hover:underline"
+            className="group inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-2 text-xs sm:text-sm font-semibold text-primary hover:underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <span>استكشف كافة الكتب</span>
-            <ChevronLeft className="h-4 w-4" />
+            <span>{tLabel('Browse all books', 'استكشف كافة الكتب')}</span>
+            <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5" aria-hidden />
           </Link>
         </div>
 
@@ -45,7 +46,7 @@ export const RelatedBooks: React.FC<{ books: Book[] }> = ({ books }) => {
             return (
               <div
                 key={item.id || item.slug}
-                className="group flex flex-col justify-between rounded-2xl border border-border/70 bg-card p-3.5 sm:p-4 transition-all duration-300 hover:border-primary/40 hover:shadow-lg"
+                className="group flex flex-col justify-between rounded-2xl border border-border bg-card p-3.5 sm:p-4 transition-colors hover:border-foreground/25 hover:shadow-md"
               >
                 <div>
                   <div className="mx-auto mb-3 w-28 sm:w-36 md:w-40 transition-transform duration-300 group-hover:-translate-y-1">
@@ -54,31 +55,34 @@ export const RelatedBooks: React.FC<{ books: Book[] }> = ({ books }) => {
                       title={item.title}
                       href={href}
                       showCoverImage
-                      variant="hero"
+                      variant="default"
                       size="300px"
                       className="w-full"
                     />
                   </div>
 
                   {cats[0] && (
-                    <span className="mb-1.5 inline-block text-[11px] font-bold text-primary">
+                    <span className="mb-1.5 inline-block text-[11px] font-semibold text-muted-foreground">
                       {cats[0].title}
                     </span>
                   )}
 
-                  <Link href={href} className="block">
-                    <h3 className="line-clamp-2 text-xs sm:text-sm font-bold text-foreground transition-colors group-hover:text-primary">
+                  <Link
+                    href={href}
+                    className="block rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <h3 className="line-clamp-2 text-xs sm:text-sm font-bold text-card-foreground transition-colors group-hover:text-primary">
                       {item.title}
                     </h3>
                   </Link>
                 </div>
 
-                <div className="mt-3 pt-2 border-t border-border/50 flex items-center justify-between text-[11px] text-muted-foreground">
+                <div className="mt-3 pt-2.5 border-t border-border flex items-center justify-between text-[11px] text-muted-foreground">
                   <span className="flex items-center gap-1">
-                    <BookOpen className="h-3 w-3 text-primary" />
-                    <span>تصفح</span>
+                    <BookOpen className="h-3.5 w-3.5 text-primary" aria-hidden />
+                    <span>{tLabel('Browse', 'تصفح')}</span>
                   </span>
-                  <ChevronLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5 text-primary" />
+                  <ChevronRight className="h-3.5 w-3.5 text-primary transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5" aria-hidden />
                 </div>
               </div>
             )

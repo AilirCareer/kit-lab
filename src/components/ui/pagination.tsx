@@ -1,6 +1,7 @@
 import type { ButtonProps } from '@/components/ui/button'
 
 import { buttonVariants } from '@/components/ui/button'
+import { tLabel } from '@/core/i18n'
 import { cn } from '@/core/utilities/ui'
 import { ChevronLeft, ChevronRight, MoreHorizontal } from 'lucide-react'
 import * as React from 'react'
@@ -31,6 +32,7 @@ type PaginationLinkProps = {
 
 const PaginationLink = ({ className, isActive, size = 'icon', ...props }: PaginationLinkProps) => (
   <button
+    type="button"
     aria-current={isActive ? 'page' : undefined}
     className={cn(
       buttonVariants({
@@ -45,40 +47,40 @@ const PaginationLink = ({ className, isActive, size = 'icon', ...props }: Pagina
 
 const PaginationPrevious = ({
   className,
-  isEnglish = false,
+  isEnglish,
   ...props
 }: { isEnglish?: boolean } & React.ComponentProps<typeof PaginationLink>) => (
   <PaginationLink
-    aria-label={isEnglish ? 'Previous page' : 'الصفحة السابقة'}
-    className={cn('gap-1 px-2.5', className)}
+    aria-label={isEnglish ? 'Previous page' : tLabel('Previous page', 'الصفحة السابقة')}
+    className={cn('gap-1 px-3', className)}
     size="default"
     {...props}
   >
-    {isEnglish ? <ChevronLeft className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
-    <span>{isEnglish ? 'Previous' : 'السابق'}</span>
+    <ChevronLeft className="h-4 w-4 rtl:rotate-180" />
+    <span>{isEnglish ? 'Previous' : tLabel('Previous', 'السابق')}</span>
   </PaginationLink>
 )
 
 const PaginationNext = ({
   className,
-  isEnglish = false,
+  isEnglish,
   ...props
 }: { isEnglish?: boolean } & React.ComponentProps<typeof PaginationLink>) => (
   <PaginationLink
-    aria-label={isEnglish ? 'Next page' : 'الصفحة التالية'}
-    className={cn('gap-1 px-2.5', className)}
+    aria-label={isEnglish ? 'Next page' : tLabel('Next page', 'الصفحة التالية')}
+    className={cn('gap-1 px-3', className)}
     size="default"
     {...props}
   >
-    <span>{isEnglish ? 'Next' : 'التالي'}</span>
-    {isEnglish ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
+    <span>{isEnglish ? 'Next' : tLabel('Next', 'التالي')}</span>
+    <ChevronRight className="h-4 w-4 rtl:rotate-180" />
   </PaginationLink>
 )
 
 const PaginationEllipsis = ({ className, ...props }: React.ComponentProps<'span'>) => (
   <span
     aria-hidden
-    className={cn('flex h-9 w-9 items-center justify-center', className)}
+    className={cn('flex h-11 w-11 items-center justify-center text-muted-foreground', className)}
     {...props}
   >
     <MoreHorizontal className="h-4 w-4" />

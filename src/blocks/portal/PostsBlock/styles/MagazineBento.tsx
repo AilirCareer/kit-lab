@@ -2,9 +2,10 @@
 
 import React from 'react'
 import Link from 'next/link'
-import { ArrowUpLeft, Clock, Calendar, Flame } from 'lucide-react'
+import { ArrowRight, Clock, Calendar, Flame } from 'lucide-react'
 import { Media } from '@/components/Media'
 import { CategoryFallbackCover } from '@/components/CategoryFallbackCover'
+import { tLabel } from '@/core/i18n'
 import { BlockHeader } from '../shared/BlockHeader'
 import {
   estimateReadTime,
@@ -27,8 +28,8 @@ export const MagazineBentoStyle: React.FC<StyleComponentProps> = (props) => {
     showReadCta = true,
     excerptLines = '2',
     dateStyle = 'long',
-    ctaLabel = 'اقرأ المقال',
-    fallbackAuthor = 'فريق التحرير',
+    ctaLabel = tLabel('Read article', 'اقرأ المقال'),
+    fallbackAuthor = tLabel('Editorial Team', 'فريق التحرير'),
   } = props
 
   if (!posts || posts.length === 0) return null
@@ -39,24 +40,28 @@ export const MagazineBentoStyle: React.FC<StyleComponentProps> = (props) => {
 
   const leadImage = leadPost ? getPostImage(leadPost) : null
   const leadCategories = leadPost ? getCategoryTitles(leadPost) : []
-  const leadDate = leadPost ? formatDate(leadPost.publishedAt || leadPost.createdAt, dateStyle || 'long') : null
-  const leadAuthor = leadPost ? getAuthorName(leadPost, fallbackAuthor || 'فريق التحرير') : ''
+  const leadDate = leadPost
+    ? formatDate(leadPost.publishedAt || leadPost.createdAt, dateStyle || 'long')
+    : null
+  const leadAuthor = leadPost
+    ? getAuthorName(leadPost, fallbackAuthor || tLabel('Editorial Team', 'فريق التحرير'))
+    : ''
   const leadReadTime = leadPost ? estimateReadTime(leadPost) : ''
 
   return (
-    <section className="py-8" dir="rtl" lang="ar">
+    <section className="py-8">
       <BlockHeader {...props} />
 
       {/* Main Bento Layout Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-8">
+      <div className="mb-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
         {/* Lead Feature Post (7 Columns) */}
         {leadPost && (
-          <article className="lg:col-span-7 group relative flex flex-col justify-end overflow-hidden rounded-3xl border border-border/80 bg-black min-h-[440px] sm:min-h-[520px] shadow-xl transition-all duration-500 hover:shadow-2xl">
+          <article className="group relative flex min-h-[440px] flex-col justify-end overflow-hidden rounded-3xl border border-border bg-zinc-950 shadow-sm transition-shadow duration-300 hover:shadow-md sm:min-h-[520px] lg:col-span-7">
             {leadImage ? (
               <Media
                 resource={leadImage}
                 size="(max-width: 1024px) 100vw, 60vw"
-                className="absolute inset-0 h-full w-full object-cover opacity-70 transition-transform duration-700 group-hover:scale-105 group-hover:opacity-80"
+                className="absolute inset-0 h-full w-full object-cover opacity-80 transition-transform duration-700 group-hover:scale-105 group-hover:opacity-90"
               />
             ) : (
               <CategoryFallbackCover
@@ -66,60 +71,67 @@ export const MagazineBentoStyle: React.FC<StyleComponentProps> = (props) => {
               />
             )}
 
-            {/* Gradient Overlays */}
-            <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
+            {/* Scrim Overlay */}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent" />
 
             {/* Top Pill / Badge */}
-            <div className="absolute top-6 right-6 flex items-center gap-2 z-10">
-              <span className="inline-flex items-center gap-1 rounded-full bg-red-600 px-3 py-1 text-xs font-bold text-white shadow-lg">
-                <Flame className="w-3.5 h-3.5" />
-                <span>قصة بارزة</span>
+            <div className="absolute start-6 top-6 z-10 flex items-center gap-2">
+              <span className="inline-flex items-center gap-1 rounded-full bg-primary px-3 py-1 text-xs font-bold text-primary-foreground shadow-sm">
+                <Flame className="h-3.5 w-3.5" />
+                <span>{tLabel('Featured story', 'قصة بارزة')}</span>
               </span>
               {showCategories && leadCategories[0] && (
-                <span className="rounded-full bg-white/20 backdrop-blur-md px-3 py-1 text-xs font-bold text-white border border-white/20">
+                <span className="rounded-full border border-white/25 bg-black/60 px-3 py-1 text-xs font-bold text-white">
                   {leadCategories[0]}
                 </span>
               )}
             </div>
 
             {/* Content Container */}
-            <div className="relative z-10 p-7 sm:p-10 text-white space-y-4">
-              <div className="flex flex-wrap items-center gap-4 text-xs text-white/80 font-medium">
+            <div className="relative z-10 space-y-4 p-7 text-white sm:p-10">
+              <div className="flex flex-wrap items-center gap-4 text-xs font-medium text-white/85">
                 {showDate && leadDate && (
                   <div className="flex items-center gap-1.5">
-                    <Calendar className="w-3.5 h-3.5 text-primary-foreground" />
+                    <Calendar className="h-3.5 w-3.5" />
                     <time dateTime={leadPost.publishedAt || leadPost.createdAt}>{leadDate}</time>
                   </div>
                 )}
                 {showReadTime && (
                   <div className="flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5 text-primary-foreground" />
+                    <Clock className="h-3.5 w-3.5" />
                     <span>{leadReadTime}</span>
                   </div>
                 )}
               </div>
 
-              <h3 className="text-2xl sm:text-4xl font-extrabold leading-tight text-white transition-colors group-hover:text-primary-foreground">
-                <Link href={`/posts/${leadPost.slug}`}>{leadPost.title}</Link>
+              <h3 className="text-2xl font-extrabold leading-tight text-white transition-colors sm:text-4xl">
+                <Link
+                  href={`/posts/${leadPost.slug}`}
+                  className="rounded-sm hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  {leadPost.title}
+                </Link>
               </h3>
 
               {showExcerpt && leadPost.meta?.description && (
-                <p className="text-sm sm:text-base text-white/80 line-clamp-2 leading-relaxed max-w-2xl font-light">
+                <p className="line-clamp-2 max-w-2xl text-sm font-light leading-relaxed text-white/85 sm:text-base">
                   {leadPost.meta.description}
                 </p>
               )}
 
-              <div className="pt-4 flex items-center justify-between border-t border-white/20 text-xs">
+              <div className="flex items-center justify-between border-t border-white/20 pt-4 text-xs">
                 {showAuthor && (
-                  <span className="font-semibold text-white/90">بقلم: {leadAuthor}</span>
+                  <span className="font-semibold text-white/90">
+                    {tLabel(`By ${leadAuthor}`, `بقلم: ${leadAuthor}`)}
+                  </span>
                 )}
                 {showReadCta && (
                   <Link
                     href={`/posts/${leadPost.slug}`}
-                    className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2 text-xs font-bold text-black transition-all hover:bg-primary hover:text-white"
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-white px-5 py-2 text-xs font-bold text-zinc-950 transition-colors hover:bg-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
-                    <span>{ctaLabel || 'اقرأ المقال'}</span>
-                    <ArrowUpLeft className="w-4 h-4" />
+                    <span>{ctaLabel || tLabel('Read article', 'اقرأ المقال')}</span>
+                    <ArrowRight className="h-4 w-4 rtl:rotate-180" />
                   </Link>
                 )}
               </div>
@@ -129,7 +141,7 @@ export const MagazineBentoStyle: React.FC<StyleComponentProps> = (props) => {
 
         {/* Secondary Stacked List (5 Columns) */}
         {secondaryPosts.length > 0 && (
-          <div className="lg:col-span-5 flex flex-col justify-between gap-4">
+          <div className="flex flex-col justify-between gap-4 lg:col-span-5">
             {secondaryPosts.map((post) => {
               const image = getPostImage(post)
               const categories = getCategoryTitles(post)
@@ -138,14 +150,14 @@ export const MagazineBentoStyle: React.FC<StyleComponentProps> = (props) => {
               return (
                 <article
                   key={post.id}
-                  className="group relative flex items-center gap-4 rounded-2xl border border-border/70 bg-card p-4 shadow-sm transition-all duration-300 hover:border-primary/40 hover:shadow-md hover:-translate-y-1"
+                  className="group relative flex items-center gap-4 rounded-2xl border border-border bg-card p-4 text-card-foreground shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md"
                 >
-                  <div className="relative aspect-square w-24 sm:w-28 shrink-0 overflow-hidden rounded-xl bg-muted">
+                  <div className="relative aspect-square w-24 shrink-0 overflow-hidden rounded-xl bg-muted sm:w-28">
                     {image ? (
                       <Media
                         resource={image}
                         size="120px"
-                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                       />
                     ) : (
                       <CategoryFallbackCover
@@ -156,20 +168,25 @@ export const MagazineBentoStyle: React.FC<StyleComponentProps> = (props) => {
                     )}
                   </div>
 
-                  <div className="flex flex-1 flex-col justify-center space-y-1.5 min-w-0">
+                  <div className="flex min-w-0 flex-1 flex-col justify-center space-y-1.5">
                     {showCategories && categories[0] && (
-                      <span className="text-xs font-bold text-primary truncate">
+                      <span className="truncate text-xs font-bold text-primary">
                         {categories[0]}
                       </span>
                     )}
 
-                    <h4 className="text-sm font-bold leading-snug text-foreground transition-colors group-hover:text-primary line-clamp-2">
-                      <Link href={`/posts/${post.slug}`}>{post.title}</Link>
+                    <h4 className="line-clamp-2 text-sm font-bold leading-snug text-foreground transition-colors group-hover:text-primary">
+                      <Link
+                        href={`/posts/${post.slug}`}
+                        className="rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      >
+                        {post.title}
+                      </Link>
                     </h4>
 
                     {showDate && date && (
                       <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
-                        <Calendar className="w-3 h-3" />
+                        <Calendar className="h-3 w-3" />
                         <time dateTime={post.publishedAt || post.createdAt}>{date}</time>
                       </div>
                     )}
@@ -183,7 +200,7 @@ export const MagazineBentoStyle: React.FC<StyleComponentProps> = (props) => {
 
       {/* Remaining Cards Grid */}
       {remainingPosts.length > 0 && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pt-4">
+        <div className="grid grid-cols-1 gap-6 pt-4 md:grid-cols-2 lg:grid-cols-3">
           {remainingPosts.map((post) => {
             const image = getPostImage(post)
             const categories = getCategoryTitles(post)
@@ -192,10 +209,10 @@ export const MagazineBentoStyle: React.FC<StyleComponentProps> = (props) => {
             return (
               <article
                 key={post.id}
-                className="group relative flex flex-col justify-between rounded-2xl border border-border/60 bg-card p-5 transition-all duration-300 hover:border-primary/40 hover:shadow-lg"
+                className="group relative flex flex-col justify-between rounded-2xl border border-border bg-card p-5 text-card-foreground transition-all duration-300 hover:border-primary/40 hover:shadow-md"
               >
                 <div>
-                  <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl bg-muted mb-4">
+                  <div className="relative mb-4 aspect-[16/9] w-full overflow-hidden rounded-xl bg-muted">
                     {image ? (
                       <Media
                         resource={image}
@@ -211,13 +228,18 @@ export const MagazineBentoStyle: React.FC<StyleComponentProps> = (props) => {
                   </div>
 
                   {showCategories && categories[0] && (
-                    <span className="text-xs font-bold text-primary mb-2 block">
+                    <span className="mb-2 block text-xs font-bold text-primary">
                       {categories[0]}
                     </span>
                   )}
 
-                  <h4 className="text-lg font-bold leading-snug text-foreground transition-colors group-hover:text-primary mb-2">
-                    <Link href={`/posts/${post.slug}`}>{post.title}</Link>
+                  <h4 className="mb-2 text-lg font-bold leading-snug text-foreground transition-colors group-hover:text-primary">
+                    <Link
+                      href={`/posts/${post.slug}`}
+                      className="rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      {post.title}
+                    </Link>
                   </h4>
 
                   {showExcerpt && post.meta?.description && (
@@ -227,15 +249,17 @@ export const MagazineBentoStyle: React.FC<StyleComponentProps> = (props) => {
                   )}
                 </div>
 
-                <div className="mt-4 pt-3 border-t border-border/40 flex items-center justify-between text-xs text-muted-foreground">
+                <div className="mt-4 flex items-center justify-between border-t border-border pt-3 text-xs text-muted-foreground">
                   {showDate && date && <span>{date}</span>}
-                  <Link
-                    href={`/posts/${post.slug}`}
-                    className="font-bold text-primary hover:underline flex items-center gap-1"
-                  >
-                    <span>اقرأ</span>
-                    <ArrowUpLeft className="w-3.5 h-3.5" />
-                  </Link>
+                  {showReadCta && (
+                    <Link
+                      href={`/posts/${post.slug}`}
+                      className="inline-flex min-h-[40px] items-center gap-1 rounded-md px-2 font-bold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      <span>{tLabel('Read', 'اقرأ')}</span>
+                      <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" />
+                    </Link>
+                  )}
                 </div>
               </article>
             )

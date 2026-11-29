@@ -46,7 +46,7 @@ export default function MediaEditUpload(props: any) {
   // 1. CREATE MODE (/admin/collections/media/create): Render Modern Direct Cloud Upload Studio
   if (!id) {
     return (
-      <div className="media-edit-studio" dir="rtl">
+      <div className="media-edit-studio">
         <div className="media-edit-studio__header">
           <div>
             <h2 className="media-edit-studio__title">استوديو الرفع السحابي المباشر (R2)</h2>
@@ -158,7 +158,7 @@ export default function MediaEditUpload(props: any) {
   }
 
   return (
-    <div className="media-edit-existing" dir="rtl">
+    <div className="media-edit-existing">
       {isImage && resolvedUrl ? (
         <div className="media-edit-existing__player-card">
           <div className="media-edit-existing__player-header">

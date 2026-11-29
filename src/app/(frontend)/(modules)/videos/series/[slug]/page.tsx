@@ -2,11 +2,12 @@ import type { Metadata } from 'next'
 import React from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
-import { Layers, Play, Calendar, ChevronLeft, Film } from 'lucide-react'
+import { Layers, Play, Calendar, ChevronRight, Film } from 'lucide-react'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import { generateMeta } from '@/core/seo/generateMeta'
 import { skipStaticParams } from '@/core/utilities/skipStaticParams'
+import { tLabel } from '@/core/i18n'
 import { getSeriesBySlug, getSeriesEpisodes } from '@/modules/videos/ui/queries'
 import { getSeriesCoverUrl, getVideoHref } from '@/modules/videos/ui/helpers'
 import { VideoCard } from '@/modules/videos/ui/components/VideoCard'
@@ -79,8 +80,8 @@ export default async function SeriesDetailPage({ params: paramsPromise }: Args) 
   const coverUrl = getSeriesCoverUrl(series)
 
   const yearDisplay = [
-    series.hijriYear ? `${series.hijriYear} هـ` : null,
-    series.year ? `${series.year} م` : null,
+    series.hijriYear ? tLabel(`${series.hijriYear} AH`, `${series.hijriYear} هـ`) : null,
+    series.year ? tLabel(`${series.year}`, `${series.year} م`) : null,
   ]
     .filter(Boolean)
     .join(' • ')
@@ -88,68 +89,68 @@ export default async function SeriesDetailPage({ params: paramsPromise }: Args) 
   const firstEpisodeHref = episodes.length > 0 ? getVideoHref(episodes[0]) : null
 
   return (
-    <div className="min-h-screen bg-background" dir="rtl">
+    <div className="min-h-screen bg-background text-foreground">
       {draft && <LivePreviewListener />}
 
       {/* Series Hero Banner */}
-      <section className="relative overflow-hidden border-b border-border/80 bg-neutral-950 py-10 text-white sm:py-16">
-        <div className="absolute inset-0 z-0 opacity-20">
-          {coverUrl && (
-            <Image
-              src={coverUrl}
-              alt=""
-              fill
-              unoptimized
-              priority
-              className="object-cover blur-2xl filter"
-            />
-          )}
-        </div>
-        <div className="absolute inset-0 bg-gradient-to-t from-neutral-950 via-neutral-950/85 to-transparent" />
-
-        <div className="container relative z-10 mx-auto px-4">
+      <section className="border-b border-border bg-muted/40 py-10 sm:py-16">
+        <div className="container mx-auto px-4">
           {/* Breadcrumb */}
-          <nav aria-label="مسار التنقل" className="mb-6 flex items-center gap-2 text-xs text-neutral-400">
-            <Link href="/" className="hover:text-white transition-colors">
-              الرئيسية
+          <nav
+            aria-label={tLabel('Breadcrumb', 'مسار التنقل')}
+            className="mb-6 flex flex-wrap items-center gap-2 text-xs text-muted-foreground"
+          >
+            <Link
+              href="/"
+              className="rounded-sm transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {tLabel('Home', 'الرئيسية')}
             </Link>
-            <ChevronLeft className="h-3 w-3" />
-            <Link href="/videos" className="hover:text-white transition-colors">
-              المكتبة المرئية
+            <ChevronRight className="h-3 w-3 shrink-0 rtl:rotate-180" />
+            <Link
+              href="/videos"
+              className="rounded-sm transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {tLabel('Video Library', 'المكتبة المرئية')}
             </Link>
-            <ChevronLeft className="h-3 w-3" />
-            <Link href="/videos/series" className="hover:text-white transition-colors">
-              السلاسل
+            <ChevronRight className="h-3 w-3 shrink-0 rtl:rotate-180" />
+            <Link
+              href="/videos/series"
+              className="rounded-sm transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {tLabel('Series', 'السلاسل')}
             </Link>
-            <ChevronLeft className="h-3 w-3" />
-            <span className="font-semibold text-white truncate max-w-xs">{series.title}</span>
+            <ChevronRight className="h-3 w-3 shrink-0 rtl:rotate-180" />
+            <span className="max-w-xs truncate font-semibold text-foreground">
+              {series.title}
+            </span>
           </nav>
 
           <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
             {/* Series Info */}
             <div className="space-y-4 lg:col-span-8">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#6a0000] px-3 py-1 text-xs font-bold text-white shadow-md">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1 text-xs font-bold text-primary-foreground">
                   <Layers className="h-3.5 w-3.5" />
-                  <span>سلسلة وقائمة تشغيل</span>
+                  <span>{tLabel('Series & Playlist', 'سلسلة وقائمة تشغيل')}</span>
                 </span>
                 {yearDisplay && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold backdrop-blur-md">
-                    <Calendar className="h-3.5 w-3.5" />
+                  <span className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold text-card-foreground">
+                    <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
                     <span>{yearDisplay}</span>
                   </span>
                 )}
-                <span className="rounded-md bg-white/15 px-2.5 py-0.5 font-mono text-xs font-bold tabular-nums text-white">
-                  {episodes.length} حلقة
+                <span className="rounded-md border border-border bg-card px-2.5 py-0.5 font-mono text-xs font-bold tabular-nums text-card-foreground">
+                  {tLabel(`${episodes.length} episodes`, `${episodes.length} حلقة`)}
                 </span>
               </div>
 
-              <h1 className="text-2xl font-black leading-tight text-white sm:text-4xl">
+              <h1 className="text-2xl font-black leading-tight text-foreground sm:text-4xl">
                 {series.title}
               </h1>
 
               {series.description && (
-                <p className="max-w-2xl text-sm leading-relaxed text-neutral-300 sm:text-base">
+                <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
                   {series.description}
                 </p>
               )}
@@ -158,10 +159,12 @@ export default async function SeriesDetailPage({ params: paramsPromise }: Args) 
                 <div className="pt-2">
                   <Link
                     href={firstEpisodeHref}
-                    className="inline-flex items-center gap-2 rounded-xl bg-[#6a0000] px-6 py-3 text-sm font-bold text-white shadow-lg transition-transform hover:scale-105 hover:bg-[#880000]"
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-bold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
-                    <Play className="ms-0.5 h-4 w-4 fill-white" />
-                    <span>بدء تشغيل السلسلة (الحلقة 1)</span>
+                    <Play className="ms-0.5 h-4 w-4 fill-current rtl:rotate-180" />
+                    <span>
+                      {tLabel('Start series (Episode 1)', 'بدء تشغيل السلسلة (الحلقة 1)')}
+                    </span>
                   </Link>
                 </div>
               )}
@@ -169,7 +172,7 @@ export default async function SeriesDetailPage({ params: paramsPromise }: Args) 
 
             {/* Series Cover Preview */}
             <div className="lg:col-span-4">
-              <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-white/10 bg-neutral-900 shadow-2xl">
+              <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-border bg-muted">
                 {coverUrl ? (
                   <Image
                     src={coverUrl}
@@ -181,7 +184,7 @@ export default async function SeriesDetailPage({ params: paramsPromise }: Args) 
                     className="object-cover"
                   />
                 ) : (
-                  <div className="flex h-full w-full items-center justify-center text-neutral-600">
+                  <div className="flex h-full w-full items-center justify-center text-muted-foreground">
                     <Layers className="h-16 w-16 opacity-30" />
                   </div>
                 )}
@@ -193,19 +196,19 @@ export default async function SeriesDetailPage({ params: paramsPromise }: Args) 
 
       {/* Episodes Grid Section */}
       <div className="container mx-auto px-4 py-10 sm:py-14">
-        <div className="mb-8 flex items-center justify-between border-b border-border/70 pb-4">
+        <div className="mb-8 flex items-center justify-between border-b border-border pb-4">
           <div className="flex items-center gap-2">
-            <Film className="h-5 w-5 text-[#6a0000] dark:text-red-400" />
+            <Film className="h-5 w-5 text-primary" />
             <h2 className="text-xl font-bold text-foreground">
-              حلقات السلسلة ({episodes.length})
+              {tLabel(`Series Episodes (${episodes.length})`, `حلقات السلسلة (${episodes.length})`)}
             </h2>
           </div>
 
           <Link
             href="/videos/series"
-            className="text-xs font-bold text-[#6a0000] hover:underline dark:text-red-400"
+            className="inline-flex min-h-[40px] items-center rounded-md px-2 text-xs font-bold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            العودة لكل السلاسل
+            {tLabel('Back to all series', 'العودة لكل السلاسل')}
           </Link>
         </div>
 
@@ -224,7 +227,10 @@ export default async function SeriesDetailPage({ params: paramsPromise }: Args) 
           <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border py-16 text-center">
             <Film className="h-10 w-10 text-muted-foreground opacity-50" />
             <h3 className="mt-4 text-base font-bold text-foreground">
-              لا توجد حلقات مدرجة ضمن هذه السلسلة بعد
+              {tLabel(
+                'No episodes added to this series yet',
+                'لا توجد حلقات مدرجة ضمن هذه السلسلة بعد',
+              )}
             </h3>
           </div>
         )}

@@ -106,17 +106,14 @@ export const Header: GlobalConfig = {
             {
               name: 'showTopBar',
               type: 'checkbox',
-              label: 'إظهار الشريط العلوي (حسابات التواصل والبحث)',
+              label: tLabel('Show Utility Top Bar', 'إظهار الشريط العلوي'),
               defaultValue: true,
             },
             {
               name: 'showSearch',
               type: 'checkbox',
-              label: 'إظهار شريط البحث في الترويسة',
+              label: tLabel('Show Search in Header', 'إظهار شريط البحث في الترويسة'),
               defaultValue: true,
-              admin: {
-                condition: (_, siblingData) => Boolean(siblingData?.showTopBar !== false),
-              },
             },
             {
               name: 'searchPlaceholder',

@@ -2,6 +2,7 @@
 
 import React from 'react'
 import { Download } from 'lucide-react'
+import { tLabel } from '@/core/i18n'
 import { BlockHeader } from '../../../../../blocks/portal/PostsBlock/shared/BlockHeader'
 import { PaginationControls } from '../../../../../blocks/portal/PostsBlock/shared/PaginationControls'
 import { BookCover } from '../shared/BookCover'
@@ -22,7 +23,7 @@ export const DarkVaultStyle: React.FC<StyleComponentProps> = (props) => {
     showCoverImage = true,
     showDescription = true,
     showDownloadCta = true,
-    downloadCtaLabel = 'تحميل مجاناً (PDF)',
+    downloadCtaLabel = tLabel('Download PDF', 'تحميل مجاناً (PDF)'),
     enablePagination = true,
     paginationType = 'loadMore',
   } = props
@@ -41,95 +42,81 @@ export const DarkVaultStyle: React.FC<StyleComponentProps> = (props) => {
   if (!booksList || booksList.length === 0) return null
 
   return (
-    <section
-      className="relative overflow-hidden rounded-3xl border border-white/10 bg-zinc-950 px-5 py-12 text-white shadow-2xl sm:px-10"
-      dir="rtl"
-      lang="ar"
-    >
-      {/* Warm ambient — no indigo neon */}
-      <div
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_20%_0%,_rgba(245,180,80,0.12),_transparent_50%),radial-gradient(ellipse_at_90%_100%,_rgba(120,90,50,0.1),_transparent_45%)]"
-        aria-hidden
-      />
-      <div
-        className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,_transparent,_rgba(0,0,0,0.35))]"
-        aria-hidden
-      />
+    <section className="rounded-3xl border border-zinc-800 bg-zinc-950 px-5 py-12 text-zinc-50 shadow-sm sm:px-10">
+      <BlockHeader {...props} dark />
 
-      <div className="relative z-10">
-        <BlockHeader {...props} />
+      <div className={`grid gap-x-5 gap-y-10 ${bookGridColumnsClass(columns)}`}>
+        {booksList.map((book) => {
+          const cover = getBookCoverImage(book)
+          const pdfUrl = getBookPdfUrl(book)
+          const href = getBookHref(book)
+          const categories = getBookCategoryTitles(book)
 
-        <div className={`grid gap-x-5 gap-y-10 ${bookGridColumnsClass(columns)}`}>
-          {booksList.map((book) => {
-            const cover = getBookCoverImage(book)
-            const pdfUrl = getBookPdfUrl(book)
-            const href = getBookHref(book)
-            const categories = getBookCategoryTitles(book)
+          return (
+            <article key={book.id} className="group flex flex-col">
+              <div className="relative mb-4 transition-transform duration-300 group-hover:-translate-y-1">
+                <BookCover
+                  cover={cover}
+                  title={book.title}
+                  href={href}
+                  showCoverImage={showCoverImage}
+                  variant="default"
+                  size="300px"
+                  className="w-full border-zinc-800 bg-zinc-900"
+                />
 
-            return (
-              <article key={book.id} className="group flex flex-col">
-                <div className="relative mb-4 transition-transform duration-500 ease-out group-hover:-translate-y-2">
-                  <BookCover
-                    cover={cover}
-                    title={book.title}
-                    href={href}
-                    showCoverImage={showCoverImage}
-                    variant="default"
-                    size="300px"
-                    className="w-full ring-1 ring-white/10 transition-[box-shadow,ring-color] duration-500 group-hover:ring-amber-400/30 group-hover:shadow-[0_20px_50px_-15px_rgba(245,180,80,0.25)]"
-                  />
-
-                  {categories[0] && (
-                    <span className="absolute top-3 start-3 z-20 rounded-md border border-amber-400/25 bg-black/55 px-2.5 py-1 text-[10px] font-bold text-amber-100 backdrop-blur-sm">
-                      {categories[0]}
-                    </span>
-                  )}
-                </div>
-
-                <h3 className="text-base font-bold leading-snug text-white transition-colors group-hover:text-amber-200 line-clamp-2">
-                  <Link
-                    href={href}
-                    className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/50"
-                  >
-                    {book.title}
-                  </Link>
-                </h3>
-
-                {showDescription && book.description && (
-                  <p className="mt-1.5 text-xs leading-relaxed text-zinc-400 line-clamp-2">
-                    {book.description}
-                  </p>
+                {categories[0] && (
+                  <span className="absolute top-3 start-3 z-20 rounded-md border border-zinc-700 bg-zinc-950/90 px-2.5 py-1 text-[11px] font-semibold text-zinc-100">
+                    {categories[0]}
+                  </span>
                 )}
+              </div>
 
-                {showDownloadCta && pdfUrl && (
-                  <a
-                    href={pdfUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-3 inline-flex items-center gap-1.5 self-start rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-bold text-zinc-200 transition-colors hover:border-amber-400/40 hover:bg-amber-400/10 hover:text-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/50"
-                  >
-                    <Download className="h-3.5 w-3.5" aria-hidden />
-                    <span>{downloadCtaLabel || 'تحميل'}</span>
-                  </a>
-                )}
-              </article>
-            )
-          })}
-        </div>
+              <h3 className="line-clamp-2 text-base font-bold leading-snug text-zinc-50 transition-colors group-hover:text-zinc-200">
+                <Link
+                  href={href}
+                  className="rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  {book.title}
+                </Link>
+              </h3>
 
-        <PaginationControls
-          enablePagination={enablePagination}
-          paginationType={paginationType}
-          page={currentPage}
-          totalPages={totalPages}
-          totalDocs={totalDocs}
-          currentLoadedCount={booksList.length}
-          hasNextPage={hasNext}
-          hasPrevPage={hasPrev}
-          isLoadingMore={isLoadingMore}
-          onLoadMore={handleLoadMore}
-        />
+              {showDescription && book.description && (
+                <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-zinc-400">
+                  {book.description}
+                </p>
+              )}
+
+              {showDownloadCta && pdfUrl && (
+                <a
+                  href={pdfUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-3 inline-flex min-h-[40px] items-center gap-1.5 self-start rounded-lg border border-zinc-800 bg-zinc-900 px-3.5 py-2 text-xs font-semibold text-zinc-200 transition-colors hover:border-zinc-600 hover:bg-zinc-800 hover:text-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <Download className="h-3.5 w-3.5" aria-hidden />
+                  <span>{downloadCtaLabel || tLabel('Download', 'تحميل')}</span>
+                </a>
+              )}
+            </article>
+          )
+        })}
       </div>
+
+      <PaginationControls
+        enablePagination={enablePagination}
+        paginationType={paginationType}
+        page={currentPage}
+        totalPages={totalPages}
+        totalDocs={totalDocs}
+        currentLoadedCount={booksList.length}
+        hasNextPage={hasNext}
+        hasPrevPage={hasPrev}
+        isLoadingMore={isLoadingMore}
+        onLoadMore={handleLoadMore}
+        loadMoreLabel={tLabel('Load more books', 'عرض المزيد من الكتب')}
+        itemNoun={tLabel('books', 'كتاب')}
+      />
     </section>
   )
 }

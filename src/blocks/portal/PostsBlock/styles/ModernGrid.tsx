@@ -2,9 +2,10 @@
 
 import React, { useState, useEffect } from 'react'
 import Link from 'next/link'
-import { ArrowUpLeft, Clock, Calendar } from 'lucide-react'
+import { ArrowRight, Clock, Calendar } from 'lucide-react'
 import { Media } from '@/components/Media'
 import { CategoryFallbackCover } from '@/components/CategoryFallbackCover'
+import { tLabel } from '@/core/i18n'
 import { BlockHeader } from '../shared/BlockHeader'
 import { PaginationControls } from '../shared/PaginationControls'
 import {
@@ -33,8 +34,8 @@ export const ModernGridStyle: React.FC<StyleComponentProps> = (props) => {
     showReadCta = true,
     excerptLines = '2',
     dateStyle = 'long',
-    ctaLabel = 'اقرأ المزيد',
-    fallbackAuthor = 'فريق التحرير',
+    ctaLabel = tLabel('Read more', 'اقرأ المزيد'),
+    fallbackAuthor = tLabel('Editorial Team', 'فريق التحرير'),
     enablePagination = true,
     paginationType = 'loadMore',
     page: serverPage = 1,
@@ -95,14 +96,17 @@ export const ModernGridStyle: React.FC<StyleComponentProps> = (props) => {
   if (!postsList || postsList.length === 0) return null
 
   return (
-    <section className="py-8" dir="rtl" lang="ar">
+    <section className="py-8">
       <BlockHeader {...props} />
 
       <div className={`grid gap-8 ${gridColumnsClass(columns)}`}>
         {postsList.map((post) => {
           const image = getPostImage(post)
           const categories = getCategoryTitles(post)
-          const authorName = getAuthorName(post, fallbackAuthor || 'فريق التحرير')
+          const authorName = getAuthorName(
+            post,
+            fallbackAuthor || tLabel('Editorial Team', 'فريق التحرير'),
+          )
           const formattedDate = formatDate(post.publishedAt || post.createdAt, dateStyle || 'long')
           const readTime = estimateReadTime(post)
           const avatarColor = getAvatarColorClass(authorName)
@@ -111,7 +115,7 @@ export const ModernGridStyle: React.FC<StyleComponentProps> = (props) => {
           return (
             <article
               key={post.id}
-              className="group relative flex flex-col overflow-hidden rounded-3xl border border-border/70 bg-card/60 backdrop-blur-md shadow-sm transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl hover:border-primary/40 hover:bg-card"
+              className="group relative flex flex-col overflow-hidden rounded-3xl border border-border bg-card text-card-foreground shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-md"
             >
               {/* Top Image Container */}
               <div className="relative aspect-[16/10] w-full overflow-hidden bg-muted">
@@ -122,7 +126,7 @@ export const ModernGridStyle: React.FC<StyleComponentProps> = (props) => {
                       size="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                       className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-80" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent" />
                   </>
                 ) : (
                   <CategoryFallbackCover
@@ -133,11 +137,11 @@ export const ModernGridStyle: React.FC<StyleComponentProps> = (props) => {
 
                 {/* Category Badge Floating */}
                 {showCategories && categories.length > 0 && (
-                  <div className="absolute top-4 right-4 flex flex-wrap gap-2 z-10">
+                  <div className="absolute start-4 top-4 z-10 flex flex-wrap gap-2">
                     {categories.slice(0, 2).map((catTitle, idx) => (
                       <span
                         key={idx}
-                        className="rounded-full bg-background/80 backdrop-blur-md px-3 py-1 text-xs font-bold text-foreground border border-white/20 shadow-lg"
+                        className="rounded-full border border-border bg-background/95 px-3 py-1 text-xs font-bold text-foreground shadow-sm"
                       >
                         {catTitle}
                       </span>
@@ -147,8 +151,8 @@ export const ModernGridStyle: React.FC<StyleComponentProps> = (props) => {
 
                 {/* Floating Read Time Pill */}
                 {showReadTime && (
-                  <div className="absolute bottom-4 right-4 flex items-center gap-1.5 rounded-full bg-black/60 backdrop-blur-md px-3 py-1 text-xs font-medium text-white/90">
-                    <Clock className="h-3.5 w-3.5 text-primary-foreground/90" />
+                  <div className="absolute bottom-4 start-4 flex items-center gap-1.5 rounded-full bg-black/75 px-3 py-1 text-xs font-medium text-white">
+                    <Clock className="h-3.5 w-3.5 text-white/90" />
                     <span>{readTime}</span>
                   </div>
                 )}
@@ -167,7 +171,10 @@ export const ModernGridStyle: React.FC<StyleComponentProps> = (props) => {
 
                   {/* Title */}
                   <h3 className="mb-3 text-xl font-bold leading-snug text-foreground transition-colors group-hover:text-primary">
-                    <Link href={`/posts/${post.slug}`} className="hover:underline">
+                    <Link
+                      href={`/posts/${post.slug}`}
+                      className="rounded-sm hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
                       {post.title}
                     </Link>
                   </h3>
@@ -185,10 +192,12 @@ export const ModernGridStyle: React.FC<StyleComponentProps> = (props) => {
                 </div>
 
                 {/* Footer Metadata & CTA */}
-                <div className="mt-6 flex items-center justify-between border-t border-border/50 pt-4 text-xs">
+                <div className="mt-6 flex items-center justify-between border-t border-border pt-4 text-xs">
                   {showAuthor && (
                     <div className="flex items-center gap-2.5">
-                      <div className={`flex h-8 w-8 items-center justify-center rounded-full border font-bold text-xs ${avatarColor}`}>
+                      <div
+                        className={`flex h-8 w-8 items-center justify-center rounded-full border text-xs font-bold ${avatarColor}`}
+                      >
                         {initial}
                       </div>
                       <span className="font-semibold text-foreground">{authorName}</span>
@@ -198,10 +207,10 @@ export const ModernGridStyle: React.FC<StyleComponentProps> = (props) => {
                   {showReadCta && (
                     <Link
                       href={`/posts/${post.slug}`}
-                      className="inline-flex items-center gap-1.5 font-bold text-primary transition-all group-hover:translate-x-[-4px]"
+                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md px-2 font-bold text-primary transition-transform group-hover:translate-x-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rtl:group-hover:-translate-x-0.5"
                     >
-                      <span>{ctaLabel || 'اقرأ المزيد'}</span>
-                      <ArrowUpLeft className="h-4 w-4 transition-transform group-hover:scale-110" />
+                      <span>{ctaLabel || tLabel('Read more', 'اقرأ المزيد')}</span>
+                      <ArrowRight className="h-4 w-4 rtl:rotate-180" />
                     </Link>
                   )}
                 </div>
@@ -215,7 +224,7 @@ export const ModernGridStyle: React.FC<StyleComponentProps> = (props) => {
           Array.from({ length: 3 }).map((_, idx) => (
             <div
               key={`skeleton-${idx}`}
-              className="animate-pulse rounded-3xl border border-border/40 bg-card/40 p-6 space-y-4"
+              className="animate-pulse space-y-4 rounded-3xl border border-border bg-card p-6"
             >
               <div className="aspect-[16/10] w-full rounded-2xl bg-muted" />
               <div className="h-4 w-1/3 rounded bg-muted" />

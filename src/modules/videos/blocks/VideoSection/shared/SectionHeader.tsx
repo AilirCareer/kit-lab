@@ -1,4 +1,5 @@
 import React from 'react'
+import { tLabel } from '@/core/i18n'
 import { cn } from '@/core/utilities/ui'
 import type { VideoSectionDisplayProps } from './types'
 
@@ -44,29 +45,35 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
       </div>
 
       {categories.length > 0 && onSelectCategory && (
-        <div className="flex flex-wrap items-center gap-2 self-start md:self-auto">
+        <div
+          className="flex flex-wrap items-center gap-2 self-start md:self-auto"
+          role="group"
+          aria-label={tLabel('Filter by category', 'التصفية حسب التصنيف')}
+        >
           <button
             type="button"
             onClick={() => onSelectCategory(null)}
+            aria-pressed={selectedCategory === null}
             className={cn(
-              'rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all',
+              'min-h-[40px] rounded-full border px-4 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
               selectedCategory === null
-                ? 'bg-primary text-primary-foreground shadow-md'
-                : 'bg-muted/70 text-muted-foreground hover:bg-muted hover:text-foreground'
+                ? 'border-primary bg-primary text-primary-foreground'
+                : 'border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground',
             )}
           >
-            الكل
+            {tLabel('All', 'الكل')}
           </button>
           {categories.map((cat) => (
             <button
               key={cat}
               type="button"
               onClick={() => onSelectCategory(cat)}
+              aria-pressed={selectedCategory === cat}
               className={cn(
-                'rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all',
+                'min-h-[40px] rounded-full border px-4 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                 selectedCategory === cat
-                  ? 'bg-primary text-primary-foreground shadow-md'
-                  : 'bg-muted/70 text-muted-foreground hover:bg-muted hover:text-foreground'
+                  ? 'border-primary bg-primary text-primary-foreground'
+                  : 'border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground',
               )}
             >
               {cat}

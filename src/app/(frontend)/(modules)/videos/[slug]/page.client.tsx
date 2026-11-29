@@ -23,7 +23,10 @@ import { VideoPlayer } from '@/modules/videos/ui/components/VideoPlayer'
 import { SeriesPlaylistPanel } from '@/modules/videos/ui/components/SeriesPlaylistPanel'
 import { UpNextVideoList } from '@/modules/videos/ui/components/UpNextVideoList'
 import { RelatedContentShelf } from '@/modules/videos/ui/components/RelatedContentShelf'
-import { LinkedMediaSideRail, LinkedMediaStoryRings } from '@/modules/content-bundles/components/LinkedMediaHub'
+import {
+  LinkedMediaSideRail,
+  LinkedMediaStoryRings,
+} from '@/modules/content-bundles/components/LinkedMediaHub'
 import type { FrontendLinkedContent } from '@/modules/content-bundles/lib/getLinkedContent'
 import RichText from '@/components/RichText'
 import {
@@ -47,6 +50,7 @@ import {
   type WatchProgressEntry,
 } from '@/modules/videos/ui/watchHistory'
 import { formatBytes } from '@/core/storage/r2DirectUpload'
+import { tLabel } from '@/core/i18n'
 import { cn } from '@/core/utilities/ui'
 
 interface WatchVideoClientProps {
@@ -210,7 +214,8 @@ export default function WatchVideoClient({
   // Share URL with optional ?t= timestamp
   const activeShareUrl = useMemo(() => {
     const fallbackUrl =
-      baseUrl || (typeof window !== 'undefined' ? `${window.location.origin}${window.location.pathname}` : '')
+      baseUrl ||
+      (typeof window !== 'undefined' ? `${window.location.origin}${window.location.pathname}` : '')
     if (!fallbackUrl) return ''
     if (includeTimestamp && currentPlaybackSeconds >= 5) {
       return `${fallbackUrl}?t=${Math.floor(currentPlaybackSeconds)}`
@@ -286,43 +291,58 @@ export default function WatchVideoClient({
     }
   }, [video.id, hasExcerpt, isLexicalDescription])
 
+  const focusRingClass =
+    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+
   return (
-    <div className="min-h-screen bg-background" dir="rtl">
-      {/* Dark Cinematic Top Stage (uses `contents` on mobile so sticky player spans page scroll) */}
-      <div className="contents lg:block lg:border-b lg:border-white/10 lg:bg-neutral-950 lg:text-white">
+    <div className="min-h-screen bg-background text-foreground">
+      {/* Top Stage (uses `contents` on mobile so sticky player spans page scroll) */}
+      <div className="contents lg:block lg:border-b lg:border-border lg:bg-muted/30">
         <div className="contents lg:container lg:mx-auto lg:block lg:px-4 lg:py-5">
           {/* Breadcrumbs & Series Prev/Next Strip */}
-          <div className="border-b border-white/10 bg-neutral-950 px-4 py-2.5 text-xs text-neutral-300 lg:mb-4 lg:border-0 lg:bg-transparent lg:px-0 lg:py-0">
+          <div className="border-b border-border bg-muted/30 px-4 py-2.5 text-xs text-muted-foreground lg:mb-4 lg:border-0 lg:bg-transparent lg:px-0 lg:py-0">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <nav aria-label="مسار التصفح" className="flex min-w-0 flex-wrap items-center gap-1.5">
+              <nav
+                aria-label={tLabel('Breadcrumb', 'مسار التصفح')}
+                className="flex min-w-0 flex-wrap items-center gap-1.5"
+              >
                 <Link
                   href="/"
-                  className="inline-flex items-center gap-1 text-neutral-400 transition-colors hover:text-white"
+                  className={cn(
+                    'inline-flex items-center gap-1 rounded-sm text-muted-foreground transition-colors hover:text-foreground',
+                    focusRingClass,
+                  )}
                 >
                   <Home className="h-3.5 w-3.5" />
-                  <span>الرئيسية</span>
+                  <span>{tLabel('Home', 'الرئيسية')}</span>
                 </Link>
-                <ChevronLeft className="h-3 w-3 shrink-0 text-neutral-600" />
+                <ChevronRight className="h-3 w-3 shrink-0 text-muted-foreground rtl:rotate-180" />
                 <Link
                   href="/videos"
-                  className="text-neutral-400 transition-colors hover:text-white"
+                  className={cn(
+                    'rounded-sm text-muted-foreground transition-colors hover:text-foreground',
+                    focusRingClass,
+                  )}
                 >
-                  المكتبة المرئية
+                  {tLabel('Video Library', 'المكتبة المرئية')}
                 </Link>
                 {series ? (
                   <>
-                    <ChevronLeft className="h-3 w-3 shrink-0 text-neutral-600" />
+                    <ChevronRight className="h-3 w-3 shrink-0 text-muted-foreground rtl:rotate-180" />
                     <Link
                       href={getSeriesHref(series)}
-                      className="max-w-[200px] truncate font-medium text-neutral-200 transition-colors hover:text-white sm:max-w-xs"
+                      className={cn(
+                        'max-w-[200px] truncate rounded-sm font-medium text-foreground transition-colors hover:text-primary sm:max-w-xs',
+                        focusRingClass,
+                      )}
                     >
                       {series.title}
                     </Link>
                   </>
                 ) : occasionLabel ? (
                   <>
-                    <ChevronLeft className="h-3 w-3 shrink-0 text-neutral-600" />
-                    <span className="truncate font-medium text-neutral-200">{occasionLabel}</span>
+                    <ChevronRight className="h-3 w-3 shrink-0 text-muted-foreground rtl:rotate-180" />
+                    <span className="truncate font-medium text-foreground">{occasionLabel}</span>
                   </>
                 ) : null}
               </nav>
@@ -332,19 +352,25 @@ export default function WatchVideoClient({
                   {prevEpisode ? (
                     <Link
                       href={getVideoHref(prevEpisode)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/[0.06] px-2.5 py-1 text-[11px] font-semibold text-neutral-200 transition-colors hover:bg-white/15 hover:text-white"
+                      className={cn(
+                        'inline-flex min-h-[40px] items-center gap-1 rounded-lg border border-border bg-card px-3 py-1.5 text-[11px] font-semibold text-card-foreground transition-colors hover:bg-accent',
+                        focusRingClass,
+                      )}
                     >
-                      <ChevronRight className="h-3.5 w-3.5" />
-                      <span>السابق</span>
+                      <ChevronLeft className="h-3.5 w-3.5 rtl:rotate-180" />
+                      <span>{tLabel('Previous', 'السابق')}</span>
                     </Link>
                   ) : null}
                   {nextEpisode ? (
                     <Link
                       href={getVideoHref(nextEpisode)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/[0.06] px-2.5 py-1 text-[11px] font-semibold text-neutral-200 transition-colors hover:bg-white/15 hover:text-white"
+                      className={cn(
+                        'inline-flex min-h-[40px] items-center gap-1 rounded-lg border border-border bg-card px-3 py-1.5 text-[11px] font-semibold text-card-foreground transition-colors hover:bg-accent',
+                        focusRingClass,
+                      )}
                     >
-                      <span>التالي</span>
-                      <ChevronLeft className="h-3.5 w-3.5" />
+                      <span>{tLabel('Next', 'التالي')}</span>
+                      <ChevronRight className="h-3.5 w-3.5 rtl:rotate-180" />
                     </Link>
                   ) : null}
                 </div>
@@ -364,7 +390,7 @@ export default function WatchVideoClient({
               className={cn(
                 'w-full bg-black lg:bg-transparent',
                 isPlaying
-                  ? 'sticky top-0 z-30 shadow-lg lg:static lg:z-auto lg:shadow-none'
+                  ? 'sticky top-0 z-30 shadow-md lg:static lg:z-auto lg:shadow-none'
                   : 'relative',
                 isTheater ? 'lg:mx-auto lg:max-w-[1600px]' : 'lg:col-span-8',
               )}
@@ -432,34 +458,37 @@ export default function WatchVideoClient({
                   {series && (
                     <Link
                       href={getSeriesHref(series)}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary transition-colors hover:bg-primary/20"
+                      className={cn(
+                        'inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-border bg-muted px-3 py-1 text-xs font-bold text-foreground transition-colors hover:bg-accent',
+                        focusRingClass,
+                      )}
                     >
-                      <Layers className="h-3.5 w-3.5" />
+                      <Layers className="h-3.5 w-3.5 text-primary" />
                       <span>{series.title}</span>
                       {video.episodeNumber && (
                         <span className="font-mono tabular-nums">
-                          (الحلقة {video.episodeNumber})
+                          {tLabel(`(Ep. ${video.episodeNumber})`, `(الحلقة ${video.episodeNumber})`)}
                         </span>
                       )}
                     </Link>
                   )}
 
                   {occasionLabel && (
-                    <span className="inline-flex items-center rounded-full bg-muted px-3 py-1 text-xs font-semibold text-muted-foreground">
+                    <span className="inline-flex items-center rounded-full border border-border bg-muted px-3 py-1 text-xs font-semibold text-muted-foreground">
                       {occasionLabel}
                     </span>
                   )}
 
                   {maxQualityBadge === '4K' && (
-                    <span className="rounded-md bg-amber-500 px-2 py-0.5 font-mono text-xs font-bold text-white">
+                    <span className="rounded-md bg-primary px-2 py-0.5 font-mono text-xs font-bold text-primary-foreground">
                       4K
                     </span>
                   )}
 
                   {resumedFromSeconds !== null && (
-                    <div className="inline-flex items-center gap-2 rounded-full border border-border/80 bg-card px-3 py-1 text-[11px] font-medium text-muted-foreground">
+                    <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-[11px] font-medium text-muted-foreground">
                       <span>
-                        تمت المتابعة من{' '}
+                        {tLabel('Resumed from ', 'تمت المتابعة من ')}
                         <span className="font-mono font-bold tabular-nums text-foreground">
                           {formatSecondsClock(resumedFromSeconds)}
                         </span>
@@ -467,10 +496,13 @@ export default function WatchVideoClient({
                       <button
                         type="button"
                         onClick={handleRestartFromBeginning}
-                        className="inline-flex items-center gap-1 font-bold text-primary hover:underline"
+                        className={cn(
+                          'inline-flex min-h-[32px] items-center gap-1 rounded-md px-1.5 font-bold text-primary hover:underline',
+                          focusRingClass,
+                        )}
                       >
                         <RotateCcw className="h-3 w-3" />
-                        <span>من البداية</span>
+                        <span>{tLabel('From start', 'من البداية')}</span>
                       </button>
                     </div>
                   )}
@@ -483,11 +515,11 @@ export default function WatchVideoClient({
               </h1>
 
               {/* Date, views, actions bar */}
-              <div className="flex flex-col gap-3 border-b border-border/70 pb-4 pt-1 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-col gap-3 border-b border-border pb-4 pt-1 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted-foreground sm:text-sm">
                   <div className="flex items-center gap-1.5">
                     <Calendar className="h-4 w-4 shrink-0 text-primary" />
-                    <span>{dates.combined || 'تاريخ التسجيل غير محدد'}</span>
+                    <span>{dates.combined || tLabel('Date unspecified', 'تاريخ التسجيل غير محدد')}</span>
                   </div>
 
                   {video.durationFormatted && (
@@ -503,7 +535,9 @@ export default function WatchVideoClient({
                   {video.views ? (
                     <>
                       <span>•</span>
-                      <span className="font-mono tabular-nums">{video.views} مشاهدة</span>
+                      <span className="font-mono tabular-nums">
+                        {tLabel(`${video.views} views`, `${video.views} مشاهدة`)}
+                      </span>
                     </>
                   ) : null}
                 </div>
@@ -512,7 +546,7 @@ export default function WatchVideoClient({
                 <div ref={actionsContainerRef} className="relative flex shrink-0 items-center gap-2">
                   {(showShareMenu || showDownloadMenu) && (
                     <div
-                      className="fixed inset-0 z-40 bg-black/50 backdrop-blur-2xs sm:hidden"
+                      className="fixed inset-0 z-40 bg-black/50 sm:hidden"
                       aria-hidden="true"
                       onClick={() => {
                         setShowShareMenu(false)
@@ -529,30 +563,35 @@ export default function WatchVideoClient({
                         setShowShareMenu((prev) => !prev)
                         setShowDownloadMenu(false)
                       }}
-                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-border/80 bg-muted/60 px-3.5 py-2 text-xs font-bold text-foreground transition-colors hover:bg-muted"
-                      aria-label="مشاركة الفيديو"
+                      className={cn(
+                        'inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-border bg-card px-3.5 py-2 text-xs font-bold text-card-foreground transition-colors hover:bg-accent',
+                        focusRingClass,
+                      )}
+                      aria-label={tLabel('Share video', 'مشاركة الفيديو')}
                       aria-expanded={showShareMenu}
                       aria-haspopup="menu"
                     >
                       <Share2 className="h-4 w-4" />
-                      <span>مشاركة</span>
+                      <span>{tLabel('Share', 'مشاركة')}</span>
                     </button>
 
                     {showShareMenu && (
                       <div
                         role="menu"
-                        className="fixed inset-x-4 bottom-4 z-50 max-h-[75dvh] overflow-y-auto rounded-2xl border border-border bg-popover p-3 shadow-2xl sm:absolute sm:inset-auto sm:end-0 sm:top-full sm:z-30 sm:mt-2 sm:w-64 sm:p-2 sm:shadow-xl"
-                        dir="rtl"
+                        className="fixed inset-x-4 bottom-4 z-50 max-h-[75dvh] overflow-y-auto rounded-2xl border border-border bg-popover p-3 text-popover-foreground shadow-md sm:absolute sm:inset-auto sm:end-0 sm:top-full sm:z-30 sm:mt-2 sm:w-64 sm:p-2"
                       >
-                        <div className="mb-1.5 flex items-center justify-between border-b border-border/60 px-2 pb-2 pt-0.5 sm:border-b-0 sm:pb-1">
+                        <div className="mb-1.5 flex items-center justify-between border-b border-border px-2 pb-2 pt-0.5 sm:border-b-0 sm:pb-1">
                           <span className="text-xs font-semibold text-muted-foreground">
-                            مشاركة الفيديو عبر:
+                            {tLabel('Share video via:', 'مشاركة الفيديو عبر:')}
                           </span>
                           <button
                             type="button"
                             onClick={() => setShowShareMenu(false)}
-                            aria-label="إغلاق قائمة المشاركة"
-                            className="rounded-lg p-1 text-muted-foreground hover:bg-muted hover:text-foreground sm:hidden"
+                            aria-label={tLabel('Close share menu', 'إغلاق قائمة المشاركة')}
+                            className={cn(
+                              'flex h-10 w-10 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground sm:hidden',
+                              focusRingClass,
+                            )}
                           >
                             <X className="h-4 w-4" />
                           </button>
@@ -560,14 +599,16 @@ export default function WatchVideoClient({
 
                         {/* Optional Start-at-Current-Timestamp Checkbox */}
                         {currentPlaybackSeconds >= 5 && (
-                          <label className="mb-2 flex cursor-pointer items-center gap-2 rounded-xl border border-border/70 bg-muted/50 px-3 py-2 text-xs font-medium text-foreground transition-colors hover:bg-muted">
+                          <label className="mb-2 flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl border border-border bg-muted/50 px-3 py-2 text-xs font-medium text-foreground transition-colors hover:bg-muted">
                             <input
                               type="checkbox"
                               checked={includeTimestamp}
                               onChange={(e) => setIncludeTimestamp(e.target.checked)}
-                              className="h-4 w-4 rounded border-border accent-[#6a0000]"
+                              className="h-4 w-4 rounded border-border accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             />
-                            <span className="flex-1">البدء عند التوقيت الحالي</span>
+                            <span className="flex-1">
+                              {tLabel('Start at current time', 'البدء عند التوقيت الحالي')}
+                            </span>
                             <span className="font-mono text-[11px] font-bold tabular-nums text-primary">
                               {formatSecondsClock(currentPlaybackSeconds)}
                             </span>
@@ -579,25 +620,35 @@ export default function WatchVideoClient({
                             <button
                               type="button"
                               onClick={handleNativeShare}
-                              className="flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-xs font-semibold text-foreground transition-colors hover:bg-muted sm:py-2"
+                              className={cn(
+                                'flex min-h-[44px] w-full items-center justify-between rounded-lg px-3 py-2 text-xs font-semibold text-popover-foreground transition-colors hover:bg-accent',
+                                focusRingClass,
+                              )}
                             >
-                              <span>مشاركة عبر تطبيقات الجهاز</span>
+                              <span>
+                                {tLabel('Share via device apps', 'مشاركة عبر تطبيقات الجهاز')}
+                              </span>
                               <Share2 className="h-3.5 w-3.5 text-muted-foreground" />
                             </button>
                           )}
                           <button
                             type="button"
                             onClick={handleCopyLink}
-                            className="flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-xs font-medium text-foreground transition-colors hover:bg-muted sm:py-2"
+                            className={cn(
+                              'flex min-h-[44px] w-full items-center justify-between rounded-lg px-3 py-2 text-xs font-medium text-popover-foreground transition-colors hover:bg-accent',
+                              focusRingClass,
+                            )}
                           >
-                            <span>نسخ رابط الفيديو</span>
+                            <span>{tLabel('Copy video link', 'نسخ رابط الفيديو')}</span>
                             {copiedLink ? (
-                              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-500">
+                              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary">
                                 <Check className="h-3.5 w-3.5" />
-                                <span>تم النسخ</span>
+                                <span>{tLabel('Copied', 'تم النسخ')}</span>
                               </span>
                             ) : (
-                              <span className="text-[10px] text-muted-foreground">رابط</span>
+                              <span className="text-[10px] text-muted-foreground">
+                                {tLabel('Link', 'رابط')}
+                              </span>
                             )}
                           </button>
                           <a
@@ -605,27 +656,36 @@ export default function WatchVideoClient({
                             target="_blank"
                             rel="noopener noreferrer"
                             onClick={() => setShowShareMenu(false)}
-                            className="flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-xs font-medium text-foreground transition-colors hover:bg-muted sm:py-2"
+                            className={cn(
+                              'flex min-h-[44px] w-full items-center justify-between rounded-lg px-3 py-2 text-xs font-medium text-popover-foreground transition-colors hover:bg-accent',
+                              focusRingClass,
+                            )}
                           >
-                            <span>واتساب (WhatsApp)</span>
+                            <span>{tLabel('WhatsApp', 'واتساب (WhatsApp)')}</span>
                           </a>
                           <a
                             href={shareTelegram}
                             target="_blank"
                             rel="noopener noreferrer"
                             onClick={() => setShowShareMenu(false)}
-                            className="flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-xs font-medium text-foreground transition-colors hover:bg-muted sm:py-2"
+                            className={cn(
+                              'flex min-h-[44px] w-full items-center justify-between rounded-lg px-3 py-2 text-xs font-medium text-popover-foreground transition-colors hover:bg-accent',
+                              focusRingClass,
+                            )}
                           >
-                            <span>تيليجرام (Telegram)</span>
+                            <span>{tLabel('Telegram', 'تيليجرام (Telegram)')}</span>
                           </a>
                           <a
                             href={shareTwitter}
                             target="_blank"
                             rel="noopener noreferrer"
                             onClick={() => setShowShareMenu(false)}
-                            className="flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-xs font-medium text-foreground transition-colors hover:bg-muted sm:py-2"
+                            className={cn(
+                              'flex min-h-[44px] w-full items-center justify-between rounded-lg px-3 py-2 text-xs font-medium text-popover-foreground transition-colors hover:bg-accent',
+                              focusRingClass,
+                            )}
                           >
-                            <span>منصة إكس (X / Twitter)</span>
+                            <span>{tLabel('X / Twitter', 'منصة إكس (X / Twitter)')}</span>
                           </a>
                         </div>
                       </div>
@@ -641,32 +701,37 @@ export default function WatchVideoClient({
                           setShowDownloadMenu((prev) => !prev)
                           setShowShareMenu(false)
                         }}
-                        className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-border/80 bg-muted/60 px-3.5 py-2 text-xs font-bold text-foreground transition-colors hover:bg-muted"
-                        title="اختيار دقة التحميل"
-                        aria-label="تحميل الفيديو"
+                        className={cn(
+                          'inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-border bg-card px-3.5 py-2 text-xs font-bold text-card-foreground transition-colors hover:bg-accent',
+                          focusRingClass,
+                        )}
+                        title={tLabel('Choose download quality', 'اختيار دقة التحميل')}
+                        aria-label={tLabel('Download video', 'تحميل الفيديو')}
                         aria-expanded={showDownloadMenu}
                         aria-haspopup="menu"
                       >
                         <Download className="h-4 w-4" />
-                        <span>تحميل</span>
+                        <span>{tLabel('Download', 'تحميل')}</span>
                         <ChevronDown className="h-3.5 w-3.5 opacity-70" />
                       </button>
 
                       {showDownloadMenu && (
                         <div
                           role="menu"
-                          className="fixed inset-x-4 bottom-4 z-50 max-h-[75dvh] overflow-y-auto rounded-2xl border border-border bg-popover p-3 shadow-2xl sm:absolute sm:inset-auto sm:end-0 sm:top-full sm:z-30 sm:mt-2 sm:w-64 sm:p-2 sm:shadow-xl"
-                          dir="rtl"
+                          className="fixed inset-x-4 bottom-4 z-50 max-h-[75dvh] overflow-y-auto rounded-2xl border border-border bg-popover p-3 text-popover-foreground shadow-md sm:absolute sm:inset-auto sm:end-0 sm:top-full sm:z-30 sm:mt-2 sm:w-64 sm:p-2"
                         >
-                          <div className="mb-1.5 flex items-center justify-between border-b border-border/60 px-2 pb-2 pt-0.5">
+                          <div className="mb-1.5 flex items-center justify-between border-b border-border px-2 pb-2 pt-0.5">
                             <span className="text-xs font-semibold text-muted-foreground">
-                              اختر جودة التحميل (MP4):
+                              {tLabel('Select download quality (MP4):', 'اختر جودة التحميل (MP4):')}
                             </span>
                             <button
                               type="button"
                               onClick={() => setShowDownloadMenu(false)}
-                              aria-label="إغلاق قائمة التحميل"
-                              className="rounded-lg p-1 text-muted-foreground hover:bg-muted hover:text-foreground sm:hidden"
+                              aria-label={tLabel('Close download menu', 'إغلاق قائمة التحميل')}
+                              className={cn(
+                                'flex h-10 w-10 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground sm:hidden',
+                                focusRingClass,
+                              )}
                             >
                               <X className="h-4 w-4" />
                             </button>
@@ -679,15 +744,18 @@ export default function WatchVideoClient({
                                 download={opt.downloadFilename || true}
                                 title={opt.downloadFilename || opt.label}
                                 onClick={() => setShowDownloadMenu(false)}
-                                className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-xs font-medium text-foreground transition-colors hover:bg-muted sm:py-2"
+                                className={cn(
+                                  'flex min-h-[44px] w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-xs font-medium text-popover-foreground transition-colors hover:bg-accent',
+                                  focusRingClass,
+                                )}
                               >
                                 <span className="flex items-center gap-2">
                                   <span
                                     className={cn(
                                       'rounded px-1.5 py-0.5 font-mono text-[10px] font-bold',
                                       opt.quality === '4K'
-                                        ? 'bg-amber-500 text-white'
-                                        : 'bg-primary/15 text-primary',
+                                        ? 'bg-primary text-primary-foreground'
+                                        : 'border border-border bg-muted text-foreground',
                                     )}
                                   >
                                     {opt.quality}
@@ -709,11 +777,17 @@ export default function WatchVideoClient({
                     <a
                       href={downloadVariants[0]!.url}
                       download={downloadVariants[0]!.downloadFilename || true}
-                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-border/80 bg-muted/60 px-3.5 py-2 text-xs font-bold text-foreground transition-colors hover:bg-muted"
-                      title={downloadVariants[0]!.downloadFilename || 'تحميل ملف الفيديو الأصلي'}
+                      className={cn(
+                        'inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-border bg-card px-3.5 py-2 text-xs font-bold text-card-foreground transition-colors hover:bg-accent',
+                        focusRingClass,
+                      )}
+                      title={
+                        downloadVariants[0]!.downloadFilename ||
+                        tLabel('Download original video', 'تحميل ملف الفيديو الأصلي')
+                      }
                     >
                       <Download className="h-4 w-4" />
-                      <span>تحميل</span>
+                      <span>{tLabel('Download', 'تحميل')}</span>
                     </a>
                   ) : videoMediaUrl && !hlsUrl ? (
                     <a
@@ -721,11 +795,14 @@ export default function WatchVideoClient({
                       download
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-border/80 bg-muted/60 px-3.5 py-2 text-xs font-bold text-foreground transition-colors hover:bg-muted"
-                      title="تحميل ملف الفيديو الأصلي"
+                      className={cn(
+                        'inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-border bg-card px-3.5 py-2 text-xs font-bold text-card-foreground transition-colors hover:bg-accent',
+                        focusRingClass,
+                      )}
+                      title={tLabel('Download original video', 'تحميل ملف الفيديو الأصلي')}
                     >
                       <Download className="h-4 w-4" />
-                      <span>تحميل</span>
+                      <span>{tLabel('Download', 'تحميل')}</span>
                     </a>
                   ) : null}
                 </div>
@@ -750,7 +827,7 @@ export default function WatchVideoClient({
 
             {/* Simple Clean Description Card (only rendered when content or tags exist) */}
             {hasDetailsCard && (
-              <div className="rounded-2xl border border-border/75 bg-card p-5">
+              <div className="rounded-2xl border border-border bg-card p-5 text-card-foreground">
                 {(hasExcerpt || isLexicalDescription) && (
                   <>
                     <div
@@ -761,7 +838,7 @@ export default function WatchVideoClient({
                       )}
                     >
                       {hasExcerpt && (
-                        <p className="mb-3 text-sm font-semibold leading-relaxed text-foreground">
+                        <p className="mb-3 text-sm font-semibold leading-relaxed text-card-foreground">
                           {video.excerpt}
                         </p>
                       )}
@@ -778,10 +855,15 @@ export default function WatchVideoClient({
                       <button
                         type="button"
                         onClick={() => setIsDescriptionExpanded((prev) => !prev)}
-                        className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline"
+                        className={cn(
+                          'mt-3 inline-flex min-h-[40px] items-center gap-1 rounded-md px-2 text-xs font-bold text-primary hover:underline',
+                          focusRingClass,
+                        )}
                       >
                         <span>
-                          {isDescriptionExpanded ? 'عرض أقل' : 'عرض المزيد من التفاصيل'}
+                          {isDescriptionExpanded
+                            ? tLabel('Show less', 'عرض أقل')
+                            : tLabel('Show more details', 'عرض المزيد من التفاصيل')}
                         </span>
                         {isDescriptionExpanded ? (
                           <ChevronUp className="h-3.5 w-3.5" />
@@ -798,17 +880,20 @@ export default function WatchVideoClient({
                   <div
                     className={cn(
                       'flex flex-wrap items-center gap-1.5',
-                      (hasExcerpt || isLexicalDescription) && 'mt-4 border-t border-border/50 pt-4',
+                      (hasExcerpt || isLexicalDescription) && 'mt-4 border-t border-border pt-4',
                     )}
                   >
                     <span className="me-1 text-xs font-semibold text-muted-foreground">
-                      الكلمات الدلالية:
+                      {tLabel('Keywords:', 'الكلمات الدلالية:')}
                     </span>
                     {(video.tags || []).slice(0, 10).map((t, idx) => (
                       <Link
                         key={idx}
                         href={`/videos?q=${encodeURIComponent(t.tag || '')}`}
-                        className="rounded-full bg-muted px-2.5 py-0.5 text-xs text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary"
+                        className={cn(
+                          'inline-flex min-h-[32px] items-center rounded-full border border-border bg-muted px-2.5 py-0.5 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground',
+                          focusRingClass,
+                        )}
                       >
                         #{t.tag}
                       </Link>
@@ -817,7 +902,10 @@ export default function WatchVideoClient({
                       <Link
                         key={`topic-${idx}`}
                         href={`/videos?q=${encodeURIComponent(tp.topic || '')}`}
-                        className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary"
+                        className={cn(
+                          'inline-flex min-h-[32px] items-center rounded-full border border-border bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground',
+                          focusRingClass,
+                        )}
                       >
                         {tp.topic}
                       </Link>

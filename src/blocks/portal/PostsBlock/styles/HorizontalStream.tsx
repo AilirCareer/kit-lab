@@ -2,9 +2,10 @@
 
 import React, { useState, useEffect } from 'react'
 import Link from 'next/link'
-import { Clock, Calendar, ChevronLeft } from 'lucide-react'
+import { Clock, Calendar, ChevronRight } from 'lucide-react'
 import { Media } from '@/components/Media'
 import { CategoryFallbackCover } from '@/components/CategoryFallbackCover'
+import { tLabel } from '@/core/i18n'
 import { BlockHeader } from '../shared/BlockHeader'
 import { PaginationControls } from '../shared/PaginationControls'
 import {
@@ -30,8 +31,8 @@ export const HorizontalStreamStyle: React.FC<StyleComponentProps> = (props) => {
     showReadCta = true,
     excerptLines = '2',
     dateStyle = 'long',
-    ctaLabel = 'تفاصيل المقال',
-    fallbackAuthor = 'فريق التحرير',
+    ctaLabel = tLabel('Article details', 'تفاصيل المقال'),
+    fallbackAuthor = tLabel('Editorial Team', 'فريق التحرير'),
     enablePagination = true,
     paginationType = 'loadMore',
     page: serverPage = 1,
@@ -92,24 +93,27 @@ export const HorizontalStreamStyle: React.FC<StyleComponentProps> = (props) => {
   if (!postsList || postsList.length === 0) return null
 
   return (
-    <section className="py-8" dir="rtl" lang="ar">
+    <section className="py-8">
       <BlockHeader {...props} />
 
       <div className="space-y-4">
         {postsList.map((post, idx) => {
           const image = getPostImage(post)
           const categories = getCategoryTitles(post)
-          const authorName = getAuthorName(post, fallbackAuthor || 'فريق التحرير')
+          const authorName = getAuthorName(
+            post,
+            fallbackAuthor || tLabel('Editorial Team', 'فريق التحرير'),
+          )
           const date = formatDate(post.publishedAt || post.createdAt, dateStyle || 'long')
           const readTime = estimateReadTime(post)
 
           return (
             <article
               key={post.id}
-              className="group relative flex flex-col md:flex-row items-stretch gap-6 rounded-2xl border border-border/60 bg-card p-5 sm:p-6 transition-all duration-300 hover:border-primary/40 hover:bg-accent/40 hover:shadow-xl"
+              className="group relative flex flex-col items-stretch gap-6 rounded-2xl border border-border bg-card p-5 text-card-foreground transition-all duration-300 hover:border-primary/40 hover:bg-accent/40 hover:shadow-md sm:p-6 md:flex-row"
             >
               {/* Thumbnail Container */}
-              <div className="relative aspect-[16/10] md:aspect-square w-full md:w-48 lg:w-56 shrink-0 overflow-hidden rounded-xl bg-muted">
+              <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden rounded-xl bg-muted md:aspect-square md:w-48 lg:w-56">
                 {image ? (
                   <Media
                     resource={image}
@@ -122,7 +126,7 @@ export const HorizontalStreamStyle: React.FC<StyleComponentProps> = (props) => {
                     title={post.title}
                   />
                 )}
-                <span className="absolute top-3 right-3 flex h-7 w-7 items-center justify-center rounded-full bg-black/60 font-mono text-xs font-bold text-white backdrop-blur-md">
+                <span className="absolute start-3 top-3 flex h-7 w-7 items-center justify-center rounded-full bg-black/75 font-mono text-xs font-bold text-white">
                   {formatArabicIndex(idx + 1)}
                 </span>
               </div>
@@ -140,22 +144,25 @@ export const HorizontalStreamStyle: React.FC<StyleComponentProps> = (props) => {
 
                     {showDate && date && (
                       <span className="flex items-center gap-1 text-muted-foreground">
-                        <Calendar className="w-3.5 h-3.5 text-primary" />
+                        <Calendar className="h-3.5 w-3.5 text-primary" />
                         <time dateTime={post.publishedAt || post.createdAt}>{date}</time>
                       </span>
                     )}
 
                     {showReadTime && (
                       <span className="flex items-center gap-1 text-muted-foreground">
-                        <Clock className="w-3.5 h-3.5 text-muted-foreground" />
+                        <Clock className="h-3.5 w-3.5 text-muted-foreground" />
                         <span>{readTime}</span>
                       </span>
                     )}
                   </div>
 
                   {/* Title */}
-                  <h3 className="text-xl sm:text-2xl font-bold leading-snug text-foreground transition-colors group-hover:text-primary">
-                    <Link href={`/posts/${post.slug}`} className="hover:underline">
+                  <h3 className="text-xl font-bold leading-snug text-foreground transition-colors group-hover:text-primary sm:text-2xl">
+                    <Link
+                      href={`/posts/${post.slug}`}
+                      className="rounded-sm hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
                       {post.title}
                     </Link>
                   </h3>
@@ -163,7 +170,7 @@ export const HorizontalStreamStyle: React.FC<StyleComponentProps> = (props) => {
                   {/* Excerpt */}
                   {showExcerpt && post.meta?.description && (
                     <p
-                      className={`text-sm text-muted-foreground leading-relaxed ${excerptClampClass(
+                      className={`text-sm leading-relaxed text-muted-foreground ${excerptClampClass(
                         excerptLines,
                       )}`}
                     >
@@ -173,18 +180,20 @@ export const HorizontalStreamStyle: React.FC<StyleComponentProps> = (props) => {
                 </div>
 
                 {/* Card Footer */}
-                <div className="pt-3 border-t border-border/40 flex items-center justify-between text-xs">
+                <div className="flex items-center justify-between border-t border-border pt-3 text-xs">
                   {showAuthor && (
-                    <span className="font-medium text-foreground">الكاتب: {authorName}</span>
+                    <span className="font-medium text-foreground">
+                      {tLabel(`By ${authorName}`, `الكاتب: ${authorName}`)}
+                    </span>
                   )}
 
                   {showReadCta && (
                     <Link
                       href={`/posts/${post.slug}`}
-                      className="inline-flex items-center gap-1.5 font-bold text-primary transition-all group-hover:translate-x-[-4px]"
+                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md px-2 font-bold text-primary transition-transform group-hover:translate-x-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rtl:group-hover:-translate-x-0.5"
                     >
-                      <span>{ctaLabel || 'تفاصيل المقال'}</span>
-                      <ChevronLeft className="w-4 h-4 transition-transform group-hover:scale-125" />
+                      <span>{ctaLabel || tLabel('Article details', 'تفاصيل المقال')}</span>
+                      <ChevronRight className="h-4 w-4 rtl:rotate-180" />
                     </Link>
                   )}
                 </div>

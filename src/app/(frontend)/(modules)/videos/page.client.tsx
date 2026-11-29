@@ -20,6 +20,7 @@ import { SeriesCard } from '@/modules/videos/ui/components/SeriesCard'
 import { VideoFilterBar, type VideoSortOption } from '@/modules/videos/ui/components/VideoFilterBar'
 import { OCCASIONS_OPTIONS } from '@/modules/videos/Collections/Videos/constants'
 import { normalizeArabic } from '@/core/search/sanitizeText'
+import { tLabel } from '@/core/i18n'
 import {
   getVideoHref,
   getVideoThumbnailUrl,
@@ -200,8 +201,10 @@ export default function VideosPageClient({
   const scrollSeriesRow = (direction: 'prev' | 'next') => {
     const el = seriesScrollRef.current
     if (!el) return
-    // In RTL, negative scrollLeft moves toward end (left), positive toward start (right)
-    const delta = direction === 'next' ? -360 : 360
+    const isRTL =
+      document.documentElement.dir === 'rtl' || getComputedStyle(el).direction === 'rtl'
+    let delta = direction === 'next' ? 360 : -360
+    if (isRTL) delta = direction === 'next' ? -360 : 360
     el.scrollBy({ left: delta, behavior: 'smooth' })
   }
 
@@ -349,42 +352,34 @@ export default function VideosPageClient({
   const latestProgress = latestVideo ? progressMap[latestVideo.id]?.progress ?? 0 : 0
 
   return (
-    <div className="min-h-screen bg-background" dir="rtl">
-      {/* Dark Cinematic Top Stage */}
-      <section className="relative overflow-hidden border-b border-white/10 bg-neutral-950 py-8 text-white sm:py-10">
-        {!isFiltered && latestThumb && (
-          <div className="pointer-events-none absolute inset-0 z-0 opacity-15">
-            <Image src={latestThumb} alt="" fill unoptimized className="object-cover blur-2xl" />
-          </div>
-        )}
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-neutral-950/60 via-neutral-950/85 to-neutral-950" />
-
-        <div className="container relative z-10 mx-auto px-4">
+    <div className="min-h-screen bg-background text-foreground">
+      {/* Top Stage */}
+      <section className="border-b border-border bg-muted/40 py-8 sm:py-10">
+        <div className="container mx-auto px-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div className="space-y-1.5">
-              <h1 className="text-2xl font-black tracking-tight text-white sm:text-3xl">
-                المكتبة المرئية
+              <h1 className="text-2xl font-black tracking-tight text-foreground sm:text-3xl">
+                {tLabel('Video Library', 'المكتبة المرئية')}
               </h1>
-              <p className="max-w-2xl text-xs leading-relaxed text-neutral-300 sm:text-sm">
-                الأرشيف المرئي الكامل: الخطب، المحاضرات، الكلمات، وسلاسل الدروس المصنفة.
+              <p className="max-w-2xl text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                {tLabel(
+                  'Complete video archive: lectures, speeches, and categorized lesson series.',
+                  'الأرشيف المرئي الكامل: الخطب، المحاضرات، الكلمات، وسلاسل الدروس المصنفة.',
+                )}
               </p>
             </div>
 
-            <div className="flex shrink-0 items-center gap-3 text-xs text-neutral-300">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.06] px-3 py-1">
-                <Film className="h-3.5 w-3.5 text-red-400" />
-                <span className="font-mono font-bold tabular-nums text-white">
-                  {initialVideos.length}
-                </span>
-                <span>تسجيل</span>
+            <div className="flex shrink-0 items-center gap-2.5 text-xs text-muted-foreground">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-card-foreground">
+                <Film className="h-3.5 w-3.5 text-primary" />
+                <span className="font-mono font-bold tabular-nums">{initialVideos.length}</span>
+                <span>{tLabel('videos', 'تسجيل')}</span>
               </span>
               {seriesList.length > 0 && (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.06] px-3 py-1">
-                  <Layers className="h-3.5 w-3.5 text-red-400" />
-                  <span className="font-mono font-bold tabular-nums text-white">
-                    {seriesList.length}
-                  </span>
-                  <span>سلسلة</span>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-card-foreground">
+                  <Layers className="h-3.5 w-3.5 text-primary" />
+                  <span className="font-mono font-bold tabular-nums">{seriesList.length}</span>
+                  <span>{tLabel('series', 'سلسلة')}</span>
                 </span>
               )}
             </div>
@@ -392,10 +387,10 @@ export default function VideosPageClient({
 
           {/* Latest Recording Spotlight (unfiltered only, always newest) */}
           {!isFiltered && latestVideo && (
-            <div className="mt-6 grid grid-cols-1 items-center gap-5 rounded-2xl border border-white/10 bg-white/[0.04] p-4 sm:p-5 lg:grid-cols-12 lg:gap-7">
+            <div className="mt-6 grid grid-cols-1 items-center gap-5 rounded-2xl border border-border bg-card p-4 text-card-foreground sm:p-5 lg:grid-cols-12 lg:gap-7">
               <Link
                 href={getVideoHref(latestVideo)}
-                className="group relative aspect-video w-full overflow-hidden rounded-xl bg-neutral-900 lg:col-span-7"
+                className="group relative aspect-video w-full overflow-hidden rounded-xl bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:col-span-7"
               >
                 {latestThumb ? (
                   <Image
@@ -408,7 +403,7 @@ export default function VideosPageClient({
                     className="object-cover transition-transform duration-500 group-hover:scale-105"
                   />
                 ) : (
-                  <div className="flex h-full w-full items-center justify-center text-neutral-500">
+                  <div className="flex h-full w-full items-center justify-center text-muted-foreground">
                     <Play className="h-12 w-12 opacity-40" />
                   </div>
                 )}
@@ -417,24 +412,24 @@ export default function VideosPageClient({
 
                 {/* Centered hover play affordance */}
                 <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                  <span className="flex h-14 w-14 items-center justify-center rounded-full border border-white/25 bg-black/60 text-white backdrop-blur-xs transition-transform duration-200 group-hover:scale-105 group-hover:bg-[#6a0000]">
-                    <Play className="ms-0.5 h-6 w-6 fill-current" />
+                  <span className="flex h-14 w-14 items-center justify-center rounded-full border border-white/25 bg-black/75 text-white transition-transform duration-200 group-hover:scale-105 group-hover:bg-primary group-hover:text-primary-foreground">
+                    <Play className="ms-0.5 h-6 w-6 fill-current rtl:rotate-180" />
                   </span>
                 </div>
 
                 {latestDuration && (
-                  <span className="pointer-events-none absolute bottom-3 end-3 rounded-md bg-black/80 px-2.5 py-0.5 font-mono text-xs font-semibold tabular-nums text-white backdrop-blur-xs">
+                  <span className="pointer-events-none absolute bottom-3 end-3 rounded-md bg-black/80 px-2.5 py-0.5 font-mono text-xs font-semibold tabular-nums text-white">
                     {latestDuration}
                   </span>
                 )}
 
                 {latestProgress > 0 && (
                   <div
-                    className="pointer-events-none absolute inset-x-0 bottom-0 h-1 bg-white/25"
+                    className="pointer-events-none absolute inset-x-0 bottom-0 h-1 bg-black/30"
                     dir="ltr"
                   >
                     <div
-                      className="h-full bg-[#dc2626]"
+                      className="h-full bg-primary"
                       style={{ width: `${Math.min(100, Math.max(2, latestProgress))}%` }}
                     />
                   </div>
@@ -443,34 +438,34 @@ export default function VideosPageClient({
 
               <div className="flex flex-col justify-between space-y-3.5 lg:col-span-5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center rounded-full bg-[#6a0000] px-3 py-1 text-[11px] font-bold text-white">
-                    أحدث تسجيل
+                  <span className="inline-flex items-center rounded-full bg-primary px-3 py-1 text-[11px] font-bold text-primary-foreground">
+                    {tLabel('Latest Video', 'أحدث تسجيل')}
                   </span>
                   {latestOccasion && (
-                    <span className="inline-flex items-center rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-semibold text-neutral-200">
+                    <span className="inline-flex items-center rounded-full border border-border bg-muted px-3 py-1 text-[11px] font-semibold text-muted-foreground">
                       {latestOccasion}
                     </span>
                   )}
                 </div>
 
-                <h2 className="line-clamp-3 text-lg font-black leading-snug text-white sm:text-xl lg:text-2xl">
+                <h2 className="line-clamp-3 text-lg font-black leading-snug text-card-foreground sm:text-xl lg:text-2xl">
                   <Link
                     href={getVideoHref(latestVideo)}
-                    className="transition-colors hover:text-red-300"
+                    className="rounded-sm transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     {latestVideo.title}
                   </Link>
                 </h2>
 
                 {latestDates?.combined && (
-                  <div className="flex items-center gap-1.5 text-xs text-neutral-300">
-                    <Calendar className="h-3.5 w-3.5 shrink-0 text-red-400" />
+                  <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <Calendar className="h-3.5 w-3.5 shrink-0 text-primary" />
                     <span>{latestDates.combined}</span>
                   </div>
                 )}
 
                 {latestVideo.excerpt && (
-                  <p className="line-clamp-2 text-xs leading-relaxed text-neutral-300 sm:text-sm">
+                  <p className="line-clamp-2 text-xs leading-relaxed text-muted-foreground sm:text-sm">
                     {latestVideo.excerpt}
                   </p>
                 )}
@@ -478,10 +473,10 @@ export default function VideosPageClient({
                 <div className="pt-1">
                   <Link
                     href={getVideoHref(latestVideo)}
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#6a0000] px-5 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#820000] sm:text-sm"
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs font-bold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm"
                   >
-                    <Play className="h-4 w-4 fill-current" />
-                    <span>مشاهدة التسجيل الآن</span>
+                    <Play className="h-4 w-4 fill-current rtl:rotate-180" />
+                    <span>{tLabel('Watch now', 'مشاهدة التسجيل الآن')}</span>
                   </Link>
                 </div>
               </div>
@@ -495,18 +490,20 @@ export default function VideosPageClient({
         {/* Continue Watching Shelf (local browser history, unfiltered only) */}
         {!isFiltered && continueWatchingItems.length > 0 && (
           <section className="space-y-4">
-            <div className="flex items-center justify-between border-b border-border/70 pb-3">
+            <div className="flex items-center justify-between border-b border-border pb-3">
               <div className="flex items-center gap-2">
                 <History className="h-5 w-5 text-primary" />
-                <h2 className="text-lg font-bold text-foreground sm:text-xl">متابعة المشاهدة</h2>
+                <h2 className="text-lg font-bold text-foreground sm:text-xl">
+                  {tLabel('Continue Watching', 'متابعة المشاهدة')}
+                </h2>
               </div>
 
               <button
                 type="button"
                 onClick={handleClearContinueHistory}
-                className="text-xs font-semibold text-muted-foreground transition-colors hover:text-primary"
+                className="min-h-[40px] rounded-lg px-2 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                مسح السجل
+                {tLabel('Clear history', 'مسح السجل')}
               </button>
             </div>
 
@@ -516,20 +513,20 @@ export default function VideosPageClient({
                 return (
                   <div
                     key={video.id}
-                    className="group relative flex w-[250px] shrink-0 flex-col overflow-hidden rounded-2xl border border-border/75 bg-card transition-colors hover:border-primary/45 sm:w-[270px]"
+                    className="group relative flex w-[250px] shrink-0 flex-col overflow-hidden rounded-2xl border border-border bg-card text-card-foreground transition-colors hover:border-foreground/30 sm:w-[270px]"
                   >
                     <button
                       type="button"
                       onClick={() => handleDismissContinueItem(video.id)}
-                      aria-label="إزالة من متابعة المشاهدة"
-                      className="absolute end-2 top-2 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-black/70 text-white opacity-90 backdrop-blur-xs transition-opacity hover:bg-[#6a0000] sm:opacity-0 sm:group-hover:opacity-100"
+                      aria-label={tLabel('Remove from continue watching', 'إزالة من متابعة المشاهدة')}
+                      className="absolute end-1.5 top-1.5 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-black/75 text-white opacity-95 transition-opacity hover:bg-primary hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
                     >
-                      <X className="h-3.5 w-3.5" />
+                      <X className="h-4 w-4" />
                     </button>
 
                     <Link
                       href={getVideoHref(video)}
-                      className="relative aspect-video w-full overflow-hidden bg-neutral-900"
+                      className="relative aspect-video w-full overflow-hidden bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       {thumbUrl ? (
                         <Image
@@ -541,7 +538,7 @@ export default function VideosPageClient({
                           className="object-cover transition-transform duration-300 group-hover:scale-105"
                         />
                       ) : (
-                        <div className="flex h-full w-full items-center justify-center text-neutral-500">
+                        <div className="flex h-full w-full items-center justify-center text-muted-foreground">
                           <Play className="h-7 w-7 opacity-40" />
                         </div>
                       )}
@@ -550,9 +547,9 @@ export default function VideosPageClient({
                         {formatSecondsClock(entry.currentTime)}
                       </span>
 
-                      <div className="absolute inset-x-0 bottom-0 h-1 bg-white/25" dir="ltr">
+                      <div className="absolute inset-x-0 bottom-0 h-1 bg-black/30" dir="ltr">
                         <div
-                          className="h-full bg-[#dc2626]"
+                          className="h-full bg-primary"
                           style={{ width: `${Math.min(100, Math.max(4, entry.progress))}%` }}
                         />
                       </div>
@@ -561,12 +558,15 @@ export default function VideosPageClient({
                     <div className="p-3.5">
                       <Link
                         href={getVideoHref(video)}
-                        className="line-clamp-2 text-xs font-bold leading-snug text-foreground transition-colors group-hover:text-primary sm:text-sm"
+                        className="line-clamp-2 rounded-sm text-xs font-bold leading-snug text-card-foreground transition-colors group-hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm"
                       >
                         {video.title}
                       </Link>
                       <p className="mt-1.5 font-mono text-[11px] tabular-nums text-muted-foreground">
-                        توقفت عند {formatSecondsClock(entry.currentTime)}
+                        {tLabel(
+                          `Stopped at ${formatSecondsClock(entry.currentTime)}`,
+                          `توقفت عند ${formatSecondsClock(entry.currentTime)}`,
+                        )}
                       </p>
                     </div>
                   </div>
@@ -579,15 +579,18 @@ export default function VideosPageClient({
         {/* Horizontal Series Carousel (unfiltered only) */}
         {seriesList.length > 0 && !isFiltered && (
           <section className="space-y-4">
-            <div className="flex items-center justify-between border-b border-border/70 pb-3">
+            <div className="flex items-center justify-between border-b border-border pb-3">
               <div className="flex items-center gap-2.5">
                 <Layers className="h-5 w-5 text-primary" />
                 <div>
                   <h2 className="text-lg font-bold text-foreground sm:text-xl">
-                    السلاسل وقوائم التشغيل المرئية
+                    {tLabel('Video Series & Playlists', 'السلاسل وقوائم التشغيل المرئية')}
                   </h2>
                   <p className="text-xs text-muted-foreground">
-                    دروس ومحاضرات متسلسلة لسماحة الشيخ
+                    {tLabel(
+                      'Organized lectures and lessons in sequential playlists',
+                      'دروس ومحاضرات متسلسلة في قوائم تشغيل مصنفة',
+                    )}
                   </p>
                 </div>
               </div>
@@ -597,27 +600,27 @@ export default function VideosPageClient({
                   <button
                     type="button"
                     onClick={() => scrollSeriesRow('prev')}
-                    aria-label="التمرير لليمين"
-                    className="flex h-8 w-8 items-center justify-center rounded-full border border-border/80 bg-card text-foreground transition-colors hover:border-primary/40 hover:text-primary"
+                    aria-label={tLabel('Scroll previous', 'التمرير للخلف')}
+                    className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card text-card-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
-                    <ChevronRight className="h-4 w-4" />
+                    <ChevronLeft className="h-4 w-4 rtl:rotate-180" />
                   </button>
                   <button
                     type="button"
                     onClick={() => scrollSeriesRow('next')}
-                    aria-label="التمرير لليسار"
-                    className="flex h-8 w-8 items-center justify-center rounded-full border border-border/80 bg-card text-foreground transition-colors hover:border-primary/40 hover:text-primary"
+                    aria-label={tLabel('Scroll next', 'التمرير للأمام')}
+                    className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card text-card-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
-                    <ChevronLeft className="h-4 w-4" />
+                    <ChevronRight className="h-4 w-4 rtl:rotate-180" />
                   </button>
                 </div>
 
                 <Link
                   href="/videos/series"
-                  className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline"
+                  className="inline-flex min-h-[40px] items-center gap-1 rounded-lg px-2 text-xs font-bold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  <span>عرض كل السلاسل</span>
-                  <ChevronLeft className="h-3.5 w-3.5" />
+                  <span>{tLabel('View all series', 'عرض كل السلاسل')}</span>
+                  <ChevronRight className="h-3.5 w-3.5 rtl:rotate-180" />
                 </Link>
               </div>
             </div>
@@ -643,7 +646,9 @@ export default function VideosPageClient({
           <div className="space-y-4">
             <div className="flex items-center gap-2">
               <Film className="h-5 w-5 text-primary" />
-              <h2 className="text-xl font-bold text-foreground">استعراض التسجيلات المرئية</h2>
+              <h2 className="text-xl font-bold text-foreground">
+                {tLabel('Browse Videos', 'استعراض التسجيلات المرئية')}
+              </h2>
             </div>
 
             <VideoFilterBar
@@ -685,22 +690,45 @@ export default function VideosPageClient({
                   <button
                     type="button"
                     onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-border/80 bg-card px-6 py-2.5 text-xs font-bold text-foreground transition-colors hover:border-[#6a0000] hover:bg-[#6a0000] hover:text-white sm:text-sm"
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-border bg-card px-6 py-2.5 text-xs font-bold text-card-foreground transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm"
                   >
                     <span>
-                      عرض {Math.min(PAGE_SIZE, remainingCount)} تسجيل إضافي (المتبقي{' '}
-                      <span className="font-mono tabular-nums">{remainingCount}</span>)
+                      {tLabel(
+                        <>
+                          Load {Math.min(PAGE_SIZE, remainingCount)} more (
+                          <span className="font-mono tabular-nums">{remainingCount}</span>{' '}
+                          remaining)
+                        </>,
+                        <>
+                          عرض {Math.min(PAGE_SIZE, remainingCount)} تسجيل إضافي (المتبقي{' '}
+                          <span className="font-mono tabular-nums">{remainingCount}</span>)
+                        </>,
+                      )}
                     </span>
                   </button>
                   <p className="text-xs text-muted-foreground">
-                    تم عرض{' '}
-                    <span className="font-mono font-semibold tabular-nums text-foreground">
-                      {visibleVideos.length}
-                    </span>{' '}
-                    من أصل{' '}
-                    <span className="font-mono font-semibold tabular-nums text-foreground">
-                      {filteredVideos.length}
-                    </span>
+                    {tLabel(
+                      <>
+                        Showing{' '}
+                        <span className="font-mono font-semibold tabular-nums text-foreground">
+                          {visibleVideos.length}
+                        </span>{' '}
+                        of{' '}
+                        <span className="font-mono font-semibold tabular-nums text-foreground">
+                          {filteredVideos.length}
+                        </span>
+                      </>,
+                      <>
+                        تم عرض{' '}
+                        <span className="font-mono font-semibold tabular-nums text-foreground">
+                          {visibleVideos.length}
+                        </span>{' '}
+                        من أصل{' '}
+                        <span className="font-mono font-semibold tabular-nums text-foreground">
+                          {filteredVideos.length}
+                        </span>
+                      </>,
+                    )}
                   </p>
                 </div>
               )}
@@ -712,17 +740,20 @@ export default function VideosPageClient({
                 <Film className="h-7 w-7 opacity-50" />
               </div>
               <h3 className="mt-4 text-base font-bold text-foreground">
-                لم نجد تسجيلات تطابق اختياراتك
+                {tLabel('No matching videos found', 'لم نجد تسجيلات تطابق اختياراتك')}
               </h3>
               <p className="mt-1 text-xs text-muted-foreground">
-                جرّب تعديل كلمات البحث أو إلغاء بعض المرشحات للاطلاع على كل المرئيات.
+                {tLabel(
+                  'Try adjusting your search terms or clearing some filters to view all videos.',
+                  'جرّب تعديل كلمات البحث أو إلغاء بعض المرشحات للاطلاع على كل المرئيات.',
+                )}
               </p>
               <button
                 type="button"
                 onClick={handleResetFilters}
-                className="mt-4 min-h-[44px] rounded-xl bg-[#6a0000] px-5 py-2 text-xs font-bold text-white transition-colors hover:bg-[#820000]"
+                className="mt-4 min-h-[44px] rounded-xl bg-primary px-5 py-2 text-xs font-bold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                إعادة ضبط المرشحات
+                {tLabel('Reset filters', 'إعادة ضبط المرشحات')}
               </button>
             </div>
           )}

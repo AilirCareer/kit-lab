@@ -1,4 +1,6 @@
 import React, { Fragment } from 'react'
+import { FileText, Volume2 } from 'lucide-react'
+import { tLabel } from '@/core/i18n'
 import { cn } from '@/core/utilities/ui'
 
 import type { Props } from './types'
@@ -13,19 +15,26 @@ export const Media: React.FC<Props> = (props) => {
 
   const isVideo = typeof resource === 'object' && resource?.mimeType?.includes('video')
   const isAudio = typeof resource === 'object' && resource?.mimeType?.includes('audio')
-  const isPdf = typeof resource === 'object' && (resource?.mimeType?.includes('pdf') || resource?.filename?.endsWith('.pdf'))
+  const isPdf =
+    typeof resource === 'object' &&
+    (resource?.mimeType?.includes('pdf') || resource?.filename?.endsWith('.pdf'))
   const Tag = htmlElement || Fragment
 
   if (isAudio && resource && typeof resource === 'object') {
     if (fill) {
       return (
-        <div className={cn('relative h-full w-full bg-linear-to-br from-slate-900 via-slate-800 to-slate-950 flex flex-col items-center justify-center text-white/80 p-4', className)}>
-          <div className="w-12 h-12 rounded-full bg-[#6a0000]/20 text-[#6a0000] dark:text-red-400 flex items-center justify-center mb-2">
-            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
-            </svg>
+        <div
+          className={cn(
+            'relative flex h-full w-full flex-col items-center justify-center bg-muted p-4 text-foreground',
+            className,
+          )}
+        >
+          <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-full border border-border bg-background text-foreground">
+            <Volume2 className="h-5 w-5" />
           </div>
-          <span className="text-xs font-semibold text-center line-clamp-1">{resource.alt || resource.filename || 'ملف صوتي'}</span>
+          <span className="line-clamp-1 text-center text-xs font-medium text-muted-foreground">
+            {resource.alt || resource.filename || tLabel('Audio file', 'ملف صوتي')}
+          </span>
         </div>
       )
     }
@@ -36,7 +45,7 @@ export const Media: React.FC<Props> = (props) => {
       <AudioPlayer
         className={className}
         src={audioUrl}
-        title={resource.alt || resource.filename || 'تسجيل صوتي'}
+        title={resource.alt || resource.filename || tLabel('Audio recording', 'تسجيل صوتي')}
       />
     )
   }
@@ -44,14 +53,19 @@ export const Media: React.FC<Props> = (props) => {
   if (isPdf && resource && typeof resource === 'object') {
     if (fill) {
       return (
-        <div className={cn('relative h-full w-full bg-linear-to-br from-[#6a0000]/10 via-card to-card flex flex-col items-center justify-center text-foreground p-4 border border-border/40', className)}>
-          <div className="w-12 h-12 rounded-2xl bg-[#6a0000]/10 text-[#6a0000] dark:text-red-400 flex items-center justify-center mb-2 shadow-xs">
-            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
-            </svg>
+        <div
+          className={cn(
+            'relative flex h-full w-full flex-col items-center justify-center border border-border bg-muted p-4 text-foreground',
+            className,
+          )}
+        >
+          <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-background text-foreground">
+            <FileText className="h-5 w-5" />
           </div>
-          <span className="text-xs font-bold text-foreground text-center line-clamp-1">{resource.alt || resource.filename || 'مستند PDF'}</span>
-          <span className="text-[10px] text-muted-foreground mt-0.5 font-medium">ملف PDF</span>
+          <span className="line-clamp-1 text-center text-xs font-semibold text-foreground">
+            {resource.alt || resource.filename || tLabel('PDF Document', 'مستند PDF')}
+          </span>
+          <span className="mt-0.5 text-[11px] text-muted-foreground">PDF</span>
         </div>
       )
     }
@@ -63,16 +77,18 @@ export const Media: React.FC<Props> = (props) => {
           href={pdfUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-3 px-5 py-3.5 bg-card hover:bg-accent/40 border border-border/80 rounded-2xl shadow-sm transition-all duration-200 group"
+          className="group inline-flex min-h-[44px] items-center gap-3 rounded-lg border border-border bg-card px-4 py-3 transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary shrink-0 group-hover:scale-105 transition-transform">
-            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
-            </svg>
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-border bg-background text-foreground">
+            <FileText className="h-5 w-5" />
           </div>
-          <div className="flex flex-col text-right">
-            <span className="font-semibold text-foreground text-sm group-hover:text-primary transition-colors">تحميل وقراءة المستند (PDF)</span>
-            <span className="text-xs text-muted-foreground">{resource.alt || resource.filename || 'مستند PDF'}</span>
+          <div className="flex flex-col text-start">
+            <span className="text-sm font-semibold text-foreground">
+              {tLabel('Download / View PDF', 'تحميل وقراءة المستند (PDF)')}
+            </span>
+            <span className="text-xs text-muted-foreground">
+              {resource.alt || resource.filename || tLabel('PDF Document', 'مستند PDF')}
+            </span>
           </div>
         </a>
       </div>

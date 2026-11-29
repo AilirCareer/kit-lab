@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import {
   Calendar,
-  ChevronLeft,
+  ChevronRight,
   Clock,
   Download,
   Headphones,
@@ -19,6 +19,7 @@ import {
 
 import { useAudio } from '@/modules/audio/provider'
 import type { Audio } from '@/payload-types'
+import { tLabel } from '@/core/i18n'
 import { formatDurationDisplay, getOccasionLabel } from '@/modules/videos/ui/helpers'
 import {
   formatAudioDualDate,
@@ -72,10 +73,10 @@ export const AudioArchive: React.FC<AudioArchiveProps> = ({
   const hasActiveFilters = Boolean(searchQuery || activeOccasion || activeYear)
 
   return (
-    <div dir="rtl" className="space-y-6">
+    <div className="space-y-6">
       {/* Filter & Search Toolbar */}
       {showFilters && (
-        <div className="rounded-2xl border border-border/80 bg-card p-4 sm:p-5">
+        <div className="rounded-2xl border border-border bg-card p-4 text-card-foreground sm:p-5">
           <form
             onSubmit={(e) => {
               e.preventDefault()
@@ -88,10 +89,14 @@ export const AudioArchive: React.FC<AudioArchiveProps> = ({
                 type="search"
                 value={inputQuery}
                 onChange={(e) => setInputQuery(e.target.value)}
-                placeholder="ابحث في عناوين الصوتيات أو التفريغ النصي..."
-                className="w-full rounded-xl border border-border/80 bg-background py-2.5 pr-10 pl-9 text-sm text-foreground outline-none transition-colors focus:border-[#6a0000]"
+                placeholder={tLabel(
+                  'Search audio titles or transcripts...',
+                  'ابحث في عناوين الصوتيات أو التفريغ النصي...',
+                )}
+                aria-label={tLabel('Search audio', 'بحث في الصوتيات')}
+                className="min-h-[44px] w-full rounded-xl border border-border bg-background py-2.5 ps-10 pe-11 text-sm text-foreground transition-colors focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               />
-              <Search className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Search className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               {inputQuery && (
                 <button
                   type="button"
@@ -99,8 +104,8 @@ export const AudioArchive: React.FC<AudioArchiveProps> = ({
                     setInputQuery('')
                     if (searchQuery) navigateWithFilters({ q: '' })
                   }}
-                  aria-label="مسح البحث"
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                  aria-label={tLabel('Clear search', 'مسح البحث')}
+                  className="absolute end-1 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -112,10 +117,10 @@ export const AudioArchive: React.FC<AudioArchiveProps> = ({
                 <select
                   value={activeOccasion}
                   onChange={(e) => navigateWithFilters({ occasion: e.target.value })}
-                  aria-label="تصفية حسب المناسبة"
-                  className="rounded-xl border border-border/80 bg-background px-3 py-2.5 text-xs font-medium text-foreground outline-none focus:border-[#6a0000] sm:text-sm"
+                  aria-label={tLabel('Filter by occasion', 'تصفية حسب المناسبة')}
+                  className="min-h-[44px] rounded-xl border border-border bg-background px-3 py-2 text-xs font-medium text-foreground focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm"
                 >
-                  <option value="">كل المناسبات</option>
+                  <option value="">{tLabel('All occasions', 'كل المناسبات')}</option>
                   {availableOccasions.map((occ) => (
                     <option key={occ.value} value={occ.value}>
                       {occ.label}
@@ -128,13 +133,13 @@ export const AudioArchive: React.FC<AudioArchiveProps> = ({
                 <select
                   value={activeYear}
                   onChange={(e) => navigateWithFilters({ year: e.target.value })}
-                  aria-label="تصفية حسب السنة الهجرية"
-                  className="rounded-xl border border-border/80 bg-background px-3 py-2.5 text-xs font-medium tabular-nums text-foreground outline-none focus:border-[#6a0000] sm:text-sm"
+                  aria-label={tLabel('Filter by Hijri year', 'تصفية حسب السنة الهجرية')}
+                  className="min-h-[44px] rounded-xl border border-border bg-background px-3 py-2 text-xs font-medium tabular-nums text-foreground focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm"
                 >
-                  <option value="">كل السنوات الهجرية</option>
+                  <option value="">{tLabel('All Hijri years', 'كل السنوات الهجرية')}</option>
                   {availableYears.map((yr) => (
                     <option key={yr} value={String(yr)}>
-                      {yr} هـ
+                      {tLabel(String(yr), `${yr} هـ`)}
                     </option>
                   ))}
                 </select>
@@ -142,9 +147,9 @@ export const AudioArchive: React.FC<AudioArchiveProps> = ({
 
               <button
                 type="submit"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#6a0000] px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#820000] sm:text-sm"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm"
               >
-                <span>بحث</span>
+                <span>{tLabel('Search', 'بحث')}</span>
               </button>
 
               {hasActiveFilters && (
@@ -154,24 +159,32 @@ export const AudioArchive: React.FC<AudioArchiveProps> = ({
                     setInputQuery('')
                     router.push('/audio')
                   }}
-                  className="inline-flex items-center gap-1 rounded-xl border border-border/80 bg-muted/60 px-3 py-2.5 text-xs font-medium text-muted-foreground hover:text-foreground"
+                  className="inline-flex min-h-[44px] items-center gap-1 rounded-xl border border-border bg-muted px-3 py-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <X className="h-3.5 w-3.5" />
-                  <span>إعادة ضبط</span>
+                  <span>{tLabel('Reset', 'إعادة ضبط')}</span>
                 </button>
               )}
             </div>
           </form>
 
           {typeof totalDocs === 'number' && (
-            <div className="mt-3 flex items-center justify-between border-t border-border/50 pt-3 text-xs text-muted-foreground">
+            <div className="mt-3 flex items-center justify-between border-t border-border pt-3 text-xs text-muted-foreground">
               <span className="tabular-nums">
-                عرض <strong className="text-foreground">{audios.length}</strong> من أصل{' '}
-                <strong className="text-foreground">{totalDocs}</strong> تسجيلاً صوتياً
+                {tLabel(
+                  <>
+                    Showing <strong className="text-foreground">{audios.length}</strong> of{' '}
+                    <strong className="text-foreground">{totalDocs}</strong> audio recordings
+                  </>,
+                  <>
+                    عرض <strong className="text-foreground">{audios.length}</strong> من أصل{' '}
+                    <strong className="text-foreground">{totalDocs}</strong> تسجيلاً صوتياً
+                  </>,
+                )}
               </span>
               {activeOccasion && (
-                <span className="font-medium text-[#6a0000] dark:text-red-400">
-                  المناسبة: {getOccasionLabel(activeOccasion)}
+                <span className="font-medium text-primary">
+                  {tLabel('Occasion:', 'المناسبة:')} {getOccasionLabel(activeOccasion)}
                 </span>
               )}
             </div>
@@ -181,11 +194,16 @@ export const AudioArchive: React.FC<AudioArchiveProps> = ({
 
       {/* Audio List */}
       {audios.length === 0 ? (
-        <div className="rounded-2xl border border-border/80 bg-card px-6 py-14 text-center">
-          <Headphones className="mx-auto mb-3 h-10 w-10 text-muted-foreground/50" />
-          <h2 className="text-base font-bold text-foreground">لا توجد تسجيلات مطابقة</h2>
+        <div className="rounded-2xl border border-border bg-card px-6 py-14 text-center text-card-foreground">
+          <Headphones className="mx-auto mb-3 h-10 w-10 text-muted-foreground/60" />
+          <h2 className="text-base font-bold text-foreground">
+            {tLabel('No matching recordings', 'لا توجد تسجيلات مطابقة')}
+          </h2>
           <p className="mt-1.5 text-sm text-muted-foreground">
-            جرّب تعديل كلمات البحث أو إزالة الفلاتر لعرض جميع المواد الصوتية.
+            {tLabel(
+              'Try adjusting your search keywords or clearing filters to show all audio recordings.',
+              'جرّب تعديل كلمات البحث أو إزالة الفلاتر لعرض جميع المواد الصوتية.',
+            )}
           </p>
           {hasActiveFilters && (
             <button
@@ -194,14 +212,14 @@ export const AudioArchive: React.FC<AudioArchiveProps> = ({
                 setInputQuery('')
                 router.push('/audio')
               }}
-              className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[#6a0000] px-4 py-2 text-xs font-bold text-white hover:bg-[#820000]"
+              className="mt-4 inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              عرض جميع الصوتيات
+              {tLabel('Show all audio', 'عرض جميع الصوتيات')}
             </button>
           )}
         </div>
       ) : (
-        <ol className="overflow-hidden rounded-2xl border border-border/80 bg-card">
+        <ol className="overflow-hidden rounded-2xl border border-border bg-card text-card-foreground">
           {audios.map((audio, index) => {
             const audioUrl = getAudioFileUrl(audio)
             const coverUrl = getAudioCoverUrl(audio)
@@ -217,11 +235,11 @@ export const AudioArchive: React.FC<AudioArchiveProps> = ({
               <li
                 key={audio.id}
                 className={cn(
-                  'flex flex-col gap-3 border-b border-border/60 px-4 py-4 last:border-b-0 transition-colors sm:flex-row sm:items-center sm:gap-4 sm:px-6',
-                  active ? 'bg-[#6a0000]/[0.06] dark:bg-red-400/10' : 'hover:bg-muted/30',
+                  'flex flex-col gap-3 border-b border-border px-4 py-4 last:border-b-0 transition-colors sm:flex-row sm:items-center sm:gap-4 sm:px-6',
+                  active ? 'bg-accent/60' : 'hover:bg-muted/40',
                 )}
               >
-                <div className="flex items-start gap-3 sm:flex-1 sm:items-center sm:gap-4 min-w-0">
+                <div className="flex min-w-0 items-start gap-3 sm:flex-1 sm:items-center sm:gap-4">
                   <span className="mt-2.5 w-6 shrink-0 text-center font-mono text-xs tabular-nums text-muted-foreground sm:mt-0">
                     {startIndex + index + 1}
                   </span>
@@ -236,8 +254,12 @@ export const AudioArchive: React.FC<AudioArchiveProps> = ({
                           href,
                         })
                       }
-                      aria-label={isPlaying ? 'إيقاف مؤقت' : 'تشغيل التسجيل'}
-                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#6a0000] text-white transition-transform hover:scale-105 hover:bg-[#820000]"
+                      aria-label={
+                        isPlaying
+                          ? tLabel('Pause', 'إيقاف مؤقت')
+                          : tLabel('Play recording', 'تشغيل التسجيل')
+                      }
+                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       {isPlaying ? (
                         <Pause className="h-4 w-4" />
@@ -254,7 +276,7 @@ export const AudioArchive: React.FC<AudioArchiveProps> = ({
                   {coverUrl && (
                     <Link
                       href={href}
-                      className="hidden h-12 w-12 shrink-0 overflow-hidden rounded-xl border border-border/60 bg-muted md:block"
+                      className="hidden h-12 w-12 shrink-0 overflow-hidden rounded-xl border border-border bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:block"
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
@@ -269,7 +291,7 @@ export const AudioArchive: React.FC<AudioArchiveProps> = ({
                   <div className="min-w-0 flex-1">
                     <Link
                       href={href}
-                      className="block text-sm font-bold leading-snug text-foreground hover:text-[#6a0000] dark:hover:text-red-400 sm:text-base"
+                      className="block rounded-sm text-sm font-bold leading-snug text-foreground hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-base"
                     >
                       {audio.title}
                     </Link>
@@ -302,15 +324,15 @@ export const AudioArchive: React.FC<AudioArchiveProps> = ({
                         </span>
                       )}
                       {audio.speaker && (
-                        <span className="hidden lg:inline-flex items-center gap-1">
+                        <span className="hidden items-center gap-1 lg:inline-flex">
                           <Mic className="h-3 w-3 opacity-70" />
-                          <span className="truncate max-w-52">{audio.speaker}</span>
+                          <span className="max-w-52 truncate">{audio.speaker}</span>
                         </span>
                       )}
                       {hasBundle && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[#6a0000]/10 px-2 py-0.5 text-[11px] font-semibold text-[#6a0000] dark:bg-red-400/15 dark:text-red-300">
+                        <span className="inline-flex items-center gap-1 rounded-full border border-border bg-muted px-2 py-0.5 text-[11px] font-semibold text-foreground">
                           <Layers className="h-2.5 w-2.5" />
-                          <span>مرفقات</span>
+                          <span>{tLabel('Attachments', 'مرفقات')}</span>
                         </span>
                       )}
                     </div>
@@ -318,29 +340,31 @@ export const AudioArchive: React.FC<AudioArchiveProps> = ({
                 </div>
 
                 {/* Track Actions */}
-                <div className="flex items-center justify-end gap-2 shrink-0 sm:pr-2">
+                <div className="flex shrink-0 items-center justify-end gap-2 sm:ps-2">
                   {audioUrl ? (
                     <a
                       href={audioUrl}
                       download
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-border/80 bg-background px-3 text-xs font-medium text-foreground transition-colors hover:border-[#6a0000]/40 hover:text-[#6a0000] dark:hover:text-red-400"
-                      title="تحميل الملف الصوتي"
+                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-border bg-background px-3 text-xs font-medium text-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      title={tLabel('Download audio file', 'تحميل الملف الصوتي')}
                     >
                       <Download className="h-3.5 w-3.5" />
-                      <span>تحميل</span>
+                      <span>{tLabel('Download', 'تحميل')}</span>
                     </a>
                   ) : (
-                    <span className="text-xs text-muted-foreground">الملف غير متاح</span>
+                    <span className="text-xs text-muted-foreground">
+                      {tLabel('File unavailable', 'الملف غير متاح')}
+                    </span>
                   )}
 
                   <Link
                     href={href}
-                    className="inline-flex h-9 items-center gap-1 rounded-xl border border-border/80 bg-background px-3 text-xs font-semibold text-foreground transition-colors hover:border-[#6a0000]/40 hover:text-[#6a0000] dark:hover:text-red-400"
+                    className="inline-flex min-h-[40px] items-center gap-1 rounded-xl border border-border bg-background px-3 text-xs font-semibold text-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
-                    <span>التفاصيل</span>
-                    <ChevronLeft className="h-3.5 w-3.5" />
+                    <span>{tLabel('Details', 'التفاصيل')}</span>
+                    <ChevronRight className="h-3.5 w-3.5 rtl:rotate-180" />
                   </Link>
                 </div>
               </li>

@@ -13,6 +13,7 @@ import {
 } from 'lucide-react'
 
 import { Media } from '@/components/Media'
+import { isRtlLocale, tLabel } from '@/core/i18n'
 import type { Book, Media as MediaType } from '@/payload-types'
 import {
   getBookPageImages,
@@ -35,45 +36,43 @@ export const BookReader: React.FC<{ book: Book }> = ({ book }) => {
   return (
     <section
       id="reader"
-      className="scroll-mt-20 border-t border-border bg-muted/20 py-8 sm:py-12"
-      dir="rtl"
-      lang="ar"
+      className="scroll-mt-20 border-t border-border bg-muted/30 py-8 sm:py-12"
     >
       <div className="container">
-        {/* Reader Header Toolbar - Clean & Simple */}
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-border/80 pb-4">
+        {/* Reader Header Toolbar */}
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-border pb-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
-              <BookOpen className="h-5 w-5" />
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-card text-primary">
+              <BookOpen className="h-5 w-5" aria-hidden />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                  قارئ الكتاب
+                <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  {tLabel('Book Reader', 'قارئ الكتاب')}
                 </span>
-                <span className="rounded-md bg-primary/10 px-2 py-0.5 text-[11px] font-bold text-primary">
+                <span className="rounded-md bg-secondary px-2 py-0.5 text-[11px] font-semibold text-secondary-foreground">
                   {modeLabel}
                 </span>
               </div>
-              <h2 className="text-lg sm:text-xl font-bold text-foreground truncate max-w-sm sm:max-w-md">
+              <h2 className="max-w-sm truncate text-lg font-bold text-foreground sm:max-w-md sm:text-xl">
                 {book.title}
               </h2>
             </div>
           </div>
 
           {/* Reader Action Buttons (Download & Open in new tab) */}
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {pdfUrl && (
               <>
                 <a
                   href={pdfUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-3.5 py-2 text-xs font-bold text-foreground hover:bg-muted transition-colors cursor-pointer"
-                  title="فتح في تبويب مستقل"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-border bg-card px-3.5 py-2 text-xs font-semibold text-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  title={tLabel('Open in new tab', 'فتح في تبويب مستقل')}
                 >
-                  <ExternalLink className="h-3.5 w-3.5 text-primary" />
-                  <span>فتح في تبويب منفصل</span>
+                  <ExternalLink className="h-3.5 w-3.5 text-primary" aria-hidden />
+                  <span>{tLabel('Open in new tab', 'فتح في تبويب منفصل')}</span>
                 </a>
 
                 <a
@@ -81,11 +80,13 @@ export const BookReader: React.FC<{ book: Book }> = ({ book }) => {
                   download
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground shadow-xs hover:bg-primary/90 transition-all cursor-pointer"
-                  title="تحميل الملف"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  title={tLabel('Download file', 'تحميل الملف')}
                 >
-                  <Download className="h-3.5 w-3.5" />
-                  <span>تحميل {fileSize ? `(${fileSize})` : ''}</span>
+                  <Download className="h-3.5 w-3.5" aria-hidden />
+                  <span>
+                    {tLabel('Download', 'تحميل')} {fileSize ? `(${fileSize})` : ''}
+                  </span>
                 </a>
               </>
             )}
@@ -112,11 +113,11 @@ const PdfReader: React.FC<{
   bookTitle: string
 }> = ({ pdfUrl, bookTitle }) => {
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-border bg-card shadow-sm h-[75vh] sm:h-[82vh] w-full">
+    <div className="relative h-[75vh] w-full overflow-hidden rounded-2xl border border-border bg-card shadow-sm sm:h-[82vh]">
       <iframe
         src={pdfUrl}
-        title={`قراءة كتاب ${bookTitle}`}
-        className="h-full w-full border-0 bg-white"
+        title={tLabel(`Read ${bookTitle}`, `قراءة كتاب ${bookTitle}`)}
+        className="h-full w-full border-0 bg-background"
         loading="lazy"
       />
     </div>
@@ -136,25 +137,24 @@ const ImageReader: React.FC<{
   const [touchEndX, setTouchEndX] = useState<number | null>(null)
   const thumbnailListRef = useRef<HTMLDivElement>(null)
 
+  const rtl = isRtlLocale()
   const current = pages[index]
   const hasPrev = index > 0
   const hasNext = index < pages.length - 1
 
-  // Handle keyboard arrows (RTL: Right arrow = Next, Left arrow = Prev)
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'ArrowLeft') {
-        setIndex((curr) => Math.min(curr + 1, pages.length - 1))
+        setIndex((curr) => (rtl ? Math.min(curr + 1, pages.length - 1) : Math.max(curr - 1, 0)))
       }
       if (event.key === 'ArrowRight') {
-        setIndex((curr) => Math.max(curr - 1, 0))
+        setIndex((curr) => (rtl ? Math.max(curr - 1, 0) : Math.min(curr + 1, pages.length - 1)))
       }
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [pages.length])
+  }, [pages.length, rtl])
 
-  // Scroll active thumbnail into view
   useEffect(() => {
     if (thumbnailListRef.current) {
       const activeEl = thumbnailListRef.current.children[index] as HTMLElement
@@ -169,7 +169,6 @@ const ImageReader: React.FC<{
     setZoomLevel(100)
   }, [index])
 
-  // Mobile Touch Swipe Handlers (RTL aware)
   const handleTouchStart = (e: React.TouchEvent) => {
     setTouchStartX(e.targetTouches[0].clientX)
   }
@@ -179,14 +178,15 @@ const ImageReader: React.FC<{
   }
 
   const handleTouchEnd = () => {
-    if (!touchStartX || !touchEndX) return
+    if (touchStartX === null || touchEndX === null) return
     const distance = touchStartX - touchEndX
     const minSwipeDistance = 50
 
     if (Math.abs(distance) > minSwipeDistance) {
-      if (distance > 0 && hasNext) {
+      const forward = rtl ? distance < 0 : distance > 0
+      if (forward && hasNext) {
         setIndex((c) => c + 1)
-      } else if (distance < 0 && hasPrev) {
+      } else if (!forward && hasPrev) {
         setIndex((c) => c - 1)
       }
     }
@@ -194,7 +194,6 @@ const ImageReader: React.FC<{
     setTouchEndX(null)
   }
 
-  // Zoom controls
   const handleZoomIn = () => setZoomLevel((z) => Math.min(z + 25, 200))
   const handleZoomOut = () => setZoomLevel((z) => Math.max(z - 25, 100))
   const handleZoomReset = () => setZoomLevel(100)
@@ -204,49 +203,49 @@ const ImageReader: React.FC<{
       {/* Image Stage Container */}
       <div className="relative overflow-hidden rounded-2xl border border-border bg-card shadow-sm select-none">
         {/* Zoom & Page Counter Floating Bar */}
-        <div className="absolute top-3 inset-x-3 z-30 flex items-center justify-between pointer-events-none">
+        <div className="pointer-events-none absolute inset-x-3 top-3 z-30 flex items-center justify-between gap-2">
           {/* Page Badge */}
-          <div className="pointer-events-auto flex items-center gap-1.5 rounded-full bg-background/90 px-3 py-1 text-xs font-bold shadow-md backdrop-blur-md border border-border">
-            <span>صفحة</span>
-            <span className="text-primary font-black">{index + 1}</span>
-            <span>من</span>
+          <div className="pointer-events-auto flex min-h-[40px] items-center gap-1.5 rounded-full border border-border bg-background/95 px-3.5 py-1 text-xs font-semibold text-foreground shadow-sm">
+            <span>{tLabel('Page', 'صفحة')}</span>
+            <span className="font-bold text-primary">{index + 1}</span>
+            <span>{tLabel('of', 'من')}</span>
             <span>{pages.length}</span>
           </div>
 
           {/* Zoom Toolbar */}
-          <div className="pointer-events-auto flex items-center gap-1 rounded-full bg-background/90 p-1 shadow-md backdrop-blur-md border border-border">
+          <div className="pointer-events-auto flex items-center gap-1 rounded-full border border-border bg-background/95 p-1 shadow-sm">
             <button
               type="button"
               onClick={handleZoomIn}
               disabled={zoomLevel >= 200}
-              className="rounded-full p-1.5 hover:bg-muted disabled:opacity-40 cursor-pointer"
-              title="تكبير الصفحة"
-              aria-label="تكبير الصفحة"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full text-foreground transition-colors hover:bg-accent disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              title={tLabel('Zoom in', 'تكبير الصفحة')}
+              aria-label={tLabel('Zoom in', 'تكبير الصفحة')}
             >
-              <ZoomIn className="h-4 w-4" />
+              <ZoomIn className="h-4 w-4" aria-hidden />
             </button>
-            <span className="px-1 text-[11px] font-bold min-w-[3rem] text-center">
+            <span className="min-w-[3rem] px-1 text-center text-[11px] font-bold text-foreground">
               {zoomLevel}%
             </span>
             <button
               type="button"
               onClick={handleZoomOut}
               disabled={zoomLevel <= 100}
-              className="rounded-full p-1.5 hover:bg-muted disabled:opacity-40 cursor-pointer"
-              title="تصغير الصفحة"
-              aria-label="تصغير الصفحة"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full text-foreground transition-colors hover:bg-accent disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              title={tLabel('Zoom out', 'تصغير الصفحة')}
+              aria-label={tLabel('Zoom out', 'تصغير الصفحة')}
             >
-              <ZoomOut className="h-4 w-4" />
+              <ZoomOut className="h-4 w-4" aria-hidden />
             </button>
             {zoomLevel > 100 && (
               <button
                 type="button"
                 onClick={handleZoomReset}
-                className="rounded-full p-1.5 hover:bg-muted text-primary cursor-pointer"
-                title="إعادة ضبط الحجم"
-                aria-label="إعادة ضبط الحجم"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full text-primary transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                title={tLabel('Reset zoom', 'إعادة ضبط الحجم')}
+                aria-label={tLabel('Reset zoom', 'إعادة ضبط الحجم')}
               >
-                <RotateCcw className="h-3.5 w-3.5" />
+                <RotateCcw className="h-3.5 w-3.5" aria-hidden />
               </button>
             )}
           </div>
@@ -257,7 +256,7 @@ const ImageReader: React.FC<{
           onTouchStart={handleTouchStart}
           onTouchMove={handleTouchMove}
           onTouchEnd={handleTouchEnd}
-          className="relative mx-auto flex items-center justify-center overflow-auto p-4 sm:p-6 transition-all duration-300 h-[65vh] sm:h-[75vh]"
+          className="relative mx-auto flex h-[65vh] items-center justify-center overflow-auto p-4 sm:h-[75vh] sm:p-6"
         >
           {current && (
             <div
@@ -270,7 +269,7 @@ const ImageReader: React.FC<{
               <Media
                 resource={current.image}
                 fill
-                imgClassName="object-contain drop-shadow-md"
+                imgClassName="object-contain"
                 className="absolute inset-0 h-full w-full"
                 pictureClassName="absolute inset-0 h-full w-full"
                 size="1600px"
@@ -280,27 +279,27 @@ const ImageReader: React.FC<{
         </div>
 
         {/* Side Navigation Arrow Buttons */}
-        <div className="absolute inset-y-0 start-3 flex items-center z-20 pointer-events-none">
-          <button
-            type="button"
-            onClick={() => setIndex((c) => Math.min(c + 1, pages.length - 1))}
-            disabled={!hasNext}
-            aria-label="الصفحة التالية"
-            className="pointer-events-auto rounded-full bg-background/90 p-2.5 text-foreground shadow-lg backdrop-blur-md border border-border transition-transform hover:scale-110 active:scale-95 disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
-          >
-            <ChevronRight className="h-5 w-5" />
-          </button>
-        </div>
-
-        <div className="absolute inset-y-0 end-3 flex items-center z-20 pointer-events-none">
+        <div className="pointer-events-none absolute inset-y-0 start-3 z-20 flex items-center">
           <button
             type="button"
             onClick={() => setIndex((c) => Math.max(c - 1, 0))}
             disabled={!hasPrev}
-            aria-label="الصفحة السابقة"
-            className="pointer-events-auto rounded-full bg-background/90 p-2.5 text-foreground shadow-lg backdrop-blur-md border border-border transition-transform hover:scale-110 active:scale-95 disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
+            aria-label={tLabel('Previous page', 'الصفحة السابقة')}
+            className="pointer-events-auto inline-flex h-11 w-11 items-center justify-center rounded-full border border-border bg-background/95 text-foreground shadow-md transition-colors hover:bg-accent disabled:pointer-events-none disabled:opacity-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <ChevronLeft className="h-5 w-5" />
+            <ChevronLeft className="h-5 w-5 rtl:rotate-180" aria-hidden />
+          </button>
+        </div>
+
+        <div className="pointer-events-none absolute inset-y-0 end-3 z-20 flex items-center">
+          <button
+            type="button"
+            onClick={() => setIndex((c) => Math.min(c + 1, pages.length - 1))}
+            disabled={!hasNext}
+            aria-label={tLabel('Next page', 'الصفحة التالية')}
+            className="pointer-events-auto inline-flex h-11 w-11 items-center justify-center rounded-full border border-border bg-background/95 text-foreground shadow-md transition-colors hover:bg-accent disabled:pointer-events-none disabled:opacity-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <ChevronRight className="h-5 w-5 rtl:rotate-180" aria-hidden />
           </button>
         </div>
       </div>
@@ -312,36 +311,36 @@ const ImageReader: React.FC<{
             type="button"
             onClick={() => setIndex((c) => Math.max(c - 1, 0))}
             disabled={!hasPrev}
-            className="rounded-xl border border-border bg-card px-3.5 py-1.5 font-bold hover:bg-muted transition-colors disabled:opacity-40 cursor-pointer"
+            className="min-h-[40px] rounded-xl border border-border bg-card px-4 py-2 font-semibold text-foreground transition-colors hover:bg-accent disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            السابق
+            {tLabel('Previous', 'السابق')}
           </button>
 
           <button
             type="button"
             onClick={() => setIndex((c) => Math.min(c + 1, pages.length - 1))}
             disabled={!hasNext}
-            className="rounded-xl border border-border bg-card px-3.5 py-1.5 font-bold hover:bg-muted transition-colors disabled:opacity-40 cursor-pointer"
+            className="min-h-[40px] rounded-xl border border-border bg-card px-4 py-2 font-semibold text-foreground transition-colors hover:bg-accent disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            التالي
+            {tLabel('Next', 'التالي')}
           </button>
         </div>
 
         {/* Page Scrubber Range Slider */}
-        <div className="flex flex-1 items-center gap-3 max-w-xs mx-auto">
+        <div className="mx-auto flex max-w-xs flex-1 items-center gap-3">
           <input
             type="range"
             min={0}
             max={pages.length - 1}
             value={index}
             onChange={(e) => setIndex(Number(e.target.value))}
-            className="w-full accent-primary cursor-pointer"
-            aria-label="شريط تمرير الصفحات"
+            className="h-10 w-full cursor-pointer accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md"
+            aria-label={tLabel('Page scrubber', 'شريط تمرير الصفحات')}
           />
         </div>
 
         <div className="text-xs font-semibold text-muted-foreground">
-          صفحة {index + 1} من {pages.length}
+          {tLabel(`Page ${index + 1} of ${pages.length}`, `صفحة ${index + 1} من ${pages.length}`)}
         </div>
       </div>
 
@@ -349,7 +348,7 @@ const ImageReader: React.FC<{
       {pages.length > 1 && (
         <div
           ref={thumbnailListRef}
-          className="flex gap-2 overflow-x-auto py-2 px-1 scroll-smooth"
+          className="flex gap-2 overflow-x-auto px-1 py-2 scroll-smooth"
           style={{ scrollbarWidth: 'thin' }}
         >
           {pages.map((page, pageIndex) => (
@@ -357,13 +356,13 @@ const ImageReader: React.FC<{
               key={page.id || page.image.id || pageIndex}
               type="button"
               onClick={() => setIndex(pageIndex)}
-              aria-label={`انتقل إلى الصفحة ${pageIndex + 1}`}
-              aria-current={pageIndex === index}
+              aria-label={tLabel(`Go to page ${pageIndex + 1}`, `انتقل إلى الصفحة ${pageIndex + 1}`)}
+              aria-current={pageIndex === index ? 'page' : undefined}
               className={cn(
-                'relative h-20 w-14 shrink-0 overflow-hidden rounded-lg border transition-all cursor-pointer',
+                'relative h-20 w-14 shrink-0 overflow-hidden rounded-lg border transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                 pageIndex === index
-                  ? 'border-primary ring-2 ring-primary/40 scale-105 shadow-md'
-                  : 'border-border opacity-60 hover:opacity-100',
+                  ? 'border-primary ring-2 ring-ring shadow-sm'
+                  : 'border-border opacity-65 hover:opacity-100',
               )}
             >
               <Media
@@ -374,7 +373,7 @@ const ImageReader: React.FC<{
                 pictureClassName="absolute inset-0 h-full w-full"
                 size="120px"
               />
-              <span className="absolute bottom-0 inset-x-0 bg-black/70 py-0.5 text-[9px] font-bold text-white text-center">
+              <span className="absolute inset-x-0 bottom-0 bg-black/75 py-0.5 text-center text-[10px] font-bold text-white">
                 {pageIndex + 1}
               </span>
             </button>

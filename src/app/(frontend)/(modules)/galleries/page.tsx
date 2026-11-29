@@ -36,7 +36,7 @@ export default async function GalleriesPage({ searchParams: searchParamsPromise 
     })
 
   return (
-    <div className="container py-10" dir={siteConfig.locale.direction} lang={siteConfig.locale.defaultLanguage}>
+    <div className="container py-10">
       <header className="mb-8 max-w-3xl">
         <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
           {tLabel('Photo Galleries', 'التغطيات المصورة')}

@@ -114,10 +114,10 @@ export const TweetCard: React.FC<TweetCardProps> = ({
 
   const platformBadge =
     tweet.platform === 'telegram'
-      ? { label: 'Telegram', bg: 'bg-sky-500/10 text-sky-600 dark:text-sky-400' }
+      ? { label: tLabel('Telegram', 'تيليجرام'), bg: 'border-border bg-muted text-muted-foreground' }
       : tweet.platform === 'official'
-        ? { label: siteConfig.identity.shortName, bg: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' }
-        : { label: '𝕏', bg: 'bg-neutral-500/10 text-neutral-700 dark:text-neutral-300' }
+        ? { label: siteConfig.identity.shortName, bg: 'border-border bg-accent text-accent-foreground' }
+        : { label: 'X', bg: 'border-border bg-muted text-muted-foreground' }
 
   const fallbackUrl = tweet.sourceUrl || `https://${siteConfig.identity.domain}`
 
@@ -125,16 +125,15 @@ export const TweetCard: React.FC<TweetCardProps> = ({
     <article
       id={`tweet-${tweet.id}`}
       className={cn(
-        'group relative flex flex-col rounded-xl border border-border/70 bg-card transition-all duration-200 hover:border-primary/30 hover:shadow-sm scroll-mt-24',
+        'group relative flex scroll-mt-24 flex-col rounded-xl border border-border bg-card text-card-foreground transition-colors hover:border-foreground/30',
         compact ? 'p-3' : 'p-3 sm:p-3.5',
-        isHighlighted && 'ring-2 ring-primary/50 border-primary/50 bg-primary/[0.03]',
+        isHighlighted && 'border-primary bg-accent/40 ring-2 ring-ring',
         className,
       )}
-      dir={siteConfig.locale.direction}
     >
       {compact ? (
-        <div className="flex items-center justify-between gap-2 mb-1.5">
-          <div className="flex items-center gap-1.5 min-w-0 text-[11px] text-muted-foreground">
+        <div className="mb-1.5 flex items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-1.5 text-[11px] text-muted-foreground">
             {formattedDate && (
               <time dateTime={tweet.publishedAt || undefined} className="truncate font-medium">
                 {formattedDate}
@@ -143,7 +142,7 @@ export const TweetCard: React.FC<TweetCardProps> = ({
             {formattedDate && <span className="opacity-40">·</span>}
             <span
               className={cn(
-                'px-2 py-0.5 rounded-full text-[10px] font-medium border border-current/10 shrink-0',
+                'shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-medium',
                 platformBadge.bg,
               )}
             >
@@ -151,16 +150,16 @@ export const TweetCard: React.FC<TweetCardProps> = ({
             </span>
           </div>
 
-          <div className="flex items-center gap-0.5 shrink-0 text-muted-foreground">
+          <div className="flex shrink-0 items-center gap-0.5 text-muted-foreground">
             <button
               type="button"
               onClick={handleCopy}
-              aria-label="Copy"
+              aria-label={tLabel('Copy', 'نسخ')}
               className={cn(
-                'p-1.5 rounded-lg transition-colors',
+                'flex h-10 w-10 items-center justify-center rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                 copied
-                  ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
-                  : 'hover:bg-muted hover:text-foreground',
+                  ? 'bg-accent text-foreground'
+                  : 'hover:bg-accent hover:text-accent-foreground',
               )}
             >
               {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
@@ -169,8 +168,8 @@ export const TweetCard: React.FC<TweetCardProps> = ({
             <button
               type="button"
               onClick={handleShare}
-              aria-label="Share"
-              className="p-1.5 rounded-lg hover:bg-muted hover:text-foreground transition-colors"
+              aria-label={tLabel('Share', 'مشاركة')}
+              className="flex h-10 w-10 items-center justify-center rounded-lg transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <Share2 className="h-3.5 w-3.5" />
             </button>
@@ -179,18 +178,18 @@ export const TweetCard: React.FC<TweetCardProps> = ({
               href={fallbackUrl}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Open source"
-              className="p-1.5 rounded-lg hover:bg-muted hover:text-primary transition-colors"
+              aria-label={tLabel('Open source', 'فتح المصدر')}
+              className="flex h-10 w-10 items-center justify-center rounded-lg transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <ExternalLink className="h-3.5 w-3.5" />
             </a>
           </div>
         </div>
       ) : (
-        <div className="flex items-start justify-between gap-2.5 mb-2">
-          <div className="flex items-center gap-2.5 min-w-0">
+        <div className="mb-2 flex items-start justify-between gap-2.5">
+          <div className="flex min-w-0 items-center gap-2.5">
             {/* Avatar with subtle ring */}
-            <div className="relative h-9 w-9 sm:h-10 sm:w-10 shrink-0 rounded-full overflow-hidden ring-2 ring-primary/15 bg-muted">
+            <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full bg-muted ring-1 ring-border sm:h-10 sm:w-10">
               <Image
                 src={siteConfig.branding.iconUrl}
                 alt={siteConfig.identity.name}
@@ -203,18 +202,18 @@ export const TweetCard: React.FC<TweetCardProps> = ({
             </div>
 
             {/* Name & Handle */}
-            <div className="min-w-0 flex flex-col">
-              <div className="flex items-center gap-1 flex-wrap">
-                <span className="font-bold text-xs sm:text-sm text-foreground tracking-tight leading-tight hover:text-primary transition-colors">
+            <div className="flex min-w-0 flex-col">
+              <div className="flex flex-wrap items-center gap-1">
+                <span className="text-xs font-bold leading-tight tracking-tight text-foreground transition-colors hover:text-primary sm:text-sm">
                   {siteConfig.identity.name}
                 </span>
                 <BadgeCheck
-                  className="h-3.5 w-3.5 shrink-0 text-primary fill-primary/15"
+                  className="h-3.5 w-3.5 shrink-0 text-primary"
                   aria-label={tLabel('Verified account', 'حساب موثق')}
                 />
               </div>
 
-              <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground font-sans">
+              <div className="flex items-center gap-1.5 font-sans text-[11px] text-muted-foreground">
                 <span className="font-mono text-[11px] opacity-85" dir="ltr">
                   @{siteConfig.identity.shortName.toLowerCase()}
                 </span>
@@ -230,10 +229,10 @@ export const TweetCard: React.FC<TweetCardProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="flex shrink-0 items-center gap-1.5">
             <span
               className={cn(
-                'px-2 py-0.5 rounded-full text-[10px] font-medium border border-current/10',
+                'rounded-full border px-2 py-0.5 text-[10px] font-medium',
                 platformBadge.bg,
               )}
             >
@@ -244,21 +243,21 @@ export const TweetCard: React.FC<TweetCardProps> = ({
                 href={tweet.sourceUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Open source"
-                className="p-1 rounded-lg text-muted-foreground hover:text-primary hover:bg-muted transition-colors"
+                aria-label={tLabel('Open source', 'فتح المصدر')}
+                className="flex h-10 w-10 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <ExternalLink className="h-3 w-3" />
+                <ExternalLink className="h-3.5 w-3.5" />
               </a>
             )}
           </div>
         </div>
       )}
 
-      <div className="relative my-1 pr-0.5">
+      <div className="relative my-1 pe-0.5">
         <p
           ref={textRef}
           className={cn(
-            'font-sans text-[13.5px] sm:text-[14.5px] text-foreground/95 leading-[1.75] font-normal tracking-normal select-text whitespace-pre-wrap',
+            'select-text whitespace-pre-wrap font-sans text-[13.5px] font-normal leading-[1.75] tracking-normal text-foreground/95 sm:text-[14.5px]',
             clampLines && !expanded && clampClassMap[clampLines],
           )}
         >
@@ -269,37 +268,37 @@ export const TweetCard: React.FC<TweetCardProps> = ({
             type="button"
             onClick={() => setExpanded((prev) => !prev)}
             aria-expanded={expanded}
-            className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline rounded"
+            className="mt-1.5 inline-flex min-h-[40px] items-center gap-1 rounded-md px-2 text-xs font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            {expanded ? 'Show less' : 'Show more'}
+            {expanded ? tLabel('Show less', 'عرض أقل') : tLabel('Show more', 'عرض المزيد')}
           </button>
         )}
       </div>
 
       {!compact && (
-        <div className="mt-2.5 pt-2 border-t border-border/50 flex items-center justify-between text-muted-foreground text-[11px]">
+        <div className="mt-2.5 flex items-center justify-between border-t border-border pt-2 text-[11px] text-muted-foreground">
           <div className="flex items-center gap-1 sm:gap-1.5">
             <button
               type="button"
               onClick={handleCopy}
               className={cn(
-                'inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium transition-all duration-150',
+                'inline-flex min-h-[40px] items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                 copied
-                  ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-semibold'
-                  : 'hover:bg-muted hover:text-foreground text-muted-foreground',
+                  ? 'bg-accent font-semibold text-foreground'
+                  : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground',
               )}
             >
-              {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
-              <span>{copied ? 'Copied' : 'Copy'}</span>
+              {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+              <span>{copied ? tLabel('Copied', 'تم النسخ') : tLabel('Copy', 'نسخ')}</span>
             </button>
 
             <button
               type="button"
               onClick={handleShare}
-              className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium hover:bg-muted hover:text-foreground text-muted-foreground transition-colors"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <Share2 className="h-3 w-3" />
-              <span>Share</span>
+              <Share2 className="h-3.5 w-3.5" />
+              <span>{tLabel('Share', 'مشاركة')}</span>
             </button>
           </div>
 
@@ -307,9 +306,9 @@ export const TweetCard: React.FC<TweetCardProps> = ({
             href={fallbackUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-[11px] text-muted-foreground/70 hover:text-primary transition-colors"
+            className="inline-flex min-h-[40px] items-center gap-1 rounded-md px-2.5 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <span>Open</span>
+            <span>{tLabel('Open', 'فتح')}</span>
           </a>
         </div>
       )}

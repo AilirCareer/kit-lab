@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react'
 import { ChevronUp } from 'lucide-react'
 
+import { tLabel } from '@/core/i18n'
 import { useAudio } from '@/modules/audio/provider'
 
 export const ScrollToTop: React.FC = () => {
@@ -11,11 +12,7 @@ export const ScrollToTop: React.FC = () => {
 
   useEffect(() => {
     const toggleVisibility = () => {
-      if (window.scrollY > 300) {
-        setIsVisible(true)
-      } else {
-        setIsVisible(false)
-      }
+      setIsVisible(window.scrollY > 300)
     }
 
     window.addEventListener('scroll', toggleVisibility, { passive: true })
@@ -35,11 +32,11 @@ export const ScrollToTop: React.FC = () => {
     <button
       type="button"
       onClick={scrollToTop}
-      aria-label="الرجوع إلى الأعلى"
-      className="fixed start-6 z-50 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-tr from-[#6a0000] to-[#990000] text-white shadow-[0_10px_25px_rgba(106,0,0,0.35)] backdrop-blur-md transition-all duration-300 hover:scale-110 hover:shadow-[0_15px_30px_rgba(106,0,0,0.45)] focus:outline-none focus:ring-2 focus:ring-[#6a0000]/50 active:scale-95 border border-white/20"
+      aria-label={tLabel('Scroll to top', 'الرجوع إلى الأعلى')}
+      className="fixed end-6 z-50 flex h-11 w-11 items-center justify-center rounded-lg border border-border bg-primary text-primary-foreground shadow-md transition-opacity duration-150 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       style={{ bottom: dockHeight > 0 ? dockHeight + 16 : 24 }}
     >
-      <ChevronUp className="h-6 w-6 stroke-[2.5]" />
+      <ChevronUp className="h-5 w-5" />
     </button>
   )
 }

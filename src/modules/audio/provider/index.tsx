@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import React, { createContext, use, useCallback, useEffect, useRef, useState } from 'react'
 import { Pause, Play, X } from 'lucide-react'
+import { tLabel } from '@/core/i18n'
 
 export type AudioTrack = {
   src: string
@@ -44,8 +45,6 @@ export const AudioSeek: React.FC<{
   onSeek: (value: number) => void
   disabled?: boolean
 }> = ({ current, duration, onSeek, disabled = false }) => {
-  const progress = duration > 0 ? (current / duration) * 100 : 0
-
   return (
     <div className="flex items-center gap-3">
       <span className="w-10 shrink-0 font-mono text-[11px] tabular-nums text-muted-foreground">
@@ -56,16 +55,11 @@ export const AudioSeek: React.FC<{
         min={0}
         max={duration || 0}
         step={0.1}
-        dir="rtl"
         disabled={disabled || duration <= 0}
         value={Math.min(current, duration || 0)}
         onChange={(event) => onSeek(Number(event.target.value))}
-        aria-label="موضع التشغيل"
-        className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-muted accent-[#6a0000] disabled:cursor-default"
-        style={{
-          direction: 'rtl',
-          background: `linear-gradient(to left, #6a0000 ${progress}%, var(--muted) ${progress}%)`,
-        }}
+        aria-label={tLabel('Playback position', 'موضع التشغيل')}
+        className="h-10 w-full cursor-pointer rounded-md bg-transparent accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default"
       />
       <span className="w-10 shrink-0 text-end font-mono text-[11px] tabular-nums text-muted-foreground">
         {formatTime(duration)}
@@ -93,17 +87,15 @@ const NowPlayingBar: React.FC<{ onHeight: (height: number) => void }> = ({ onHei
   return (
     <div
       ref={barRef}
-      dir="rtl"
-      lang="ar"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-[#6a0000]/20 bg-card/95 shadow-[0_-12px_40px_rgba(106,0,0,0.12)] backdrop-blur-md"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card text-card-foreground shadow-md"
       style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
     >
       <div className="mx-auto flex max-w-5xl items-center gap-3 px-4 py-3 sm:gap-4">
         <button
           type="button"
           onClick={() => play(track)}
-          aria-label={playing ? 'إيقاف' : 'تشغيل'}
-          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#6a0000] text-white shadow-sm transition-transform hover:scale-105 hover:bg-[#990000]"
+          aria-label={playing ? tLabel('Pause', 'إيقاف') : tLabel('Play', 'تشغيل')}
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           {playing ? <Pause className="h-5 w-5" /> : <Play className="ms-0.5 h-5 w-5 fill-current" />}
         </button>
@@ -112,14 +104,14 @@ const NowPlayingBar: React.FC<{ onHeight: (height: number) => void }> = ({ onHei
           {track.href ? (
             <Link
               href={track.href}
-              className="block text-sm font-bold leading-snug text-foreground hover:text-[#6a0000] dark:hover:text-red-400"
+              className="block rounded-sm text-sm font-bold leading-snug text-foreground hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {track.title}
             </Link>
           ) : (
             <p className="text-sm font-bold leading-snug text-foreground">{track.title}</p>
           )}
-          <div className="mt-2">
+          <div className="mt-1">
             <AudioSeek current={current} duration={duration} onSeek={seek} />
           </div>
         </div>
@@ -127,8 +119,8 @@ const NowPlayingBar: React.FC<{ onHeight: (height: number) => void }> = ({ onHei
         <button
           type="button"
           onClick={close}
-          aria-label="إغلاق المشغل"
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border/80 text-muted-foreground transition-colors hover:border-[#6a0000]/40 hover:text-[#6a0000]"
+          aria-label={tLabel('Close player', 'إغلاق المشغل')}
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-border bg-background text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <X className="h-4 w-4" />
         </button>

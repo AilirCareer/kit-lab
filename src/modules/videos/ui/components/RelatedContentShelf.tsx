@@ -6,6 +6,7 @@ import { FileText, BookOpen, Film, ChevronRight } from 'lucide-react'
 import type { Video, Post, Book } from '@/payload-types'
 import type { WatchProgressEntry } from '../watchHistory'
 import { VideoCard } from './VideoCard'
+import { tLabel } from '@/core/i18n'
 import { cn } from '@/core/utilities/ui'
 
 interface RelatedContentShelfProps {
@@ -54,20 +55,20 @@ export const RelatedContentShelf: React.FC<RelatedContentShelfProps> = ({
   }
 
   return (
-    <div className={cn('space-y-10', className)} dir="rtl">
-      {/* Linked Written Statements & Articles (بيانات ومقالات مرتبطة) */}
+    <div className={cn('space-y-10', className)}>
+      {/* Linked Written Statements & Articles */}
       {populatedPosts.length > 0 && (
         <section aria-labelledby="related-posts-heading" className="space-y-4">
-          <div className="flex items-center justify-between border-b border-border/70 pb-3">
+          <div className="flex items-center justify-between border-b border-border pb-3">
             <h3
               id="related-posts-heading"
               className="inline-flex items-center gap-2 text-lg font-bold text-foreground"
             >
               <FileText className="h-5 w-5 text-primary" />
-              <span>بيانات ومقالات ذات صلة</span>
+              <span>{tLabel('Related Articles & Statements', 'بيانات ومقالات ذات صلة')}</span>
             </h3>
             <span className="text-xs text-muted-foreground">
-              {populatedPosts.length} مادة مكتوبة
+              {tLabel(`${populatedPosts.length} items`, `${populatedPosts.length} مادة مكتوبة`)}
             </span>
           </div>
 
@@ -78,7 +79,7 @@ export const RelatedContentShelf: React.FC<RelatedContentShelfProps> = ({
               let dateStr = ''
               if (postDate) {
                 try {
-                  dateStr = new Date(postDate).toLocaleDateString('ar-BH', {
+                  dateStr = new Date(postDate).toLocaleDateString(tLabel('en-US', 'ar-BH'), {
                     year: 'numeric',
                     month: 'short',
                     day: 'numeric',
@@ -92,14 +93,14 @@ export const RelatedContentShelf: React.FC<RelatedContentShelfProps> = ({
                 <Link
                   key={post.id}
                   href={href}
-                  className="group flex flex-col justify-between rounded-xl border border-border/75 bg-card p-4 transition-colors hover:border-primary/45 hover:bg-muted/40"
+                  className="group flex flex-col justify-between rounded-xl border border-border bg-card p-4 text-card-foreground transition-colors hover:border-foreground/30 hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <div className="space-y-1.5">
                     <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary">
-                      <span>بيان / مقال</span>
-                      <ChevronRight className="h-3 w-3 rotate-180" />
+                      <span>{tLabel('Article', 'بيان / مقال')}</span>
+                      <ChevronRight className="h-3 w-3 rtl:rotate-180" />
                     </span>
-                    <h4 className="line-clamp-2 text-sm font-bold text-foreground group-hover:text-primary">
+                    <h4 className="line-clamp-2 text-sm font-bold text-card-foreground group-hover:text-primary">
                       {post.title}
                     </h4>
                   </div>
@@ -113,19 +114,19 @@ export const RelatedContentShelf: React.FC<RelatedContentShelfProps> = ({
         </section>
       )}
 
-      {/* Linked Books & Publications (كتب وإصدارات مرتبطة) */}
+      {/* Linked Books & Publications */}
       {populatedBooks.length > 0 && (
         <section aria-labelledby="related-books-heading" className="space-y-4">
-          <div className="flex items-center justify-between border-b border-border/70 pb-3">
+          <div className="flex items-center justify-between border-b border-border pb-3">
             <h3
               id="related-books-heading"
               className="inline-flex items-center gap-2 text-lg font-bold text-foreground"
             >
               <BookOpen className="h-5 w-5 text-primary" />
-              <span>كتب وإصدارات ذات صلة</span>
+              <span>{tLabel('Related Books & Publications', 'كتب وإصدارات ذات صلة')}</span>
             </h3>
             <span className="text-xs text-muted-foreground">
-              {populatedBooks.length} كتاب
+              {tLabel(`${populatedBooks.length} books`, `${populatedBooks.length} كتاب`)}
             </span>
           </div>
 
@@ -137,15 +138,17 @@ export const RelatedContentShelf: React.FC<RelatedContentShelfProps> = ({
                 <Link
                   key={book.id}
                   href={href}
-                  className="group flex items-center justify-between rounded-xl border border-border/75 bg-card p-4 transition-colors hover:border-primary/45 hover:bg-muted/40"
+                  className="group flex min-h-[44px] items-center justify-between rounded-xl border border-border bg-card p-4 text-card-foreground transition-colors hover:border-foreground/30 hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <div className="space-y-1">
-                    <span className="text-[11px] font-semibold text-primary">إصدار</span>
-                    <h4 className="line-clamp-1 text-sm font-bold text-foreground group-hover:text-primary">
+                    <span className="text-[11px] font-semibold text-primary">
+                      {tLabel('Publication', 'إصدار')}
+                    </span>
+                    <h4 className="line-clamp-1 text-sm font-bold text-card-foreground group-hover:text-primary">
                       {book.title}
                     </h4>
                   </div>
-                  <ChevronRight className="h-4 w-4 shrink-0 rotate-180 text-muted-foreground transition-all group-hover:-translate-x-1 group-hover:text-primary" />
+                  <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary rtl:rotate-180 rtl:group-hover:-translate-x-0.5" />
                 </Link>
               )
             })}
@@ -159,19 +162,19 @@ export const RelatedContentShelf: React.FC<RelatedContentShelfProps> = ({
           aria-labelledby="recommended-videos-heading"
           className={cn('space-y-4', hideRecommendedOnDesktop && 'lg:hidden')}
         >
-          <div className="flex items-center justify-between border-b border-border/70 pb-3">
+          <div className="flex items-center justify-between border-b border-border pb-3">
             <h3
               id="recommended-videos-heading"
               className="inline-flex items-center gap-2 text-lg font-bold text-foreground"
             >
               <Film className="h-5 w-5 text-primary" />
-              <span>مرئيات مقترحة ذات صلة</span>
+              <span>{tLabel('Related Videos', 'مرئيات مقترحة ذات صلة')}</span>
             </h3>
             <Link
               href="/videos"
-              className="text-xs font-semibold text-primary hover:underline"
+              className="inline-flex min-h-[40px] items-center rounded-md px-2 text-xs font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              عرض الكل
+              {tLabel('View all', 'عرض الكل')}
             </Link>
           </div>
 

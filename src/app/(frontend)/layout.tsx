@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Amiri, Cairo } from 'next/font/google'
+import { Amiri, Noto_Sans_Arabic } from 'next/font/google'
 import { GeistMono } from 'geist/font/mono'
 import { GeistSans } from 'geist/font/sans'
 import { draftMode } from 'next/headers'
@@ -18,25 +18,34 @@ import { InitTheme } from '@/providers/Theme/InitTheme'
 
 import './globals.css'
 
-const cairo = Cairo({
-  subsets: ['arabic', 'latin'],
-  variable: '--font-cairo',
+const notoSansArabic = Noto_Sans_Arabic({
+  subsets: ['arabic'],
+  variable: '--font-noto-arabic',
+  preload: false,
 })
 
 const amiri = Amiri({
   subsets: ['arabic'],
   weight: ['400', '700'],
   variable: '--font-amiri',
+  preload: false,
 })
 
 export const dynamic = 'force-dynamic'
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const { isEnabled } = await draftMode()
+  const supportsArabic = siteConfig.locale.supportedLanguages.includes('ar')
+  const arabicEditorial = siteConfig.features.modules.arabicEditorial
 
   return (
     <html
-      className={cn(cairo.variable, amiri.variable, GeistSans.variable, GeistMono.variable)}
+      className={cn(
+        GeistSans.variable,
+        GeistMono.variable,
+        supportsArabic && notoSansArabic.variable,
+        arabicEditorial && amiri.variable,
+      )}
       dir={siteConfig.locale.direction}
       lang={siteConfig.locale.defaultLanguage}
       suppressHydrationWarning

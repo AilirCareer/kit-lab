@@ -141,11 +141,5 @@ export const socialPlatformLabels: Record<string, string> = {
 }
 
 // Default fallback social links if none are configured in the Admin panel
-export const defaultSocialLinks: SocialLinkItem[] = [
-  { platform: 'telegram', url: 'https://t.me' },
-  { platform: 'youtube', url: 'https://youtube.com' },
-  { platform: 'instagram', url: 'https://instagram.com' },
-  { platform: 'twitter', url: 'https://twitter.com' },
-  { platform: 'facebook', url: 'https://facebook.com' },
-  { platform: 'soundcloud', url: 'https://soundcloud.com' },
-]
+/** Empty by default — social links render only when configured in the CMS Header global. */
+export const defaultSocialLinks: SocialLinkItem[] = []

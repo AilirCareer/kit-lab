@@ -2,8 +2,7 @@
 
 import React, { useState } from 'react'
 import Link from 'next/link'
-import { ChevronLeft } from 'lucide-react'
-import { siteConfig } from '@/config/site.config'
+import { ChevronRight, MessageSquareQuote } from 'lucide-react'
 import { tLabel } from '@/core/i18n'
 import type { TweetDoc } from '@/modules/micro-posts/types'
 import { PortalSectionHeader } from '@/components/PortalSectionHeader'
@@ -34,7 +33,7 @@ export const TweetsBlockClient: React.FC<TweetsBlockClientProps> = ({
   const hasMore = visibleCount < tweets.length
 
   return (
-    <section className="relative w-full my-6 sm:my-8" dir={siteConfig.locale.direction}>
+    <section className="relative my-6 w-full sm:my-8">
       {/* 1. Portal Section Header */}
       {showHeader && (
         <PortalSectionHeader
@@ -42,12 +41,12 @@ export const TweetsBlockClient: React.FC<TweetsBlockClientProps> = ({
           subtitle={subtitle}
           linkUrl="/tweets"
           linkText={tLabel('View All Updates', 'عرض كل التدوينات')}
-          icon={<span className="text-sm font-black select-none">𝕏</span>}
+          icon={<MessageSquareQuote className="h-4 w-4" />}
         />
       )}
 
       {/* 2. Compact Feed Column Container */}
-      <div className="max-w-xl mx-auto">
+      <div className="mx-auto max-w-xl">
         {/* Compact Profile Header */}
         {showProfileHeader && <ProfileHeader totalTweets={totalDocs} />}
 
@@ -59,19 +58,19 @@ export const TweetsBlockClient: React.FC<TweetsBlockClientProps> = ({
         </div>
 
         {/* 4. Show more inline + full archive CTA */}
-        <div className="pt-4 space-y-2.5">
+        <div className="space-y-2.5 pt-4">
           {hasMore && (
             <button
               type="button"
               onClick={() => setVisibleCount((prev) => prev + 4)}
-              className="w-full rounded-xl border border-border/80 bg-muted/40 px-4 py-2 text-xs sm:text-sm font-semibold text-foreground transition-colors hover:bg-muted hover:border-primary/40"
+              className="min-h-[44px] w-full rounded-xl border border-border bg-muted/50 px-4 py-2.5 text-xs font-semibold text-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm"
             >
               {tLabel('Show More Updates', 'عرض المزيد من التدوينات')}
             </button>
           )}
           <Link
             href="/tweets"
-            className="group/archive w-full inline-flex items-center justify-center gap-1.5 rounded-xl border border-border/80 bg-card px-4 py-2.5 text-xs sm:text-sm font-semibold text-foreground transition-all hover:border-primary hover:bg-primary hover:text-primary-foreground active:scale-[0.99]"
+            className="group/archive inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-border bg-card px-4 py-2.5 text-xs font-semibold text-card-foreground transition-colors hover:bg-primary hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm"
           >
             <span>
               {tLabel(
@@ -79,7 +78,7 @@ export const TweetsBlockClient: React.FC<TweetsBlockClientProps> = ({
                 `تصفح أرشيف التدوينات الكامل (${totalDocs} تدوينة)`,
               )}
             </span>
-            <ChevronLeft className="h-4 w-4 transition-transform duration-200 group-hover/archive:-translate-x-0.5" />
+            <ChevronRight className="h-4 w-4 transition-transform duration-200 group-hover/archive:translate-x-0.5 rtl:rotate-180 rtl:group-hover/archive:-translate-x-0.5" />
           </Link>
         </div>
       </div>

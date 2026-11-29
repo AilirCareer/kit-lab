@@ -57,31 +57,30 @@ export function scrollToSection(id: string) {
   }
 }
 
-/**
- * Modern sticky Table of Contents for Desktop screens
- */
 export const TableOfContents: React.FC<Props> = ({
   items,
-  title = 'فهرس',
-  isEnglish = false,
+  title,
+  isEnglish = true,
   className,
 }) => {
   const activeId = useActiveSection(items)
 
   if (!items || items.length === 0) return null
 
+  const resolvedTitle = title || (isEnglish ? 'Contents' : 'الفهرس')
+
   return (
     <nav
-      aria-label={title}
+      aria-label={resolvedTitle}
       className={cn(
-        'w-full rounded-2xl border border-border/70 bg-card/60 backdrop-blur-md p-5 shadow-xs transition-all',
+        'w-full rounded-xl border border-border bg-card p-5',
         className,
       )}
       dir={isEnglish ? 'ltr' : 'rtl'}
     >
-      <div className="flex items-center gap-2 pb-3 mb-3 border-b border-border/50 text-foreground font-bold text-sm">
-        <Bookmark className="w-4 h-4 text-red-600 dark:text-red-400" />
-        <span>{isEnglish ? 'Contents' : title}</span>
+      <div className="mb-3 flex items-center gap-2 border-b border-border pb-3 text-sm font-semibold text-foreground">
+        <Bookmark className="h-4 w-4 text-muted-foreground" />
+        <span>{resolvedTitle}</span>
       </div>
 
       <ul className="space-y-1 text-xs">
@@ -95,18 +94,18 @@ export const TableOfContents: React.FC<Props> = ({
                 type="button"
                 onClick={() => scrollToSection(item.id)}
                 className={cn(
-                  'w-full text-right transition-all flex items-center gap-2 py-1.5 px-2.5 rounded-lg group text-[13px]',
-                  isH2 ? 'font-bold text-foreground' : 'font-medium text-muted-foreground pr-5',
+                  'group flex min-h-[36px] w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-start text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                  isH2 ? 'font-semibold text-foreground' : 'ps-5 font-medium text-muted-foreground',
                   isActive
-                    ? 'bg-red-500/10 text-red-600 dark:text-red-400 font-bold'
-                    : 'hover:bg-muted/70 hover:text-foreground',
+                    ? 'bg-accent font-semibold text-foreground'
+                    : 'hover:bg-accent/60 hover:text-foreground',
                 )}
               >
                 <span
                   className={cn(
-                    'w-1.5 h-1.5 rounded-full shrink-0 transition-all',
+                    'h-1.5 w-1.5 shrink-0 rounded-full transition-colors',
                     isActive
-                      ? 'bg-red-600 dark:bg-red-400 scale-125'
+                      ? 'bg-primary'
                       : 'bg-muted-foreground/30 group-hover:bg-foreground/50',
                   )}
                 />
@@ -120,18 +119,17 @@ export const TableOfContents: React.FC<Props> = ({
   )
 }
 
-/**
- * Modern floating pill & drawer Table of Contents for Mobile / Tablet screens
- */
 export const MobileTableOfContents: React.FC<Props> = ({
   items,
-  title = 'فهرس',
-  isEnglish = false,
+  title,
+  isEnglish = true,
 }) => {
   const [isOpen, setIsOpen] = useState(false)
   const activeId = useActiveSection(items)
 
   if (!items || items.length === 0) return null
+
+  const resolvedTitle = title || (isEnglish ? 'Contents' : 'الفهرس')
 
   const handleSelect = (id: string) => {
     scrollToSection(id)
@@ -140,40 +138,44 @@ export const MobileTableOfContents: React.FC<Props> = ({
 
   return (
     <>
-      {/* Floating Pill Button */}
-      <div className="xl:hidden fixed bottom-6 left-6 z-40" dir={isEnglish ? 'ltr' : 'rtl'}>
+      <div className="fixed bottom-6 start-6 z-40 xl:hidden" dir={isEnglish ? 'ltr' : 'rtl'}>
         <button
           type="button"
           onClick={() => setIsOpen(true)}
-          className="flex items-center gap-2 px-4 py-2.5 rounded-full bg-background/95 dark:bg-card/95 border border-border shadow-xl backdrop-blur-md text-foreground font-semibold text-xs hover:border-red-500/60 transition-all active:scale-95"
+          className="flex min-h-[44px] items-center gap-2 rounded-full border border-border bg-background px-4 py-2 text-xs font-semibold text-foreground shadow-md transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <ListFilter className="w-4 h-4 text-red-600 dark:text-red-400" />
-          <span>{isEnglish ? 'Contents' : title}</span>
+          <ListFilter className="h-4 w-4 text-muted-foreground" />
+          <span>{resolvedTitle}</span>
         </button>
       </div>
 
-      {/* Slide-up Bottom Drawer */}
       {isOpen && (
-        <div className="xl:hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4 animate-in fade-in duration-200">
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4 xl:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label={resolvedTitle}
+        >
           <div
-            className="w-full max-w-lg max-h-[80vh] flex flex-col bg-background rounded-t-3xl sm:rounded-2xl border border-border p-5 shadow-2xl overflow-hidden animate-in slide-in-from-bottom duration-200"
+            className="flex max-h-[80vh] w-full max-w-lg flex-col overflow-hidden rounded-t-2xl border border-border bg-background p-5 shadow-md sm:rounded-xl"
             dir={isEnglish ? 'ltr' : 'rtl'}
           >
-            <div className="flex items-center justify-between pb-3 mb-2 border-b border-border/70">
-              <div className="flex items-center gap-2 text-foreground font-bold text-sm">
-                <Bookmark className="w-4 h-4 text-red-600 dark:text-red-400" />
-                <span>{isEnglish ? 'Contents' : title}</span>
+            <div className="mb-2 flex items-center justify-between border-b border-border pb-3">
+              <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                <Bookmark className="h-4 w-4 text-muted-foreground" />
+                <span>{resolvedTitle}</span>
               </div>
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
-                className="p-1 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
+                className="grid h-10 w-10 place-items-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                aria-label={isEnglish ? 'Close contents' : 'إغلاق الفهرس'}
               >
-                <X className="w-5 h-5" />
+                <X className="h-5 w-5" />
               </button>
             </div>
 
-            <div className="overflow-y-auto py-2 space-y-1 text-sm">
+            <div className="space-y-1 overflow-y-auto py-2 text-sm">
               {items.map((item) => {
                 const isActive = activeId === item.id
                 const isH2 = item.level === 2
@@ -184,17 +186,17 @@ export const MobileTableOfContents: React.FC<Props> = ({
                     type="button"
                     onClick={() => handleSelect(item.id)}
                     className={cn(
-                      'w-full text-right transition-all flex items-center gap-2.5 py-2.5 px-3 rounded-xl',
-                      isH2 ? 'font-bold text-foreground' : 'font-medium text-muted-foreground pr-6',
+                      'flex min-h-[44px] w-full items-center gap-2.5 rounded-md px-3 py-2 text-start transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                      isH2 ? 'font-semibold text-foreground' : 'ps-6 font-medium text-muted-foreground',
                       isActive
-                        ? 'bg-red-500/10 text-red-600 dark:text-red-400 font-bold'
-                        : 'hover:bg-muted/70 hover:text-foreground',
+                        ? 'bg-accent font-semibold text-foreground'
+                        : 'hover:bg-accent/60 hover:text-foreground',
                     )}
                   >
                     <span
                       className={cn(
-                        'w-2 h-2 rounded-full shrink-0',
-                        isActive ? 'bg-red-600 dark:bg-red-400 scale-125' : 'bg-muted-foreground/30',
+                        'h-2 w-2 shrink-0 rounded-full',
+                        isActive ? 'bg-primary' : 'bg-muted-foreground/30',
                       )}
                     />
                     <span className="truncate">{item.title}</span>

@@ -15,6 +15,7 @@
     "ii": "cross-env NODE_OPTIONS=--no-deprecation pnpm --ignore-workspace install",
     "lint": "cross-env NODE_OPTIONS=--no-deprecation eslint .",
     "lint:fix": "cross-env NODE_OPTIONS=--no-deprecation eslint . --fix",
+    "lint:ui": "node scripts/audit-ui-tokens.mjs",
     "knip": "knip --exclude exports,types,duplicates",
     "kit:status": "node scripts/kit-sync.mjs status",
     "kit:sync": "node scripts/kit-sync.mjs sync",

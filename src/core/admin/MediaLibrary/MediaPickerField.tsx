@@ -138,7 +138,7 @@ const MediaPickerField: UploadFieldClientComponent = ({ field, path, readOnly })
   const displayImageSrc = originalImageUrl || (isImage ? mediaThumbUrl(doc) : '')
 
   return (
-    <div className="field-type upload media-picker-field" dir="rtl">
+    <div className="field-type upload media-picker-field">
       <FieldLabel label={field.label} path={path} required={field.required} />
       <FieldError path={path} showError={showError} />
 

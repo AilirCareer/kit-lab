@@ -3,7 +3,6 @@ import React from 'react'
 import Link from 'next/link'
 import { SearchHighlight } from './SearchHighlight'
 import {
-  ArrowLeft,
   ArrowRight,
   BookOpen,
   Calendar,
@@ -15,6 +14,7 @@ import {
   MessageSquareQuote,
   ScrollText,
 } from 'lucide-react'
+import { siteConfig } from '@/config/site.config'
 import { cn } from '@/core/utilities/ui'
 import { isEnglishPost, isEnglishText } from '@/core/utilities/language'
 import { formatMatchCountLabel, isIgnoredCategory } from '@/core/search/searchUtils'
@@ -53,7 +53,6 @@ type CollectionVisualMeta = {
   enAction: string
   arListAction: string
   enListAction: string
-  tone: 'amber' | 'crimson'
 }
 
 const COLLECTION_META: Record<string, CollectionVisualMeta> = {
@@ -65,7 +64,6 @@ const COLLECTION_META: Record<string, CollectionVisualMeta> = {
     enAction: 'Browse Book',
     arListAction: 'فتح صفحة الكتاب',
     enListAction: 'Open Book Page',
-    tone: 'amber',
   },
   videos: {
     Icon: Film,
@@ -75,7 +73,6 @@ const COLLECTION_META: Record<string, CollectionVisualMeta> = {
     enAction: 'Watch Video',
     arListAction: 'مشاهدة التسجيل',
     enListAction: 'Watch Video',
-    tone: 'crimson',
   },
   'video-series': {
     Icon: Layers,
@@ -85,7 +82,6 @@ const COLLECTION_META: Record<string, CollectionVisualMeta> = {
     enAction: 'View Series',
     arListAction: 'عرض السلسلة',
     enListAction: 'Open Series',
-    tone: 'crimson',
   },
   audio: {
     Icon: Headphones,
@@ -95,7 +91,6 @@ const COLLECTION_META: Record<string, CollectionVisualMeta> = {
     enAction: 'Listen to Audio',
     arListAction: 'فتح التسجيل الصوتي',
     enListAction: 'Open Audio',
-    tone: 'crimson',
   },
   galleries: {
     Icon: Images,
@@ -105,27 +100,24 @@ const COLLECTION_META: Record<string, CollectionVisualMeta> = {
     enAction: 'View Gallery',
     arListAction: 'تصفح الصور',
     enListAction: 'Browse Photos',
-    tone: 'crimson',
   },
   posts: {
     Icon: FileText,
     arBadge: 'مقال',
     enBadge: 'Article',
-    arAction: 'قراءة المقال كاملاً',
-    enAction: 'Read Full Article',
+    arAction: 'قراءة المقال',
+    enAction: 'Read Article',
     arListAction: 'متابعة القراءة',
     enListAction: 'Continue Reading',
-    tone: 'crimson',
   },
   tweets: {
     Icon: MessageSquareQuote,
     arBadge: 'تدوينة',
-    enBadge: 'Tweet',
+    enBadge: 'Note',
     arAction: 'عرض التدوينة',
     enAction: 'View Post',
-    arListAction: 'فتح في أرشيف التدوينات',
-    enListAction: 'Open in Posts Archive',
-    tone: 'crimson',
+    arListAction: 'فتح في الأرشيف',
+    enListAction: 'Open in Archive',
   },
   pages: {
     Icon: ScrollText,
@@ -135,23 +127,15 @@ const COLLECTION_META: Record<string, CollectionVisualMeta> = {
     enAction: 'View Page',
     arListAction: 'فتح الصفحة',
     enListAction: 'Open Page',
-    tone: 'amber',
   },
 }
 
-const formatDate = (dateStr: string | null | undefined, isEnglish = false) => {
+const formatDate = (dateStr: string | null | undefined, isEnglish = true) => {
   if (!dateStr) return null
   try {
     const d = new Date(dateStr)
     if (isNaN(d.getTime())) return null
-    if (isEnglish) {
-      return d.toLocaleDateString('en-US', {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric',
-      })
-    }
-    return d.toLocaleDateString('ar-SA', {
+    return d.toLocaleDateString(isEnglish ? 'en-US' : 'ar', {
       year: 'numeric',
       month: 'short',
       day: 'numeric',
@@ -173,9 +157,11 @@ export const SearchResultCard: React.FC<SearchResultCardProps> = ({
   const isPost = collectionType === 'posts'
   const meta = COLLECTION_META[collectionType] || COLLECTION_META.posts!
   const TypeIcon = meta.Icon
-  const isAmber = meta.tone === 'amber'
 
-  const isEnglish = isEnglishPost(result) || isEnglishText(result.title)
+  const isEnglish =
+    siteConfig.locale.defaultLanguage === 'en'
+      ? isEnglishPost(result) || isEnglishText(result.title) || true
+      : isEnglishPost(result) || isEnglishText(result.title)
   const date = formatDate(result.publishedAt, isEnglish)
   const hasImage = Boolean(result.image?.url)
   const snippetText = result.contentSnippet || result.description || ''
@@ -196,7 +182,6 @@ export const SearchResultCard: React.FC<SearchResultCardProps> = ({
     ? `${baseHref}${baseHref.includes('?') ? '&' : '?'}highlight=${encodeURIComponent(trimmedQuery)}`
     : baseHref
   const categories = (result.categories || []).filter((c) => !isIgnoredCategory(c))
-  const ArrowIcon = isEnglish ? ArrowRight : ArrowLeft
   const primaryCategory = categories[0]?.title || ''
   const hasCategory = Boolean(primaryCategory)
 
@@ -215,9 +200,6 @@ export const SearchResultCard: React.FC<SearchResultCardProps> = ({
       ? formatMatchCountLabel(matchCount, isEnglish)
       : ''
 
-  // -------------------------------------------------------------
-  // 1. OVERLAY VARIANT (Command Palette Modal Item)
-  // -------------------------------------------------------------
   if (variant === 'overlay') {
     return (
       <button
@@ -225,368 +207,272 @@ export const SearchResultCard: React.FC<SearchResultCardProps> = ({
         onClick={onClick}
         dir={isEnglish ? 'ltr' : 'rtl'}
         className={cn(
-          'group/card w-full flex items-start gap-3.5 p-3 sm:p-3.5 transition-all duration-200 rounded-2xl border',
-          isEnglish ? 'text-left' : 'text-right',
+          'group/card flex w-full items-start gap-3.5 rounded-lg border p-3 text-start transition-colors',
           isActive
-            ? 'bg-[#6a0000]/[0.07] border-[#6a0000]/25 shadow-sm dark:bg-red-400/[0.12] dark:border-red-400/30 ring-1 ring-[#6a0000]/20 dark:ring-red-400/25'
-            : 'border-transparent hover:bg-muted/70 hover:border-border/60',
+            ? 'border-border bg-accent text-foreground'
+            : 'border-transparent hover:border-border hover:bg-muted/60',
         )}
         role="option"
         aria-selected={isActive}
         tabIndex={-1}
       >
         {hasImage ? (
-          <div className="relative w-14 h-14 sm:w-16 sm:h-16 rounded-xl overflow-hidden bg-muted/80 shrink-0 mt-0.5 border border-border/50 shadow-2xs">
+          <div className="relative mt-0.5 h-14 w-14 shrink-0 overflow-hidden rounded-md border border-border bg-muted">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={result.image!.url!}
               alt={result.image?.alt || result.title}
-              className="w-full h-full object-cover transition-transform duration-300 group-hover/card:scale-105"
+              className="h-full w-full object-cover"
               loading="lazy"
             />
           </div>
         ) : (
-          <div
-            className={cn(
-              'w-14 h-14 sm:w-16 sm:h-16 rounded-xl shrink-0 mt-0.5 grid place-items-center border shadow-2xs transition-colors',
-              isAmber
-                ? 'bg-amber-500/10 border-amber-500/20 text-amber-600 dark:text-amber-400'
-                : 'bg-[#6a0000]/[0.07] border-[#6a0000]/15 text-[#6a0000] dark:bg-red-400/10 dark:border-red-400/20 dark:text-red-400',
-            )}
-          >
-            <TypeIcon className="w-6 h-6" />
+          <div className="mt-0.5 grid h-14 w-14 shrink-0 place-items-center rounded-md border border-border bg-muted text-muted-foreground">
+            <TypeIcon className="h-5 w-5" />
           </div>
         )}
 
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 mb-1 flex-wrap">
-            <span
-              className={cn(
-                'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold shrink-0 whitespace-normal text-start leading-snug',
-                isAmber
-                  ? 'bg-amber-500/15 text-amber-700 dark:bg-amber-400/20 dark:text-amber-300'
-                  : 'bg-[#6a0000]/10 text-[#6a0000] dark:bg-red-400/15 dark:text-red-300',
-              )}
-            >
-              {!isPost && <TypeIcon className="w-2.5 h-2.5 shrink-0" />}
+        <div className="min-w-0 flex-1">
+          <div className="mb-1 flex flex-wrap items-center gap-2">
+            <span className="inline-flex shrink-0 items-center gap-1 rounded border border-border bg-background px-2 py-0.5 text-[11px] font-medium text-foreground">
+              {!isPost && <TypeIcon className="h-3 w-3 shrink-0 text-muted-foreground" />}
               <span>{typeBadgeLabel}</span>
             </span>
 
             {matchLabel && (
-              <span
-                className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-medium tabular-nums bg-muted/90 text-muted-foreground border border-border/40 shrink-0"
-                title={matchLabel}
-              >
-                <span>{matchLabel}</span>
+              <span className="inline-flex shrink-0 items-center rounded border border-border bg-muted px-1.5 py-0.5 text-[10px] font-medium tabular-nums text-muted-foreground">
+                {matchLabel}
               </span>
             )}
 
             {date && (
-              <span className={cn('inline-flex items-center gap-1 text-[11px] text-muted-foreground', isEnglish ? 'ml-auto' : 'mr-auto')}>
-                <Calendar className="w-3 h-3 opacity-70" />
+              <span className="ms-auto inline-flex items-center gap-1 text-[11px] text-muted-foreground">
+                <Calendar className="h-3 w-3" />
                 <span>{date}</span>
               </span>
             )}
           </div>
 
-          <h4 className="text-sm sm:text-base font-bold text-foreground line-clamp-1 group-hover/card:text-[#6a0000] dark:group-hover/card:text-red-400 transition-colors">
+          <h4 className="line-clamp-1 text-sm font-semibold text-foreground">
             <SearchHighlight text={result.title} query={query} />
           </h4>
 
           {snippetText && (
-            <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed mt-1">
+            <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
               <SearchHighlight text={snippetText} query={query} maxLength={140} />
             </p>
           )}
         </div>
 
-        <div className="hidden sm:flex items-center self-center shrink-0 text-muted-foreground/50 group-hover/card:text-[#6a0000] dark:group-hover/card:text-red-400 transition-colors">
-          <ArrowIcon className={cn('w-4 h-4 transition-transform', isEnglish ? 'group-hover/card:translate-x-1' : 'group-hover/card:-translate-x-1')} />
+        <div className="hidden shrink-0 self-center text-muted-foreground transition-colors group-hover/card:text-foreground sm:flex">
+          <ArrowRight className="h-4 w-4 rtl:rotate-180" />
         </div>
       </button>
     )
   }
 
-  // -------------------------------------------------------------
-  // 2. GRID VARIANT (Search Results Page: Card Grid)
-  // -------------------------------------------------------------
   if (variant === 'grid') {
     return (
       <article
         dir={isEnglish ? 'ltr' : 'rtl'}
-        className={cn(
-          'group/grid relative flex flex-col h-full overflow-hidden rounded-2xl border border-black/10 bg-card shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-[#6a0000]/30 hover:shadow-xl hover:shadow-[#6a0000]/5 dark:border-white/10 dark:hover:border-red-400/30',
-          isEnglish ? 'text-left' : 'text-right',
-        )}
+        className="group/grid relative flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card text-start transition-colors hover:border-foreground/25"
       >
-        <div className="relative aspect-video w-full overflow-hidden bg-muted/60">
+        <div className="relative aspect-video w-full overflow-hidden border-b border-border bg-muted">
           {hasImage ? (
             /* eslint-disable-next-line @next/next/no-img-element */
             <img
               src={result.image!.url!}
               alt={result.image?.alt || result.title}
-              className="h-full w-full object-cover transition-transform duration-500 group-hover/grid:scale-105"
+              className="h-full w-full object-cover transition-transform duration-300 group-hover/grid:scale-[1.02]"
               loading="lazy"
             />
           ) : (
-            <div
-              className={cn(
-                'h-full w-full grid place-items-center',
-                isAmber
-                  ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
-                  : 'bg-[#6a0000]/[0.06] text-[#6a0000] dark:bg-red-400/10 dark:text-red-400',
-              )}
-            >
-              <TypeIcon className="w-12 h-12 opacity-60" />
+            <div className="grid h-full w-full place-items-center bg-muted text-muted-foreground">
+              <TypeIcon className="h-10 w-10 opacity-60" />
             </div>
           )}
 
-          <div
-            className={cn(
-              'absolute top-3 z-10 max-w-[calc(100%-1.5rem)]',
-              isEnglish ? 'left-3' : 'right-3',
-            )}
-          >
-            <span
-              className={cn(
-                'inline-flex max-w-full items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold shadow-md backdrop-blur-md whitespace-normal text-start leading-snug',
-                isAmber
-                  ? 'bg-amber-900/80 text-amber-100 dark:bg-amber-950/85 dark:text-amber-200'
-                  : 'bg-[#6a0000]/85 text-white dark:bg-red-950/85 dark:text-red-200',
-              )}
-            >
-              {!isPost && <TypeIcon className="w-3 h-3 shrink-0" />}
+          <div className="absolute start-3 top-3 z-10 max-w-[calc(100%-1.5rem)]">
+            <span className="inline-flex max-w-full items-center gap-1.5 rounded-md border border-border bg-background/90 px-2.5 py-1 text-xs font-medium text-foreground">
+              {!isPost && <TypeIcon className="h-3 w-3 shrink-0 text-muted-foreground" />}
               <span>{typeBadgeLabel}</span>
             </span>
           </div>
         </div>
 
         <div className="flex flex-1 flex-col p-5">
-          <div className="flex items-center gap-2 mb-2.5 text-xs text-muted-foreground font-medium flex-wrap">
+          <div className="mb-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
             {categories.length > 0 && !isBook && (
-              <span className="inline-flex items-center gap-1 text-[#6a0000] dark:text-red-400 font-bold">
-                <span>{categories[0].title}</span>
-              </span>
+              <span className="font-medium text-foreground">{categories[0].title}</span>
             )}
             {categories.length > 0 && !isBook && date && <span>•</span>}
             {date && (
               <span className="inline-flex items-center gap-1">
-                <Calendar className="w-3.5 h-3.5 opacity-70" />
+                <Calendar className="h-3.5 w-3.5" />
                 <span>{date}</span>
               </span>
             )}
             {matchLabel && (
               <>
                 {(date || (categories.length > 0 && !isBook)) && <span>•</span>}
-                <span className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-medium tabular-nums bg-muted text-muted-foreground border border-border/40">
-                  <span>{matchLabel}</span>
+                <span className="inline-flex items-center rounded border border-border bg-muted px-1.5 py-0.5 text-[10px] font-medium tabular-nums text-muted-foreground">
+                  {matchLabel}
                 </span>
               </>
             )}
           </div>
 
-          <h3 className="text-base sm:text-lg font-bold text-foreground line-clamp-2 mb-2 group-hover/grid:text-[#6a0000] dark:group-hover/grid:text-red-400 transition-colors">
-            <Link href={href} className="focus:outline-none focus:underline">
+          <h3 className="mb-2 line-clamp-2 text-base font-semibold text-foreground sm:text-lg">
+            <Link href={href} className="hover:underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm">
               <SearchHighlight text={result.title} query={query} />
             </Link>
           </h3>
 
           {snippetText && (
-            <p className="text-xs sm:text-sm text-muted-foreground line-clamp-3 leading-relaxed mb-4 flex-1">
+            <p className="mb-4 flex-1 line-clamp-3 text-sm leading-relaxed text-muted-foreground">
               <SearchHighlight text={snippetText} query={query} maxLength={160} />
             </p>
           )}
 
-          <div className="pt-3 mt-auto border-t border-border/40 flex items-center justify-between text-xs font-bold text-[#6a0000] dark:text-red-400">
+          <div className="mt-auto flex items-center justify-between border-t border-border pt-3 text-xs font-medium text-foreground">
             <Link href={href} className="inline-flex items-center gap-1 hover:underline">
               <span>{isEnglish ? meta.enAction : meta.arAction}</span>
-              <ArrowIcon className={cn('w-3.5 h-3.5 transition-transform', isEnglish ? 'group-hover/grid:translate-x-1' : 'group-hover/grid:-translate-x-1')} />
+              <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" />
             </Link>
-            <span className="text-[11px] text-muted-foreground/60 font-normal">
-              {isEnglish ? 'Details' : 'عرض التفاصيل'}
-            </span>
           </div>
         </div>
       </article>
     )
   }
 
-  // -------------------------------------------------------------
-  // 3. LIST VARIANT (Detailed Wide Horizontal Row View)
-  // -------------------------------------------------------------
   if (variant === 'list') {
     return (
       <article
         dir={isEnglish ? 'ltr' : 'rtl'}
-        className={cn(
-          'group/list relative flex flex-col sm:flex-row items-stretch gap-5 p-4 sm:p-5 rounded-2xl border border-black/10 bg-card shadow-xs transition-all duration-300 hover:border-[#6a0000]/30 hover:shadow-lg hover:shadow-[#6a0000]/5 dark:border-white/10 dark:hover:border-red-400/30',
-          isEnglish ? 'text-left' : 'text-right',
-        )}
+        className="group/list relative flex flex-col items-stretch gap-5 rounded-xl border border-border bg-card p-4 text-start transition-colors hover:border-foreground/25 sm:flex-row sm:p-5"
       >
-        <div className="relative aspect-video sm:aspect-4/3 w-full sm:w-56 shrink-0 overflow-hidden rounded-xl bg-muted/60">
+        <div className="relative aspect-video w-full shrink-0 overflow-hidden rounded-lg border border-border bg-muted sm:aspect-4/3 sm:w-52">
           {hasImage ? (
             /* eslint-disable-next-line @next/next/no-img-element */
             <img
               src={result.image!.url!}
               alt={result.image?.alt || result.title}
-              className="h-full w-full object-cover transition-transform duration-500 group-hover/list:scale-105"
+              className="h-full w-full object-cover"
               loading="lazy"
             />
           ) : (
-            <div
-              className={cn(
-                'h-full w-full grid place-items-center',
-                isAmber
-                  ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
-                  : 'bg-[#6a0000]/[0.06] text-[#6a0000] dark:bg-red-400/10 dark:text-red-400',
-              )}
-            >
-              <TypeIcon className="w-10 h-10 opacity-60" />
+            <div className="grid h-full w-full place-items-center bg-muted text-muted-foreground">
+              <TypeIcon className="h-9 w-9 opacity-60" />
             </div>
           )}
 
-          <div
-            className={cn(
-              'absolute top-2.5 z-10 max-w-[calc(100%-1.25rem)]',
-              isEnglish ? 'left-2.5' : 'right-2.5',
-            )}
-          >
-            <span
-              className={cn(
-                'inline-flex max-w-full items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold shadow-sm backdrop-blur-md whitespace-normal text-start leading-snug',
-                isAmber
-                  ? 'bg-amber-900/80 text-amber-100'
-                  : 'bg-[#6a0000]/85 text-white',
-              )}
-            >
-              {!isPost && <TypeIcon className="w-2.5 h-2.5 shrink-0" />}
+          <div className="absolute start-2.5 top-2.5 z-10 max-w-[calc(100%-1.25rem)]">
+            <span className="inline-flex max-w-full items-center gap-1 rounded-md border border-border bg-background/90 px-2 py-0.5 text-[11px] font-medium text-foreground">
+              {!isPost && <TypeIcon className="h-2.5 w-2.5 shrink-0 text-muted-foreground" />}
               <span>{typeBadgeLabel}</span>
             </span>
           </div>
         </div>
 
-        <div className="flex flex-1 flex-col justify-between min-w-0">
+        <div className="flex min-w-0 flex-1 flex-col justify-between">
           <div>
-            <div className="flex items-center gap-2 mb-2 text-xs text-muted-foreground font-medium flex-wrap">
+            <div className="mb-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
               {categories.length > 0 && !isBook && (
-                <span className="inline-flex items-center gap-1 text-[#6a0000] dark:text-red-400 font-bold">
-                  <span>{categories[0].title}</span>
-                </span>
+                <span className="font-medium text-foreground">{categories[0].title}</span>
               )}
               {categories.length > 0 && !isBook && date && <span>•</span>}
               {date && (
                 <span className="inline-flex items-center gap-1">
-                  <Calendar className="w-3.5 h-3.5 opacity-70" />
+                  <Calendar className="h-3.5 w-3.5" />
                   <span>{date}</span>
                 </span>
               )}
               {matchLabel && (
                 <>
                   {(date || (categories.length > 0 && !isBook)) && <span>•</span>}
-                  <span className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium tabular-nums bg-muted text-muted-foreground border border-border/40">
-                    <span>{matchLabel}</span>
+                  <span className="inline-flex items-center rounded border border-border bg-muted px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-muted-foreground">
+                    {matchLabel}
                   </span>
                 </>
               )}
             </div>
 
-            <h3 className="text-base sm:text-lg font-bold text-foreground mb-2 group-hover/list:text-[#6a0000] dark:group-hover/list:text-red-400 transition-colors">
-              <Link href={href} className="focus:outline-none focus:underline">
+            <h3 className="mb-2 text-base font-semibold text-foreground sm:text-lg">
+              <Link href={href} className="hover:underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm">
                 <SearchHighlight text={result.title} query={query} />
               </Link>
             </h3>
 
             {snippetText && (
-              <p className="text-xs sm:text-sm text-muted-foreground line-clamp-3 leading-relaxed">
+              <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">
                 <SearchHighlight text={snippetText} query={query} maxLength={220} />
               </p>
             )}
           </div>
 
-          <div className="flex items-center justify-between pt-3 mt-3 border-t border-border/40">
+          <div className="mt-3 flex items-center justify-between border-t border-border pt-3">
             <Link
               href={href}
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#6a0000] dark:text-red-400 hover:underline"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground hover:underline"
             >
               <span>{isEnglish ? meta.enListAction : meta.arListAction}</span>
-              <ArrowIcon className={cn('w-3.5 h-3.5 transition-transform', isEnglish ? 'group-hover/list:translate-x-1' : 'group-hover/list:-translate-x-1')} />
+              <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" />
             </Link>
 
-            <span className="text-[11px] text-muted-foreground">
-              {baseTypeLabel}
-            </span>
+            <span className="text-xs text-muted-foreground">{baseTypeLabel}</span>
           </div>
         </div>
       </article>
     )
   }
 
-  // -------------------------------------------------------------
-  // 4. COMPACT VARIANT (Minimalist Clean Row for Fast Scanning)
-  // -------------------------------------------------------------
   if (variant === 'compact') {
     return (
       <article
         dir={isEnglish ? 'ltr' : 'rtl'}
-        className={cn(
-          'group/compact flex items-center justify-between gap-3 px-4 py-3 sm:px-5 sm:py-3.5 rounded-xl border border-black/[0.06] bg-card hover:border-[#6a0000]/30 hover:bg-muted/40 transition-all duration-200 dark:border-white/[0.06]',
-          isEnglish ? 'text-left' : 'text-right',
-        )}
+        className="group/compact flex items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 py-3 text-start transition-colors hover:border-foreground/25"
       >
-        <div className="flex items-center gap-3 min-w-0 flex-1">
-          <div
-            className={cn(
-              'w-8 h-8 rounded-lg shrink-0 grid place-items-center text-xs',
-              isAmber
-                ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
-                : 'bg-[#6a0000]/[0.08] text-[#6a0000] dark:bg-red-400/15 dark:text-red-400',
-            )}
-          >
-            <TypeIcon className="w-4 h-4" />
+        <div className="flex min-w-0 flex-1 items-center gap-3">
+          <div className="grid h-8 w-8 shrink-0 place-items-center rounded-md border border-border bg-muted text-muted-foreground">
+            <TypeIcon className="h-4 w-4" />
           </div>
 
           <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2">
-              <Link
-                href={href}
-                className="text-sm font-bold text-foreground truncate group-hover/compact:text-[#6a0000] dark:group-hover/compact:text-red-400 transition-colors"
-              >
-                <SearchHighlight text={result.title} query={query} />
-              </Link>
-            </div>
+            <Link
+              href={href}
+              className="block truncate text-sm font-semibold text-foreground hover:underline underline-offset-4"
+            >
+              <SearchHighlight text={result.title} query={query} />
+            </Link>
             {snippetText && (
-              <p className="text-[11px] text-muted-foreground truncate hidden sm:block mt-0.5">
+              <p className="mt-0.5 hidden truncate text-xs text-muted-foreground sm:block">
                 <SearchHighlight text={snippetText} query={query} maxLength={90} />
               </p>
             )}
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5 shrink-0 text-xs text-muted-foreground">
+        <div className="flex shrink-0 items-center gap-2.5 text-xs text-muted-foreground">
           {matchLabel && (
-            <span className="hidden sm:inline-flex rounded-md bg-muted px-2 py-0.5 text-[10px] font-medium tabular-nums text-muted-foreground border border-border/40">
+            <span className="hidden rounded border border-border bg-muted px-2 py-0.5 text-[10px] font-medium tabular-nums sm:inline-flex">
               {matchLabel}
             </span>
           )}
 
           {categories.length > 0 && !isBook && (
-            <span className="hidden md:inline-flex rounded-md bg-muted px-2 py-0.5 text-[10px] font-semibold text-muted-foreground">
+            <span className="hidden rounded bg-muted px-2 py-0.5 text-[11px] font-medium md:inline-flex">
               {categories[0].title}
             </span>
           )}
 
-          {date && (
-            <span className="text-[11px] tabular-nums whitespace-nowrap">
-              {date}
-            </span>
-          )}
+          {date && <span className="whitespace-nowrap text-xs tabular-nums">{date}</span>}
 
           <Link
             href={href}
-            className="p-1 text-muted-foreground hover:text-[#6a0000] dark:hover:text-red-400 transition-colors"
+            className="grid h-9 w-9 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             aria-label={isEnglish ? 'Open' : 'فتح'}
           >
-            <ArrowIcon className={cn('w-4 h-4 transition-transform', isEnglish ? 'group-hover/compact:translate-x-0.5' : 'group-hover/compact:-translate-x-0.5')} />
+            <ArrowRight className="h-4 w-4 rtl:rotate-180" />
           </Link>
         </div>
       </article>

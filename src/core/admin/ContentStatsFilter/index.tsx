@@ -125,7 +125,7 @@ export const ContentStatsFilter: React.FC<ContentStatsFilterProps> = ({
   }
 
   return (
-    <div className="content-stats-filter" dir="rtl">
+    <div className="content-stats-filter">
       <div className="content-stats-filter__grid">
         {cards.map(({ id, label, Icon, countKey, accentClass }) => {
           const isActive = activeType === id

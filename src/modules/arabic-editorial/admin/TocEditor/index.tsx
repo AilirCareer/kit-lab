@@ -159,13 +159,20 @@ export const TocEditor: React.FC = () => {
         {/* Header */}
         <div className="toc-editor__header">
           <div className="toc-editor__header-title">
-            <Bookmark className="w-5 h-5 text-red-700" />
+            <Bookmark className="w-5 h-5" style={{ color: 'var(--theme-brand-600)' }} />
             <h3>فهرس المقال والأقسام (Table of Contents)</h3>
           </div>
           <div className="flex items-center gap-2">
             {isPreviewSermon && (
-              <span className="toc-editor__header-badge bg-emerald-500/10 text-emerald-700 border-emerald-500/20">
-                <Sparkles className="w-3 h-3 inline ml-1" />
+              <span
+                className="toc-editor__header-badge"
+                style={{
+                  background: 'var(--theme-success-100)',
+                  color: 'var(--theme-success-700)',
+                  borderColor: 'var(--theme-success-200)',
+                }}
+              >
+                <Sparkles className="w-3 h-3 inline ms-1" />
                 معاينة مفعّلة افتراضياً
               </span>
             )}
@@ -196,10 +203,18 @@ export const TocEditor: React.FC = () => {
           </label>
 
           <div className="toc-editor__controls-hint">
-            <span>
-              {isEnabled
-                ? '✅ الفهرس ظاهر للزوار بجانب المقال'
-                : '⚠️ الفهرس غير مفعّل (لن يظهر للزوار حتى يتم تفعيله)'}
+            <span className="inline-flex items-center gap-1.5">
+              {isEnabled ? (
+                <>
+                  <Check className="w-3.5 h-3.5 text-emerald-600" />
+                  <span>الفهرس ظاهر للزوار بجانب المقال</span>
+                </>
+              ) : (
+                <>
+                  <AlertCircle className="w-3.5 h-3.5 text-amber-600" />
+                  <span>الفهرس غير مفعّل (لن يظهر للزوار حتى يتم تفعيله)</span>
+                </>
+              )}
             </span>
           </div>
         </div>
@@ -207,7 +222,10 @@ export const TocEditor: React.FC = () => {
         {/* Body (List of Headings + Live Preview) */}
         {detectedItems.length === 0 ? (
           <div className="toc-editor__empty">
-            <AlertCircle className="w-8 h-8 text-amber-500 mx-auto mb-2 opacity-80" />
+            <AlertCircle
+              className="w-8 h-8 mx-auto mb-2 opacity-80"
+              style={{ color: 'var(--theme-warning-500)' }}
+            />
             <strong>لم يتم اكتشاف عناوين داخل المقال بعد.</strong>
             <p>
               يقوم النظام تلقائياً باكتشاف «الخطبة الأولى»، «الخطبة الثانية»، مواضيع الخطب، أو أي عنوان تم تنسيقه كـ Heading 2 / Heading 3 في شريط الأدوات أعلاه.
@@ -306,13 +324,13 @@ export const TocEditor: React.FC = () => {
             {/* Right: Live Preview */}
             <div className="toc-editor__preview">
               <h4 className="toc-editor__section-title">
-                <Bookmark className="w-4 h-4 text-red-600" />
+                <Bookmark className="w-4 h-4" style={{ color: 'var(--theme-brand-600)' }} />
                 معاينة الفهرس الحية (كما يظهر للزائر)
               </h4>
 
               <div className="toc-editor__preview-box">
                 <div className="toc-editor__preview-header">
-                  <Bookmark className="w-4 h-4 text-red-600" />
+                  <Bookmark className="w-4 h-4" style={{ color: 'var(--theme-brand-600)' }} />
                   <span>فهرس</span>
                 </div>
 
@@ -348,12 +366,12 @@ export const TocEditor: React.FC = () => {
               >
                 {isEnabled ? (
                   <span>
-                    <Check className="w-3.5 h-3.5 inline ml-1" />
+                    <Check className="w-3.5 h-3.5 inline ms-1" />
                     الفهرس مفعل وسيظهر للزوار في صفحة المقال
                   </span>
                 ) : (
                   <span>
-                    <AlertCircle className="w-3.5 h-3.5 inline ml-1" />
+                    <AlertCircle className="w-3.5 h-3.5 inline ms-1" />
                     الفهرس غير مفعّل (معاينة فقط — لن يظهر للزوار)
                   </span>
                 )}

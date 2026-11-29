@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import React, { Suspense } from 'react'
 
 import { Pagination } from '@/components/Pagination'
+import { tLabel } from '@/core/i18n'
 import { GalleriesArchive } from '../../GalleriesArchive'
 import { GALLERIES_PAGE_SIZE, queryGalleriesList } from '../../query'
 
@@ -48,10 +49,10 @@ export default async function GalleriesPageNumber({
   if (page > (result.totalPages || 1)) notFound()
 
   return (
-    <div className="container py-10" dir="rtl" lang="ar">
+    <div className="container py-10">
       <header className="mb-8 max-w-3xl">
         <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-          التغطيات المصورة
+          {tLabel('Photo Galleries', 'التغطيات المصورة')}
         </h1>
       </header>
 
@@ -79,6 +80,6 @@ export default async function GalleriesPageNumber({
 export async function generateMetadata({ params: paramsPromise }: Args): Promise<Metadata> {
   const { pageNumber } = await paramsPromise
   return {
-    title: `التغطيات المصورة — صفحة ${pageNumber}`,
+    title: tLabel(`Photo Galleries — Page ${pageNumber}`, `التغطيات المصورة — صفحة ${pageNumber}`),
   }
 }

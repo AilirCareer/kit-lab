@@ -10,6 +10,7 @@ import {
   File,
   FileText,
   Film,
+  Folder,
   Image as ImageIcon,
   Loader2,
   Music,
@@ -103,7 +104,8 @@ export const UploadDropzoneBanner: React.FC<UploadDropzoneBannerProps> = ({
             {subtitle}
             {currentFolderName ? (
               <span className="upload-dropzone-banner__folder-tag">
-                📁 المجلد المستهدف: <strong>{currentFolderName}</strong>
+                <Folder size={12} style={{ display: 'inline', verticalAlign: 'middle', marginInlineEnd: 4 }} />
+                المجلد المستهدف: <strong>{currentFolderName}</strong>
               </span>
             ) : null}
           </p>
@@ -249,7 +251,7 @@ export const UploadProgressPanel: React.FC<UploadProgressPanelProps> = ({
   }
 
   return (
-    <section className="upload-studio" aria-label="لوحة متابعة رفع الملفات" dir="rtl">
+    <section className="upload-studio" aria-label="لوحة متابعة رفع الملفات">
       {/* 1. Master Batch Progress Bar & Summary Telemetry */}
       <div className="upload-studio__master">
         <div className="upload-studio__master-top">
@@ -394,11 +396,11 @@ export const UploadProgressPanel: React.FC<UploadProgressPanelProps> = ({
                       {isItemActive ? (
                         <Loader2 size={18} className="upload-studio__spin" />
                       ) : item.status === 'paused' ? (
-                        <Pause size={18} color="#d97706" />
+                        <Pause size={18} color="var(--theme-warning-500)" />
                       ) : item.status === 'completed' ? (
-                        <CheckCircle2 size={18} color="#059669" />
+                        <CheckCircle2 size={18} color="var(--theme-success-500)" />
                       ) : item.status === 'error' || item.status === 'aborted' ? (
-                        <AlertCircle size={18} color="#dc2626" />
+                        <AlertCircle size={18} color="var(--theme-error-500)" />
                       ) : (
                         <FileTypeIcon mimeType={item.file.type} />
                       )}
@@ -572,7 +574,7 @@ export const UploadProgressPanel: React.FC<UploadProgressPanelProps> = ({
                       <span className="upload-studio__stat-sep">•</span>
                       <span
                         className="upload-studio__stat-remaining"
-                        style={{ color: '#059669', fontWeight: 600 }}
+                        style={{ color: 'var(--theme-success-600)', fontWeight: 600 }}
                       >
                         تم تخطي إعادة الرفع — الملف متوفر في الوسائط ✓
                       </span>

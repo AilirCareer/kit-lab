@@ -1,12 +1,11 @@
 .toc-editor {
   margin-top: 20px;
   margin-bottom: 24px;
-  direction: rtl;
   font-family: inherit;
 
   &__card {
-    background: var(--theme-elevation-50, #f9fafb);
-    border: 1px solid var(--theme-elevation-200, #e5e7eb);
+    background: var(--theme-elevation-50);
+    border: 1px solid var(--theme-elevation-200);
     border-radius: 14px;
     padding: 20px;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
@@ -18,7 +17,7 @@
     justify-content: space-between;
     padding-bottom: 16px;
     margin-bottom: 16px;
-    border-bottom: 1px solid var(--theme-elevation-200, #e5e7eb);
+    border-bottom: 1px solid var(--theme-elevation-200);
     flex-wrap: wrap;
     gap: 12px;
 
@@ -31,7 +30,7 @@
         margin: 0;
         font-size: 1.05rem;
         font-weight: 700;
-        color: var(--theme-elevation-900, #111827);
+        color: var(--theme-elevation-900);
       }
     }
 
@@ -40,9 +39,9 @@
       font-weight: 600;
       padding: 3px 10px;
       border-radius: 9999px;
-      background: var(--theme-elevation-150, #f3f4f6);
-      color: var(--theme-elevation-600, #4b5563);
-      border: 1px solid var(--theme-elevation-250, #e5e7eb);
+      background: var(--theme-elevation-150);
+      color: var(--theme-elevation-600);
+      border: 1px solid var(--theme-elevation-250);
     }
   }
 
@@ -51,8 +50,8 @@
     flex-wrap: wrap;
     gap: 16px;
     padding: 12px 16px;
-    background: var(--theme-elevation-100, #f3f4f6);
-    border: 1px solid var(--theme-elevation-200, #e5e7eb);
+    background: var(--theme-elevation-100);
+    border: 1px solid var(--theme-elevation-200);
     border-radius: 10px;
     margin-bottom: 20px;
 
@@ -67,20 +66,20 @@
         width: 17px;
         height: 17px;
         cursor: pointer;
-        accent-color: #6a0000;
+        accent-color: var(--theme-brand-600);
       }
 
       span {
         font-size: 0.88rem;
         font-weight: 600;
-        color: var(--theme-elevation-800, #1f2937);
+        color: var(--theme-elevation-800);
       }
     }
 
     &-hint {
       font-size: 0.76rem;
-      color: var(--theme-elevation-500, #6b7280);
-      margin-right: auto;
+      color: var(--theme-elevation-500);
+      margin-inline-start: auto;
       display: flex;
       align-items: center;
       gap: 6px;
@@ -100,7 +99,7 @@
   &__section-title {
     font-size: 0.92rem;
     font-weight: 700;
-    color: var(--theme-elevation-800, #374151);
+    color: var(--theme-elevation-800);
     margin: 0 0 12px 0;
     display: flex;
     align-items: center;
@@ -110,10 +109,10 @@
   &__empty {
     padding: 24px;
     text-align: center;
-    background: var(--theme-elevation-0, #ffffff);
-    border: 1px dashed var(--theme-elevation-250, #d1d5db);
+    background: var(--theme-elevation-0);
+    border: 1px dashed var(--theme-elevation-250);
     border-radius: 10px;
-    color: var(--theme-elevation-600, #4b5563);
+    color: var(--theme-elevation-600);
     font-size: 0.88rem;
     line-height: 1.7;
 
@@ -129,15 +128,15 @@
   }
 
   &__item {
-    background: var(--theme-elevation-0, #ffffff);
-    border: 1px solid var(--theme-elevation-200, #e5e7eb);
+    background: var(--theme-elevation-0);
+    border: 1px solid var(--theme-elevation-200);
     border-radius: 10px;
     padding: 12px 14px;
     transition: all 0.15s ease;
 
     &--hidden {
       opacity: 0.55;
-      background: var(--theme-elevation-50, #f9fafb);
+      background: var(--theme-elevation-50);
       border-style: dashed;
     }
 
@@ -156,21 +155,21 @@
       border-radius: 6px;
 
       &--h2 {
-        background: rgba(106, 0, 0, 0.1);
-        color: #6a0000;
-        border: 1px solid rgba(106, 0, 0, 0.25);
+        background: color-mix(in srgb, var(--theme-brand-600) 10%, transparent);
+        color: var(--theme-brand-600);
+        border: 1px solid color-mix(in srgb, var(--theme-brand-600) 25%, transparent);
       }
 
       &--h3 {
-        background: rgba(59, 130, 246, 0.1);
-        color: #2563eb;
-        border: 1px solid rgba(59, 130, 246, 0.25);
+        background: var(--theme-success-100);
+        color: var(--theme-success-700);
+        border: 1px solid var(--theme-success-200);
       }
     }
 
     &-original {
       font-size: 0.8rem;
-      color: var(--theme-elevation-500, #6b7280);
+      color: var(--theme-elevation-500);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -191,26 +190,26 @@
       font-size: 0.74rem;
       font-weight: 600;
       border-radius: 6px;
-      border: 1px solid var(--theme-elevation-250, #d1d5db);
-      background: var(--theme-elevation-50, #f9fafb);
-      color: var(--theme-elevation-700, #374151);
+      border: 1px solid var(--theme-elevation-250);
+      background: var(--theme-elevation-50);
+      color: var(--theme-elevation-700);
       cursor: pointer;
       transition: all 0.15s;
 
       &:hover {
-        background: var(--theme-elevation-150, #e5e7eb);
+        background: var(--theme-elevation-150);
       }
 
       &--toggle-active {
-        background: rgba(16, 185, 129, 0.1);
-        color: #059669;
-        border-color: rgba(16, 185, 129, 0.3);
+        background: var(--theme-success-100);
+        color: var(--theme-success-700);
+        border-color: var(--theme-success-200);
       }
 
       &--toggle-hidden {
-        background: rgba(239, 68, 68, 0.1);
-        color: #dc2626;
-        border-color: rgba(239, 68, 68, 0.3);
+        background: var(--theme-error-100);
+        color: var(--theme-error-700);
+        border-color: var(--theme-error-200);
       }
     }
 
@@ -224,31 +223,31 @@
         padding: 6px 10px;
         font-size: 0.85rem;
         border-radius: 6px;
-        border: 1px solid var(--theme-elevation-250, #d1d5db);
-        background: var(--theme-elevation-0, #ffffff);
-        color: var(--theme-elevation-900, #111827);
+        border: 1px solid var(--theme-elevation-250);
+        background: var(--theme-elevation-0);
+        color: var(--theme-elevation-900);
         outline: none;
 
         &:focus {
-          border-color: #6a0000;
-          box-shadow: 0 0 0 2px rgba(106, 0, 0, 0.15);
+          border-color: var(--theme-brand-600);
+          box-shadow: 0 0 0 2px color-mix(in srgb, var(--theme-brand-600) 15%, transparent);
         }
       }
     }
   }
 
   &__preview {
-    background: var(--theme-elevation-0, #ffffff);
-    border: 1px solid var(--theme-elevation-200, #e5e7eb);
+    background: var(--theme-elevation-0);
+    border: 1px solid var(--theme-elevation-200);
     border-radius: 12px;
     padding: 16px;
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
 
     &-box {
-      border: 1px solid var(--theme-elevation-200, #e5e7eb);
+      border: 1px solid var(--theme-elevation-200);
       border-radius: 10px;
       padding: 14px;
-      background: var(--theme-elevation-50, #f9fafb);
+      background: var(--theme-elevation-50);
     }
 
     &-header {
@@ -257,10 +256,10 @@
       gap: 6px;
       font-size: 0.85rem;
       font-weight: 700;
-      color: var(--theme-elevation-900, #111827);
+      color: var(--theme-elevation-900);
       padding-bottom: 8px;
       margin-bottom: 8px;
-      border-bottom: 1px solid var(--theme-elevation-200, #e5e7eb);
+      border-bottom: 1px solid var(--theme-elevation-200);
     }
 
     &-list {
@@ -278,25 +277,25 @@
       gap: 8px;
       padding: 5px 8px;
       font-size: 0.82rem;
-      color: var(--theme-elevation-700, #374151);
+      color: var(--theme-elevation-700);
       border-radius: 6px;
 
       &--h2 {
         font-weight: 700;
-        color: var(--theme-elevation-900, #111827);
+        color: var(--theme-elevation-900);
       }
 
       &--h3 {
-        padding-right: 18px;
+        padding-inline-start: 18px;
         font-size: 0.79rem;
-        color: var(--theme-elevation-600, #4b5563);
+        color: var(--theme-elevation-600);
       }
 
       &-dot {
         width: 6px;
         height: 6px;
         border-radius: 9999px;
-        background: #6a0000;
+        background: var(--theme-brand-600);
         flex-shrink: 0;
       }
     }
@@ -310,15 +309,15 @@
       text-align: center;
 
       &--enabled {
-        background: rgba(16, 185, 129, 0.12);
-        color: #047857;
-        border: 1px solid rgba(16, 185, 129, 0.25);
+        background: var(--theme-success-100);
+        color: var(--theme-success-700);
+        border: 1px solid var(--theme-success-200);
       }
 
       &--disabled {
-        background: rgba(245, 158, 11, 0.12);
-        color: #b45309;
-        border: 1px solid rgba(245, 158, 11, 0.25);
+        background: var(--theme-warning-100);
+        color: var(--theme-warning-700);
+        border: 1px solid var(--theme-warning-200);
       }
     }
   }

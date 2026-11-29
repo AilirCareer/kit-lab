@@ -56,7 +56,7 @@ export interface SiteConfig {
 export const siteConfig: SiteConfig = {
   identity: {
     name: 'Payload Reusable Kit',
-    shortName: 'ReusableKit',
+    shortName: 'Starter',
     tagline: 'Modular Content & Media Platform',
     domain: 'example.com',
     defaultDescription:
@@ -70,14 +70,14 @@ export const siteConfig: SiteConfig = {
     enableHijriDates: false,
   },
   branding: {
-    primaryColor: '#0f4c81',
-    primaryHoverColor: '#0b3a63',
-    primaryDarkColor: '#3b82f6',
+    primaryColor: '#18181b',
+    primaryHoverColor: '#27272a',
+    primaryDarkColor: '#fafafa',
     logoLightUrl: '/branding/logo-light.svg',
     logoDarkUrl: '/branding/logo-dark.svg',
     iconUrl: '/branding/icon.svg',
     ogImageUrl: '/branding/icon.svg',
-    themeColor: '#0f4c81',
+    themeColor: '#ffffff',
   },
   admin: {
     titleSuffix: ' | Admin',

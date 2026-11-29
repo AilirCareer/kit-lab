@@ -20,7 +20,7 @@ export const Icon: React.FC<Props> = (props) => {
       loading={loading}
       fetchPriority={priority}
       decoding="async"
-      className={clsx('h-8 w-8 object-contain drop-shadow-xs', className)}
+      className={clsx('brand-icon', className)}
       src={siteConfig.branding.iconUrl}
     />
   )

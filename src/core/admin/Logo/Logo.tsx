@@ -12,7 +12,7 @@ export const Logo: React.FC<Props> = (props) => {
   const { loading = 'lazy', priority = 'low', className } = props
 
   return (
-    <div className="logo-wrapper flex items-center justify-center">
+    <div className="logo-wrapper">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         alt={siteConfig.identity.name}
@@ -21,10 +21,7 @@ export const Logo: React.FC<Props> = (props) => {
         loading={loading}
         fetchPriority={priority}
         decoding="async"
-        className={clsx(
-          'logo-light h-9 w-auto max-h-12 object-contain drop-shadow-xs dark:hidden',
-          className,
-        )}
+        className={clsx('logo-light', className)}
         src={siteConfig.branding.logoLightUrl}
       />
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -35,10 +32,7 @@ export const Logo: React.FC<Props> = (props) => {
         loading={loading}
         fetchPriority={priority}
         decoding="async"
-        className={clsx(
-          'logo-dark hidden dark:block h-9 w-auto max-h-12 object-contain drop-shadow-xs',
-          className,
-        )}
+        className={clsx('logo-dark', className)}
         src={siteConfig.branding.logoDarkUrl}
       />
     </div>

@@ -133,7 +133,7 @@ export const VideoStatsFilter: React.FC = () => {
   }
 
   return (
-    <div className="video-stats-filter" dir="rtl">
+    <div className="video-stats-filter">
       <div className="video-stats-filter__grid">
         {CARDS.map(({ id, label, Icon, countKey, accentClass }) => {
           const isActive = activeType === id

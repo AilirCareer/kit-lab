@@ -80,7 +80,6 @@ export const TweetComposerField: TextareaFieldClientComponent = ({
           placeholder="اكتب أو الصق نص التدوينة هنا..."
           rows={field.admin?.rows || 5}
           disabled={readOnly}
-          dir="rtl"
         />
 
         <div className="tweet-composer-field__toolbar">
@@ -100,7 +99,7 @@ export const TweetComposerField: TextareaFieldClientComponent = ({
               onClick={handleCopy}
               title="نسخ نص التدوينة إلى الحافظة"
             >
-              {copied ? <Check size={14} color="#059669" /> : <Copy size={14} />}
+              {copied ? <Check size={14} color="var(--theme-success-500)" /> : <Copy size={14} />}
               <span>{copied ? 'تم النسخ' : 'نسخ النص'}</span>
             </button>
           </div>
