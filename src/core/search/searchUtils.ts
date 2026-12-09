@@ -9,9 +9,12 @@ import {
   splitQueryTokens,
 } from '@/core/search/sanitizeText'
 
+const includePagesInSearch =
+  (siteConfig.search as typeof siteConfig.search & { includePages?: boolean }).includePages !== false
+
 export const ALLOWED_SEARCH_COLLECTIONS: readonly string[] = [
   'posts',
-  ...(siteConfig.search.includePages !== false ? (['pages'] as const) : []),
+  ...(includePagesInSearch ? (['pages'] as const) : []),
   ...(siteConfig.features.modules.books ? (['books'] as const) : []),
   ...(siteConfig.features.modules.videos ? (['videos', 'video-series'] as const) : []),
   ...(siteConfig.features.modules.audio ? (['audio'] as const) : []),

@@ -86,8 +86,11 @@ export function buildCorePlugins(options?: { cloudflareEnv?: Record<string, any>
     typeof process !== 'undefined' && process.argv?.some((arg) => arg.includes('generate'))
 
   const cfEnv = options?.cloudflareEnv
-  const storageMode = siteConfig.storage?.mode ?? 's3-presigned'
-  const s3Prefix = siteConfig.storage?.s3Prefix?.trim() || undefined
+  const storageCfg = (
+    siteConfig as typeof siteConfig & { storage?: { mode?: string; s3Prefix?: string } }
+  ).storage
+  const storageMode = storageCfg?.mode ?? 's3-presigned'
+  const s3Prefix = storageCfg?.s3Prefix?.trim() || undefined
   const r2BucketName =
     process.env.R2_BUCKET || (typeof cfEnv?.R2_BUCKET === 'string' ? cfEnv.R2_BUCKET : '')
   const r2Endpoint =

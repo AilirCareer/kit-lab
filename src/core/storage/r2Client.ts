@@ -192,7 +192,8 @@ export async function initiateMultipartUpload(params: {
   const { bucket, publicUrl } = getR2Config()
   const client = getR2S3Client()
   const cleanFilename = sanitizeR2Key(params.filename)
-  const configuredPrefix = (siteConfig.storage?.s3Prefix || '').replace(/^\/+|\/+$/g, '')
+  const storageCfg = (siteConfig as typeof siteConfig & { storage?: { s3Prefix?: string } }).storage
+  const configuredPrefix = (storageCfg?.s3Prefix || '').replace(/^\/+|\/+$/g, '')
   const key =
     params.exactKey || (configuredPrefix ? `${configuredPrefix}/${cleanFilename}` : cleanFilename)
 

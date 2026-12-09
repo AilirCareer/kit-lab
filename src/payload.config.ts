@@ -71,15 +71,26 @@ const cloudflare =
 
 const cfEnv = cloudflare?.env as Record<string, any> | undefined
 
+const securityCfg = (
+  siteConfig as typeof siteConfig & { security?: { allowedOrigins?: string[] } }
+).security
+const contentLocalization = (
+  siteConfig.locale as typeof siteConfig.locale & {
+    contentLocalization?: {
+      locales: ('en' | 'ar')[]
+      defaultLocale: 'en' | 'ar'
+      fallback?: boolean
+    }
+  }
+).contentLocalization
+
 const allowedOrigins = Array.from(
-  new Set([getServerSideURL(), ...(siteConfig.security?.allowedOrigins ?? [])].filter(Boolean)),
+  new Set([getServerSideURL(), ...(securityCfg?.allowedOrigins ?? [])].filter(Boolean)),
 )
 
 export default buildConfig({
   i18n: getPayloadI18nConfig(),
-  ...(siteConfig.locale.contentLocalization
-    ? { localization: siteConfig.locale.contentLocalization }
-    : {}),
+  ...(contentLocalization ? { localization: contentLocalization } : {}),
   admin: {
     components: {
       beforeLogin: siteSchema.adminComponents?.beforeLogin ?? ['@/core/admin/BeforeLogin'],
