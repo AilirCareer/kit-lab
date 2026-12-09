@@ -37,7 +37,15 @@ jobs:
             exit 1
           fi
 
-      - name: Fetch reusable kit and open sync PR
+      - name: Setup Node.js and pnpm
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Enable corepack
+        run: corepack enable
+
+      - name: Fetch reusable kit and apply 3-zone sync
         env:
           GH_TOKEN: ${{ secrets.KIT_SYNC_TOKEN || secrets.GITHUB_TOKEN }}
           KIT_SYNC_TOKEN: ${{ secrets.KIT_SYNC_TOKEN }}
@@ -55,107 +63,53 @@ jobs:
 
           TARGET_REF="${DISPATCH_TAG:-$INPUT_REF}"
           if [ -z "$TARGET_REF" ]; then
-            TARGET_REF=$(git tag -l "v*" --sort=-v:refname | head -n 1 || true)
+            TARGET_REF=$(git ls-remote --tags --sort=-v:refname kit-upstream "v*" | head -n 1 | awk '{print $2}' | sed 's|refs/tags/||' || true)
           fi
           if [ -z "$TARGET_REF" ]; then
             TARGET_REF="kit-upstream/main"
           fi
 
-          BEHIND_COUNT=$(git rev-list --count "HEAD..${TARGET_REF}")
-          if [ "$BEHIND_COUNT" -eq 0 ]; then
+          DEFAULT_BRANCH=$(git remote show origin | awk '/HEAD branch/ {print $NF}')
+          SYNC_BRANCH="chore/sync-reusable-kit"
+          git checkout -B "$SYNC_BRANCH"
+
+          if [ ! -f ".kit-sync.json" ]; then
+            echo '{"upstreamRepo":"AilirCareer/payload-reusable-kit","upstreamUrl":"https://github.com/AilirCareer/payload-reusable-kit.git","upstreamBranch":"main","enabledModules":[],"smartMergePackageJson":true}' > .kit-sync.json
+          fi
+
+          mkdir -p scripts
+          git checkout "$TARGET_REF" -- scripts/kit-sync.mjs
+
+          node scripts/kit-sync.mjs sync "$TARGET_REF" --in-place
+
+          if [ -z "$(git status --porcelain)" ]; then
             echo "Already up to date with ${TARGET_REF}."
             exit 0
           fi
 
-          CHANGELOG=$(git log --oneline "HEAD..${TARGET_REF}" | head -n 40)
-          DEFAULT_BRANCH=$(git remote show origin | awk '/HEAD branch/ {print $NF}')
-          SYNC_BRANCH="chore/sync-reusable-kit"
+          pnpm install --no-frozen-lockfile
+          pnpm exec tsc --noEmit
 
-          git checkout -B "$SYNC_BRANCH"
-          set +e
-          git merge --no-commit --no-ff --allow-unrelated-histories "$TARGET_REF"
-          set -e
-
-          # Restore protected project-specific files from HEAD
-          node -e '
-            const fs = require("fs");
-            const { execFileSync } = require("child_process");
-            if (fs.existsSync(".kit-sync.json")) {
-              const cfg = JSON.parse(fs.readFileSync(".kit-sync.json", "utf8"));
-              for (const p of cfg.protectedPaths || []) {
-                if (fs.existsSync(p)) {
-                  try { execFileSync("git", ["checkout", "HEAD", "--", p]); } catch {}
-                }
-              }
-            }
-          '
-
-          CONFLICTS=$(git diff --name-only --diff-filter=U)
-          if [ -n "$CONFLICTS" ]; then
-            git merge --abort || true
-            gh label create kit-update --color "0f4c81" --description "Updates from payload-reusable-kit" 2>/dev/null || true
-            ISSUE_BODY=$(TARGET_REF="$TARGET_REF" CONFLICTS="$CONFLICTS" node -e '
-              console.log([
-                `A new release of \`AilirCareer/payload-reusable-kit\` (\`${process.env.TARGET_REF}\`) is available, but automatic merging hit conflicts in:`,
-                "",
-                "```",
-                process.env.CONFLICTS,
-                "```",
-                "",
-                "Run locally to resolve cleanly:",
-                "```bash",
-                `pnpm kit:sync ${process.env.TARGET_REF}`,
-                "```",
-              ].join("\n"));
-            ')
-            gh issue create \
-              --title "chore(kit): manual conflict resolution needed for ${TARGET_REF}" \
-              --label "kit-update" \
-              --body "$ISSUE_BODY"
-            exit 0
-          fi
-
-          # Update .kit-sync.json metadata
-          TARGET_SHA=$(git rev-parse --short "$TARGET_REF")
-          TARGET_REF="$TARGET_REF" TARGET_SHA="$TARGET_SHA" node -e '
-            const fs = require("fs");
-            const cfg = JSON.parse(fs.readFileSync(".kit-sync.json", "utf8"));
-            cfg.lastSyncedTag = process.env.TARGET_REF;
-            cfg.lastSyncedCommit = process.env.TARGET_SHA;
-            cfg.lastSyncedAt = new Date().toISOString();
-            fs.writeFileSync(".kit-sync.json", JSON.stringify(cfg, null, 2) + "\n");
-          '
-
-          git add .kit-sync.json
+          git add -A
           git commit -m "chore(kit): sync payload-reusable-kit (${TARGET_REF})"
-
-          if command -v pnpm >/dev/null 2>&1 && [ -d node_modules ]; then
-            pnpm exec tsc --noEmit || true
-          fi
-
           git push -u origin "$SYNC_BRANCH" --force-with-lease
 
           gh label create kit-update --color "0f4c81" --description "Updates from payload-reusable-kit" 2>/dev/null || true
           EXISTING_PR=$(gh pr list --head "$SYNC_BRANCH" --state open --json number --jq '.[0].number' || true)
 
-          PR_BODY=$(TARGET_REF="$TARGET_REF" RELEASE_URL="$RELEASE_URL" CHANGELOG="$CHANGELOG" node -e '
+          PR_BODY=$(TARGET_REF="$TARGET_REF" RELEASE_URL="$RELEASE_URL" node -e '
             const lines = [
-              `Automated sync from \`AilirCareer/payload-reusable-kit\` (\`${process.env.TARGET_REF}\`).`,
+              `Automated 3-zone layer sync from \`AilirCareer/payload-reusable-kit\` (\`${process.env.TARGET_REF}\`).`,
             ];
             if (process.env.RELEASE_URL) {
               lines.push(`Release: ${process.env.RELEASE_URL}`);
             }
             lines.push(
               "",
-              "### Included Commits",
-              "```",
-              process.env.CHANGELOG || "(see diff)",
-              "```",
-              "",
-              "### Post-Merge Verification",
-              "- [ ] `pnpm install`",
+              "### Verification",
+              "- [x] `pnpm install`",
+              "- [x] `pnpm exec tsc --noEmit`",
               "- [ ] `pnpm generate:types && pnpm generate:importmap`",
-              "- [ ] `pnpm exec tsc --noEmit`",
               "- [ ] `pnpm test:int`",
             );
             console.log(lines.join("\n"));

@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { FieldLabel, useField, useFormFields } from '@payloadcms/ui'
 import type { RelationshipFieldClientComponent } from 'payload'
 
-import { loadCategories, relationToId, type CategoryDoc } from '../../../globals/Header/adminLookups'
+import { loadCategories, relationToId, type CategoryDoc } from '@/core/admin/adminLookups'
 
 import './index.scss'
 
@@ -139,7 +139,7 @@ export const CategoryTreeField: RelationshipFieldClientComponent = (props) => {
   const scopedRoots = useMemo(
     () =>
       custom.childrenOfSibling
-        ? (siblingNode?.children || []).map((node) => ({ ...node, children: [] }))
+        ? (siblingNode?.children || []).map((node) => ({ ...node, children: [] as TreeNode[] }))
         : roots,
     [custom.childrenOfSibling, roots, siblingNode],
   )

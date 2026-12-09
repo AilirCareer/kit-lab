@@ -2,19 +2,52 @@
   "upstreamRepo": "AilirCareer/payload-reusable-kit",
   "upstreamUrl": "https://github.com/AilirCareer/payload-reusable-kit.git",
   "upstreamBranch": "main",
-  "lastSyncedTag": "v1.0.0",
+  "lastSyncedTag": "v1.1.0",
   "lastSyncedCommit": "",
+  "enabledModules": [
+    "videos",
+    "audio",
+    "galleries",
+    "books",
+    "contentBundles",
+    "microPosts",
+    "arabicEditorial"
+  ],
+  "kitOwnedPaths": [
+    "src/core",
+    "src/modules/types.ts",
+    "src/config/env.ts",
+    "src/config/modules.registry.ts",
+    "src/payload.config.ts",
+    "patches",
+    "scripts/kit-sync.mjs",
+    "scripts/cloudflare-or-next-build.mjs",
+    "scripts/patch-cf-windows-handler.mjs",
+    "scripts/strip-local-media-from-cf-assets.mjs",
+    "scripts/configure-r2-cors.ts",
+    ".agents/rules",
+    ".agents/skills",
+    ".github/workflows/sync-from-kit.yml"
+  ],
+  "seedIfMissingPaths": [
+    "src/config/site.config.ts",
+    "src/config/site.collections.ts"
+  ],
   "protectedPaths": [
     "src/config/site.config.ts",
-    "wrangler.jsonc",
-    "package.json",
-    "pnpm-lock.yaml",
+    "src/config/site.collections.ts",
+    "src/collections",
+    "src/globals",
+    "src/blocks",
+    "src/heros",
+    "src/components",
+    "src/providers",
+    "src/app/(frontend)",
     "src/migrations",
-    "public/branding",
-    "public/manifest.webmanifest",
-    "public/admin.webmanifest",
-    "src/app/(frontend)/globals.css",
+    "public",
+    "wrangler.jsonc",
     ".github/downstream-repos.json",
     "README.md"
-  ]
+  ],
+  "smartMergePackageJson": true
 }

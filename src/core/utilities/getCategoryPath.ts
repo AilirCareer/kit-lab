@@ -1,10 +1,13 @@
 import type { Category } from '@/payload-types'
-import { galleryArchiveHref, isGalleryCategory } from '../../modules/galleries/lib/isGalleryCategory'
+import { siteConfig } from '@/config/site.config'
 
 type CategoryPathSource = Pick<Category, 'slug' | 'breadcrumbs'> & {
   id?: number
   title?: string | null
 }
+
+const GALLERY_CATEGORY_SLUGS = new Set(['pic', 'pics', 'photo', 'photos', 'gallery', 'galleries'])
+const GALLERY_CATEGORY_TITLES = new Set(['صور', 'الصور', 'تغطيات مصورة', 'التغطيات المصورة'])
 
 /**
  * Build the canonical frontend path for a category using nested-docs breadcrumbs.
@@ -13,12 +16,16 @@ type CategoryPathSource = Pick<Category, 'slug' | 'breadcrumbs'> & {
 export function getCategoryPath(category: CategoryPathSource | null | undefined): string {
   if (!category) return '/'
 
-  if (category.slug === 'tweets' || category.slug === 'tweet') {
+  if (siteConfig.features.modules.microPosts && (category.slug === 'tweets' || category.slug === 'tweet')) {
     return '/tweets'
   }
 
-  if (isGalleryCategory(category)) {
-    return galleryArchiveHref()
+  if (siteConfig.features.modules.galleries) {
+    const slug = category.slug?.trim().toLowerCase()
+    const title = category.title?.trim()
+    if ((slug && GALLERY_CATEGORY_SLUGS.has(slug)) || (title && GALLERY_CATEGORY_TITLES.has(title))) {
+      return '/galleries'
+    }
   }
 
   const breadcrumbUrl = category.breadcrumbs?.length

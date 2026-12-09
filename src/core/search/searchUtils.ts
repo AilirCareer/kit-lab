@@ -9,7 +9,7 @@ import {
   splitQueryTokens,
 } from '@/core/search/sanitizeText'
 
-export const ALLOWED_SEARCH_COLLECTIONS = [
+export const ALLOWED_SEARCH_COLLECTIONS: readonly string[] = [
   'posts',
   'pages',
   ...(siteConfig.features.modules.books ? (['books'] as const) : []),

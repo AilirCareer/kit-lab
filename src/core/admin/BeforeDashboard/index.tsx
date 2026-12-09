@@ -17,13 +17,16 @@ import {
   Layers,
   LayoutGrid,
   ListVideo,
+  MessageSquare,
   PlusCircle,
   Search,
   Settings2,
-  Twitter,
 } from 'lucide-react'
 import { siteConfig } from '@/config/site.config'
-import type { DashboardCollectionSummary } from '@/core/endpoints/dashboardStats'
+import type {
+  DashboardCollectionSummary,
+  DashboardGlobalSummary,
+} from '@/core/endpoints/dashboardStats'
 import { tLabel } from '@/core/i18n'
 import './index.scss'
 
@@ -50,7 +53,7 @@ function getCollectionIcon(slug: string): React.FC<{ size?: number }> {
     case 'content-bundles':
       return FolderKanban
     case 'tweets':
-      return Twitter
+      return MessageSquare
     default:
       return Layers
   }
@@ -73,16 +76,20 @@ const formatDate = (isoString?: string | null) => {
 
 export const BeforeDashboard: React.FC = () => {
   const [collections, setCollections] = useState<DashboardCollectionSummary[]>([])
+  const [globals, setGlobals] = useState<DashboardGlobalSummary[]>([])
   const [loading, setLoading] = useState(true)
   const [activeTab, setActiveTab] = useState<string>('posts')
 
   useEffect(() => {
     let mounted = true
     fetch('/api/dashboard-stats', { credentials: 'include' })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
+      .then((res): Promise<any> => (res.ok ? res.json() : Promise.resolve(null)))
+      .then((data: any) => {
         if (!mounted || !data?.collections) return
         setCollections(data.collections)
+        if (Array.isArray(data.globals)) {
+          setGlobals(data.globals)
+        }
         if (data.collections.length > 0 && !data.collections.some((c: any) => c.slug === activeTab)) {
           setActiveTab(data.collections[0].slug)
         }
@@ -279,14 +286,18 @@ export const BeforeDashboard: React.FC = () => {
           </h2>
         </div>
         <div className="bd-directory__grid">
-          <Link href="/admin/globals/header" className="bd-dir-card">
-            <span>{tLabel('Header & Navigation', 'الترويسة والقائمة الرئيسية')}</span>
-            <ArrowUpRight size={14} />
-          </Link>
-          <Link href="/admin/globals/footer" className="bd-dir-card">
-            <span>{tLabel('Footer', 'التذييل والروابط السفلية')}</span>
-            <ArrowUpRight size={14} />
-          </Link>
+          {(globals.length > 0
+            ? globals
+            : [
+                { slug: 'header', label: tLabel('Header & Navigation', 'الترويسة والقائمة الرئيسية') },
+                { slug: 'footer', label: tLabel('Footer', 'التذييل والروابط السفلية') },
+              ]
+          ).map((g) => (
+            <Link key={g.slug} href={`/admin/globals/${g.slug}`} className="bd-dir-card">
+              <span>{g.label}</span>
+              <ArrowUpRight size={14} />
+            </Link>
+          ))}
           <Link href="/admin/collections/users" className="bd-dir-card">
             <span>{tLabel('Users & Roles', 'المحررون والصلاحيات')}</span>
             <ArrowUpRight size={14} />

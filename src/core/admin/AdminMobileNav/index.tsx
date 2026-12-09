@@ -35,7 +35,6 @@ import {
   Settings2,
   SlidersHorizontal,
   Sparkles,
-  Twitter,
   Upload,
   Users,
   X,
@@ -109,7 +108,7 @@ const QUICK_ITEMS: QuickItem[] = [
     label: 'تدوينة / تغريدة جديدة',
     sub: 'إضافة ونشر تدوينة سريعة',
     href: `${ADMIN_ROOT}/collections/tweets/create`,
-    icon: <Twitter size={20} />,
+    icon: <MessageSquare size={20} />,
     group: 'create',
     accent: 'emerald',
   },
@@ -212,7 +211,7 @@ const QUICK_ITEMS: QuickItem[] = [
     label: 'التدوينات والتغريدات',
     sub: 'إدارة ونشر التدوينات والتغريدات القصيرة',
     href: `${ADMIN_ROOT}/collections/tweets`,
-    icon: <Twitter size={19} />,
+    icon: <MessageSquare size={19} />,
     group: 'content',
   },
   {
@@ -385,7 +384,7 @@ export const AdminMobileNav: React.FC<{ children?: React.ReactNode }> = ({ child
           if (accountEl && accountEl.parentElement === actionsWrapper) {
             actionsWrapper.insertBefore(slot, accountEl)
           } else {
-            actionsWrapper.prepend(slot)
+            actionsWrapper.insertBefore(slot, actionsWrapper.firstChild)
           }
         }
         setHeaderSlot(slot)
@@ -400,7 +399,7 @@ export const AdminMobileNav: React.FC<{ children?: React.ReactNode }> = ({ child
         if (!sSlot) {
           sSlot = document.createElement('div')
           sSlot.className = 'admin-sidebar-brand-slot'
-          navScroll.prepend(sSlot)
+          navScroll.insertBefore(sSlot, navScroll.firstChild)
         }
         setSidebarSlot(sSlot)
       }
@@ -510,8 +509,8 @@ export const AdminMobileNav: React.FC<{ children?: React.ReactNode }> = ({ child
         credentials: 'include',
         signal: controller.signal,
       })
-        .then((r) => (r.ok ? r.json() : { items: [] }))
-        .then((data) => {
+        .then((r): Promise<any> => (r.ok ? r.json() : Promise.resolve({ items: [] })))
+        .then((data: any) => {
           const items: LiveSearchResult[] = []
           const list = Array.isArray(data?.items)
             ? data.items

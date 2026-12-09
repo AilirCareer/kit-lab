@@ -13,7 +13,8 @@ const getImageURL = (image?: Media | Config['db']['defaultIDType'] | null) => {
   let url = `${serverUrl}${siteConfig.branding.ogImageUrl}`
 
   if (image && typeof image === 'object' && 'url' in image) {
-    const source = image.url || image.sizes?.og?.url
+    const imageWithSizes = image as Media & { sizes?: { og?: { url?: string | null } } }
+    const source = image.url || imageWithSizes.sizes?.og?.url
     const transformed = source ? getMediaUrl(source, image.updatedAt, mediaImagePresets.og) : ''
     if (transformed) url = transformed
   }
@@ -21,11 +22,21 @@ const getImageURL = (image?: Media | Config['db']['defaultIDType'] | null) => {
   return url
 }
 
-type MetaDoc = (Partial<Page> | Partial<Post> | Partial<Category> | Record<string, any>) | null
+type MetaFields = {
+  title?: string | null
+  description?: string | null
+  image?: Media | Config['db']['defaultIDType'] | null
+}
+
+type MetaDoc =
+  | (Partial<Page> | Partial<Post> | Partial<Category> | Record<string, any>) & {
+      meta?: MetaFields | null
+    }
+  | null
 
 function getDocTitle(doc: MetaDoc): string | undefined {
   if (!doc) return undefined
-  if (doc.meta && typeof doc.meta === 'object' && 'title' in doc.meta && doc.meta.title) {
+  if ('meta' in doc && doc.meta && typeof doc.meta === 'object' && doc.meta.title) {
     return String(doc.meta.title)
   }
   if ('title' in doc && doc.title) return String(doc.title)
@@ -34,12 +45,7 @@ function getDocTitle(doc: MetaDoc): string | undefined {
 
 function getDocDescription(doc: MetaDoc): string | undefined {
   if (!doc) return undefined
-  if (
-    doc.meta &&
-    typeof doc.meta === 'object' &&
-    'description' in doc.meta &&
-    doc.meta.description
-  ) {
+  if ('meta' in doc && doc.meta && typeof doc.meta === 'object' && doc.meta.description) {
     return sanitizeText(String(doc.meta.description))
   }
   if ('description' in doc && typeof doc.description === 'string') {
@@ -50,7 +56,7 @@ function getDocDescription(doc: MetaDoc): string | undefined {
 
 function getDocImage(doc: MetaDoc) {
   if (!doc) return null
-  if (doc.meta && typeof doc.meta === 'object' && 'image' in doc.meta && doc.meta.image) {
+  if ('meta' in doc && doc.meta && typeof doc.meta === 'object' && doc.meta.image) {
     return doc.meta.image as Media | Config['db']['defaultIDType'] | null | undefined
   }
   if ('coverImage' in doc && doc.coverImage) {

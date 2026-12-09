@@ -13,6 +13,11 @@ const SYSTEM_COLLECTIONS = new Set([
   'payload-migrations',
 ])
 
+export interface DashboardGlobalSummary {
+  slug: string
+  label: string
+}
+
 export interface DashboardCollectionSummary {
   slug: string
   singular: string
@@ -107,8 +112,14 @@ export async function dashboardStatsHandler(req: PayloadRequest): Promise<Respon
       }),
     )
 
+    const globals: DashboardGlobalSummary[] = (req.payload.config.globals ?? []).map((g) => ({
+      slug: g.slug,
+      label: resolveLabel(g.label, g.slug),
+    }))
+
     return Response.json({
       collections: summaries,
+      globals,
     })
   } catch (err: any) {
     req.payload.logger.error(`Error loading dashboard stats: ${err?.message || err}`)

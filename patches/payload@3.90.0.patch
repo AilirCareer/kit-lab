@@ -1,0 +1,18 @@
+diff --git a/dist/auth/strategies/local/generatePasswordSaltHash.js b/dist/auth/strategies/local/generatePasswordSaltHash.js
+index 7eb8b1c2e274e5c58736c7b29a77424ed91de0fc..821663f30382a44b8cf8aa8acc620d2151b6b4b9 100644
+--- a/dist/auth/strategies/local/generatePasswordSaltHash.js
++++ b/dist/auth/strategies/local/generatePasswordSaltHash.js
+@@ -2,7 +2,12 @@ import crypto from 'crypto';
+ import { ValidationError } from '../../../errors/index.js';
+ import { password } from '../../../fields/validations.js';
+ const currentPasswordHashPrefix = 'pbkdf2-sha256-v1:';
+-const currentPasswordHashIterations = 600000;
++// Patched for Cloudflare Workers (workerd): PBKDF2 iteration counts above 100000
++// throw NotSupportedError in the Workers runtime, so 600000 -> 100000.
++// Applies to both hashing (generatePasswordSaltHash) and verification
++// (authenticate.js imports getPasswordHashParameters from this file).
++// Keep this patch pinned to payload@3.90.0; re-check on upgrades.
++const currentPasswordHashIterations = 100000;
+ const currentPasswordHashKeyLength = 32;
+ const legacyPasswordHashIterations = 25000;
+ const legacyPasswordHashKeyLength = 512;

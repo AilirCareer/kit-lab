@@ -19,7 +19,7 @@ export const appearanceOptions: Record<LinkAppearances, { label: string; value: 
 const referenceCollections: CollectionSlug[] = [
   'pages',
   'posts',
-  ...(siteConfig.features.modules.books ? (['books'] as CollectionSlug[]) : []),
+  ...(siteConfig.features.modules.books ? (['books'] as unknown as CollectionSlug[]) : []),
 ]
 
 type LinkType = (options?: {

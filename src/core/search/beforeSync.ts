@@ -1,5 +1,5 @@
 import { BeforeSync, DocToSync } from '@payloadcms/plugin-search/types'
-import { OCCASIONS_OPTIONS } from '@/modules/videos/Collections/Videos/constants'
+import { OCCASIONS_OPTIONS } from '@/core/i18n/occasions'
 import { tLabel } from '@/core/i18n'
 import { sanitizeText, normalizeArabic } from '@/core/search/sanitizeText'
 import { isIgnoredCategory } from '@/core/search/searchUtils'
@@ -331,7 +331,7 @@ export const beforeSyncWithSearch: BeforeSync = async ({ req, originalDoc, searc
       }
 
       const doc = await req.payload.findByID({
-        collection: 'libraryCategories',
+        collection: 'libraryCategories' as any,
         id: cat,
         disableErrors: true,
         depth: 0,

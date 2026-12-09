@@ -60,7 +60,9 @@ export const ContentStatsFilter: React.FC<ContentStatsFilterProps> = ({
   useEffect(() => {
     let isMounted = true
     fetch(`/api/${collectionSlug}/stats`, { credentials: 'include' })
-      .then((res) => (res.ok ? res.json() : null))
+      .then((res): Promise<ContentStats | null> =>
+        res.ok ? (res.json() as Promise<ContentStats>) : Promise.resolve(null),
+      )
       .then((data) => {
         if (isMounted && data) {
           setStats(data)

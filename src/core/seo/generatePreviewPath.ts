@@ -1,7 +1,11 @@
 import type { CollectionSlug, PayloadRequest } from 'payload'
-import type { PreviewSearchParams } from '@/app/(frontend)/next/preview/route'
 import { getPreviewSecret } from '@/config/env'
 import { encodePostPath } from '@/core/utilities/postPath'
+
+export type PreviewSearchParams = {
+  path: string
+  previewSecret: string
+}
 
 const BASE_PREVIEW_PREFIXES: Record<string, string> = {
   posts: '/posts',

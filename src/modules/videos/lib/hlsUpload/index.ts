@@ -9,15 +9,11 @@ import { formatDurationSecondsToHms } from '@/modules/videos/lib/hlsParser'
 import { uploadFileToR2 } from '@/core/storage/r2DirectUpload'
 import { cleanHlsFolderTitle } from '@/modules/videos/lib/videoHlsMatcher'
 
-export interface ExtractedHlsPackage {
-  folderName: string
-  files: File[]
-}
-
-export interface ExtractedDropResult {
-  hlsPackages: ExtractedHlsPackage[]
-  regularFiles: File[]
-}
+import {
+  extractHlsAndRegularFromDataTransfer,
+  type ExtractedDropResult,
+  type ExtractedHlsPackage,
+} from '@/core/storage/dropExtract'
 
 export interface PreparedHlsTrack {
   info: HlsVariantInfo
@@ -98,113 +94,10 @@ function sanitizeBasenameForR2Match(filename: string): string {
   return base.replace(/\s+/g, '_').replace(/[^\w\d._-]/g, '_').toLowerCase()
 }
 
-async function readAllDirectoryEntries(
-  reader: FileSystemDirectoryReader,
-): Promise<FileSystemEntry[]> {
-  const entries: FileSystemEntry[] = []
-  while (true) {
-    const batch = await new Promise<FileSystemEntry[]>((resolve, reject) => {
-      reader.readEntries(resolve, reject)
-    })
-    if (!batch || batch.length === 0) break
-    entries.push(...batch)
-  }
-  return entries
-}
-
-async function collectFilesFlat(dirEntry: FileSystemDirectoryEntry): Promise<File[]> {
-  const result: File[] = []
-  const reader = dirEntry.createReader()
-  const children = await readAllDirectoryEntries(reader)
-
-  for (const child of children) {
-    if (child.isFile) {
-      const file = await new Promise<File>((resolve, reject) => {
-        ;(child as FileSystemFileEntry).file(resolve, reject)
-      })
-      if (!isDirectoryPlaceholderFile(file)) {
-        result.push(file)
-      }
-    } else if (child.isDirectory) {
-      const nested = await collectFilesFlat(child as FileSystemDirectoryEntry)
-      result.push(...nested)
-    }
-  }
-  return result
-}
-
-async function walkEntryForHls(
-  entry: FileSystemEntry,
-  hlsPackages: ExtractedHlsPackage[],
-  regularFiles: File[],
-): Promise<void> {
-  if (entry.isFile) {
-    const file = await new Promise<File>((resolve, reject) => {
-      ;(entry as FileSystemFileEntry).file(resolve, reject)
-    })
-    if (!isDirectoryPlaceholderFile(file)) {
-      regularFiles.push(file)
-    }
-    return
-  }
-
-  if (!entry.isDirectory) return
-
-  const dirEntry = entry as FileSystemDirectoryEntry
-  const reader = dirEntry.createReader()
-  const children = await readAllDirectoryEntries(reader)
-
-  const hasMasterPlaylist = children.some(
-    (child) => child.isFile && child.name.toLowerCase() === 'master.m3u8',
-  )
-
-  if (hasMasterPlaylist) {
-    const folderFiles = await collectFilesFlat(dirEntry)
-    if (folderFiles.length > 0) {
-      hlsPackages.push({
-        folderName: dirEntry.name,
-        files: folderFiles,
-      })
-    }
-    return
-  }
-
-  for (const child of children) {
-    await walkEntryForHls(child, hlsPackages, regularFiles)
-  }
-}
-
-export async function extractHlsAndRegularFromDataTransfer(
-  dataTransfer: DataTransfer,
-): Promise<ExtractedDropResult> {
-  const hlsPackages: ExtractedHlsPackage[] = []
-  const regularFiles: File[] = []
-
-  const rawItems = dataTransfer.items ? Array.from(dataTransfer.items) : []
-  const syncEntries = rawItems
-    .map((item) => item.webkitGetAsEntry?.())
-    .filter((entry): entry is FileSystemEntry => Boolean(entry))
-
-  if (syncEntries.length > 0) {
-    for (const entry of syncEntries) {
-      await walkEntryForHls(entry, hlsPackages, regularFiles)
-    }
-    return { hlsPackages, regularFiles }
-  }
-
-  const fallbackFiles = Array.from(dataTransfer.files || []).filter(
-    (file) => !isDirectoryPlaceholderFile(file),
-  )
-
-  // Handle case where user dropped all files directly from inside an HLS folder
-  if (fallbackFiles.some((f) => f.name.toLowerCase() === 'master.m3u8')) {
-    return {
-      hlsPackages: [{ folderName: 'hls-video', files: fallbackFiles }],
-      regularFiles: [],
-    }
-  }
-
-  return { hlsPackages: [], regularFiles: fallbackFiles }
+export {
+  extractHlsAndRegularFromDataTransfer,
+  type ExtractedDropResult,
+  type ExtractedHlsPackage,
 }
 
 export function extractHlsAndRegularFromFileList(

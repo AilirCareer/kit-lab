@@ -8,20 +8,15 @@ import type { GetPlatformProxyOptions } from 'wrangler'
 
 import { getCronSecret, getPayloadSecret } from '@/config/env'
 import { getActiveModuleCollections, getActiveModuleEndpoints } from '@/config/modules.registry'
+import { siteSchema } from '@/config/site.collections'
 import { siteConfig } from '@/config/site.config'
-import { Categories } from '@/collections/Categories'
-import { Media } from '@/collections/Media'
-import { Pages } from '@/collections/Pages'
-import { Posts } from '@/collections/Posts'
-import { Users } from '@/collections/Users'
 import { dashboardStatsHandler } from '@/core/endpoints/dashboardStats'
 import { defaultLexical } from '@/core/fields/defaultLexical'
 import { getPayloadI18nConfig } from '@/core/i18n'
-import { plugins } from '@/core/plugins'
+import { buildCorePlugins } from '@/core/plugins'
+import { cloudflareLogger } from '@/core/runtime/cloudflareLogger'
 import { isCloudflareWorkers } from '@/core/runtime/isCloudflareWorkers'
 import { getServerSideURL } from '@/core/utilities/getURL'
-import { Footer } from '@/globals/Footer/config'
-import { Header } from '@/globals/Header/config'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -37,27 +32,47 @@ const globalForCf = globalThis as unknown as {
 
 const isWorker = isCloudflareWorkers()
 const isProduction = process.env.NODE_ENV === 'production'
+const isCLI =
+  !isWorker &&
+  process.argv.some(
+    (value) =>
+      /(?:^|[\\/])payload(?:[\\/]bin\.js)?$/.test(value) ||
+      /^(generate|migrate):?/.test(value) ||
+      value.includes(`${path.sep}scripts${path.sep}`),
+  )
 
 const cloudflare =
-  isWorker || isProduction
+  isWorker || (isProduction && !isCLI)
     ? await getCloudflareContext({ async: true })
     : await getCloudflareContextFromWrangler()
 
+const cfEnv = cloudflare?.env as Record<string, any> | undefined
+
+const allowedOrigins = Array.from(
+  new Set([getServerSideURL(), ...(siteConfig.security?.allowedOrigins ?? [])].filter(Boolean)),
+)
+
 export default buildConfig({
   i18n: getPayloadI18nConfig(),
+  ...(siteConfig.locale.contentLocalization
+    ? { localization: siteConfig.locale.contentLocalization }
+    : {}),
   admin: {
     components: {
-      beforeLogin: ['@/core/admin/BeforeLogin'],
-      afterLogin: ['@/core/admin/AfterLogin'],
-      beforeDashboard: ['@/core/admin/BeforeDashboard'],
+      beforeLogin: siteSchema.adminComponents?.beforeLogin ?? ['@/core/admin/BeforeLogin'],
+      afterLogin: siteSchema.adminComponents?.afterLogin ?? ['@/core/admin/AfterLogin'],
+      beforeDashboard: siteSchema.adminComponents?.beforeDashboard ?? [
+        '@/core/admin/BeforeDashboard',
+      ],
       providers: [
         ...(siteConfig.admin.pwaEnabled ? ['@/core/admin/AdminPwa'] : []),
         ...(siteConfig.admin.mobileNavEnabled ? ['@/core/admin/AdminMobileNav'] : []),
       ],
       graphics: {
-        Logo: '@/core/admin/Logo/Logo',
-        Icon: '@/core/admin/Logo/Icon',
+        Logo: siteSchema.adminComponents?.logo ?? '@/core/admin/Logo/Logo',
+        Icon: siteSchema.adminComponents?.icon ?? '@/core/admin/Logo/Icon',
       },
+      ...(siteSchema.adminComponents?.views ? { views: siteSchema.adminComponents.views } : {}),
     },
     importMap: {
       baseDir: path.resolve(dirname),
@@ -85,7 +100,7 @@ export default buildConfig({
         ],
       },
     },
-    user: Users.slug,
+    user: siteSchema.adminUserSlug || 'users',
     livePreview: {
       breakpoints: [
         {
@@ -115,6 +130,7 @@ export default buildConfig({
       method: 'get',
       handler: dashboardStatsHandler,
     },
+    ...(siteSchema.endpoints ?? []),
     ...getActiveModuleEndpoints(),
   ],
   editor: defaultLexical,
@@ -124,11 +140,13 @@ export default buildConfig({
       !isWorker && process.env.NODE_ENV !== 'production' && process.env.PAYLOAD_ENABLE_PUSH === '1',
     migrationDir: path.resolve(dirname, 'migrations'),
   }),
-  collections: [Pages, Posts, Categories, Media, Users, ...getActiveModuleCollections()],
-  cors: [getServerSideURL()].filter(Boolean),
-  globals: [Header, Footer],
-  plugins,
-  secret: getPayloadSecret(),
+  collections: [...siteSchema.collections, ...getActiveModuleCollections()],
+  cors: allowedOrigins,
+  csrf: allowedOrigins,
+  globals: siteSchema.globals,
+  plugins: buildCorePlugins({ cloudflareEnv: cfEnv }),
+  logger: isWorker || isProduction ? cloudflareLogger : undefined,
+  secret: getPayloadSecret(cfEnv),
   ...(sharp ? { sharp } : {}),
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
@@ -137,7 +155,7 @@ export default buildConfig({
     access: {
       run: ({ req }: { req: PayloadRequest }): boolean => {
         if (req.user) return true
-        const secret = getCronSecret()
+        const secret = getCronSecret(cfEnv)
         if (!secret) return false
         const authHeader = req.headers.get('authorization')
         return authHeader === `Bearer ${secret}`
@@ -149,13 +167,18 @@ export default buildConfig({
 
 function getCloudflareContextFromWrangler(): Promise<CloudflareContext> {
   if (!globalForCf.__payloadCfContextPromise) {
+    const remoteBindings =
+      process.env.WRANGLER_REMOTE === '1' ||
+      process.env.CF_D1_REMOTE === '1' ||
+      process.env.USE_REMOTE_CLOUDFLARE_BINDINGS === 'true'
+
     globalForCf.__payloadCfContextPromise = import(
       /* webpackIgnore: true */ `${'__wrangler'.replaceAll('_', '')}`
     )
       .then(({ getPlatformProxy }) =>
         getPlatformProxy({
           environment: process.env.CLOUDFLARE_ENV,
-          remoteBindings: process.env.WRANGLER_REMOTE === '1',
+          remoteBindings,
         } satisfies GetPlatformProxyOptions),
       )
       .catch((err) => {

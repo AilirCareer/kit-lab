@@ -96,8 +96,10 @@ const MediaPickerField: UploadFieldClientComponent = ({ field, path, readOnly })
       credentials: 'include',
       signal: controller.signal,
     })
-      .then((response) => (response.ok ? response.json() : null))
-      .then((data: MediaDoc | null) => {
+      .then((response): Promise<MediaDoc | null> =>
+        response.ok ? (response.json() as Promise<MediaDoc>) : Promise.resolve(null),
+      )
+      .then((data) => {
         setDoc(data)
         setLoadingDoc(false)
       })

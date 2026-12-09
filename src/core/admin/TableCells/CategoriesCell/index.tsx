@@ -36,9 +36,13 @@ export const CategoriesCell: React.FC<CategoriesCellProps> = ({
     const fetchCategories = async () => {
       try {
         const [catsRes, libCatsRes] = await Promise.all([
-          fetch('/api/categories?limit=100&depth=0').then((r) => (r.ok ? r.json() : null)).catch(() => null),
+          fetch('/api/categories?limit=100&depth=0')
+            .then((r): Promise<any> => (r.ok ? r.json() : Promise.resolve(null)))
+            .catch((): null => null),
           siteConfig.features.modules.books
-            ? fetch('/api/libraryCategories?limit=100&depth=0').then((r) => (r.ok ? r.json() : null)).catch(() => null)
+            ? fetch('/api/libraryCategories?limit=100&depth=0')
+                .then((r): Promise<any> => (r.ok ? r.json() : Promise.resolve(null)))
+                .catch((): null => null)
             : Promise.resolve(null),
         ])
 

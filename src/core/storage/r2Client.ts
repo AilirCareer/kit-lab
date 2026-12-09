@@ -11,8 +11,9 @@ import {
   DeleteObjectsCommand,
 } from '@aws-sdk/client-s3'
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
+import { siteConfig } from '@/config/site.config'
 import { buildContentDispositionAttachment } from './downloadFilename'
-import { formatDeterministicHlsFolderKeyFromName } from '../../modules/videos/lib/videoHlsMatcher'
+import { formatDeterministicHlsFolderKeyFromName } from './hlsKeys'
 
 export interface R2Config {
   endpoint: string
@@ -57,6 +58,8 @@ export function getR2S3Client(): S3Client {
       secretAccessKey: config.secretAccessKey,
     },
     forcePathStyle: true,
+    requestChecksumCalculation: 'WHEN_REQUIRED',
+    responseChecksumValidation: 'WHEN_REQUIRED',
   })
   return cachedClient
 }
@@ -185,10 +188,13 @@ export async function initiateMultipartUpload(params: {
   prefix?: string
   exactKey?: string
   cacheControl?: string
-}): Promise<{ uploadId: string; key: string; publicUrl: string }> {
+}): Promise<{ uploadId: string; key: string; filename: string; publicUrl: string }> {
   const { bucket, publicUrl } = getR2Config()
   const client = getR2S3Client()
-  const key = params.exactKey || sanitizeR2Key(params.filename)
+  const cleanFilename = sanitizeR2Key(params.filename)
+  const configuredPrefix = (siteConfig.storage?.s3Prefix || '').replace(/^\/+|\/+$/g, '')
+  const key =
+    params.exactKey || (configuredPrefix ? `${configuredPrefix}/${cleanFilename}` : cleanFilename)
 
   const command = new CreateMultipartUploadCommand({
     Bucket: bucket,
@@ -208,6 +214,7 @@ export async function initiateMultipartUpload(params: {
   return {
     uploadId: res.UploadId,
     key,
+    filename: cleanFilename,
     publicUrl: `${publicUrl.replace(/\/$/, '')}/${key}`,
   }
 }

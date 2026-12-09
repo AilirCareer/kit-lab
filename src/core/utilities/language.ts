@@ -1,5 +1,4 @@
 import type { Category, Post } from '@/payload-types'
-import type { CardPostData } from '@/components/Card'
 
 /**
  * Checks if a given text is predominantly in English (Latin alphabet) vs Arabic.
@@ -59,7 +58,10 @@ export function isEnglishCategory(
  * Checks if a post is an English post by evaluating its categories, title, and slug.
  */
 export function isEnglishPost(
-  post?: Post | CardPostData | { title?: string | null; slug?: string | null; categories?: any[] } | null,
+  post?:
+    | Post
+    | { title?: string | null; slug?: string | null; categories?: unknown[] | null }
+    | null,
 ): boolean {
   if (!post) return false
 

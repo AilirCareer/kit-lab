@@ -123,9 +123,12 @@ export const ensurePostNumericPathAfterChange: CollectionAfterChangeHook<Post> =
   const next = buildPostPathSlug(doc.id, date)
   if (doc.slug === next) return doc
 
+  const docWithLegacy = doc as Post & { legacySlug?: string | null }
   const previousSlug = previousDoc?.slug || doc.slug
   const legacySlug =
-    !doc.legacySlug && previousSlug && previousSlug !== next ? previousSlug : doc.legacySlug
+    !docWithLegacy.legacySlug && previousSlug && previousSlug !== next
+      ? previousSlug
+      : docWithLegacy.legacySlug
 
   try {
     const updated = await req.payload.update({
@@ -133,8 +136,8 @@ export const ensurePostNumericPathAfterChange: CollectionAfterChangeHook<Post> =
       id: doc.id,
       data: {
         slug: next,
-        ...(legacySlug && legacySlug !== doc.legacySlug ? { legacySlug } : {}),
-      },
+        ...(legacySlug && legacySlug !== docWithLegacy.legacySlug ? { legacySlug } : {}),
+      } as any,
       depth: 0,
       overrideAccess: true,
       context: {
@@ -146,7 +149,12 @@ export const ensurePostNumericPathAfterChange: CollectionAfterChangeHook<Post> =
     })
 
     // If legacySlug was already taken, register a redirect for the previous path.
-    if (previousSlug && previousSlug !== next && doc.legacySlug && doc.legacySlug !== previousSlug) {
+    if (
+      previousSlug &&
+      previousSlug !== next &&
+      docWithLegacy.legacySlug &&
+      docWithLegacy.legacySlug !== previousSlug
+    ) {
       const from = `/posts/${previousSlug}`
       const existing = await req.payload.find({
         collection: 'redirects',

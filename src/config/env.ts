@@ -11,8 +11,15 @@ const isProductionRuntime = (): boolean =>
   !process.argv.some((arg) => arg.includes('generate') || arg.includes('migrate')) &&
   process.env.NEXT_PHASE !== 'phase-production-build'
 
-export function getPayloadSecret(): string {
-  const secret = process.env.PAYLOAD_SECRET?.trim() || ''
+function readEnvOrBinding(key: string, cfEnv?: Record<string, unknown>): string {
+  const fromProcess = process.env[key]?.trim()
+  if (fromProcess) return fromProcess
+  const fromBinding = cfEnv?.[key]
+  return typeof fromBinding === 'string' ? fromBinding.trim() : ''
+}
+
+export function getPayloadSecret(cfEnv?: Record<string, unknown>): string {
+  const secret = readEnvOrBinding('PAYLOAD_SECRET', cfEnv)
 
   if (!secret || KNOWN_PLACEHOLDER_SECRETS.has(secret)) {
     if (isProductionRuntime()) {
@@ -26,14 +33,14 @@ export function getPayloadSecret(): string {
   return secret
 }
 
-export function getCronSecret(): string | null {
-  const secret = process.env.CRON_SECRET?.trim() || ''
+export function getCronSecret(cfEnv?: Record<string, unknown>): string | null {
+  const secret = readEnvOrBinding('CRON_SECRET', cfEnv)
   if (!secret || KNOWN_PLACEHOLDER_SECRETS.has(secret)) return null
   return secret
 }
 
-export function getPreviewSecret(): string | null {
-  const secret = process.env.PREVIEW_SECRET?.trim() || ''
+export function getPreviewSecret(cfEnv?: Record<string, unknown>): string | null {
+  const secret = readEnvOrBinding('PREVIEW_SECRET', cfEnv)
   if (!secret || KNOWN_PLACEHOLDER_SECRETS.has(secret)) return null
   return secret
 }

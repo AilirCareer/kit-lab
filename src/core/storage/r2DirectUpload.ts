@@ -542,7 +542,7 @@ export function uploadViaStandardApiWithProgress(
           signal,
         })
         if (checkRes.ok) {
-          const checkData = await checkRes.json()
+          const checkData = (await checkRes.json()) as any
           if (checkData.exists && checkData.doc) {
             options.onProgress?.({
               id: file.name,
@@ -756,7 +756,7 @@ export function uploadViaStandardApiWithProgress(
 
 /**
  * Smart, resilient uploader:
- * - Uses Direct-to-R2 S3 Multipart for videos, audio, and large files (> 10MB)
+ * - Uses Direct-to-R2 S3 Multipart for PDFs/books, video, audio, and files > 5MB
  * - Reports granular byte-level progress (uploaded, remaining, speed, ETA, chunks)
  * - Falls back gracefully to XHR standard upload for small files or local dev without R2 env
  */
@@ -780,11 +780,21 @@ export async function uploadFileToR2(
     options.watchdogCheckIntervalMs ?? DEFAULT_WATCHDOG_CHECK_INTERVAL_MS
   const retryBaseDelayMs = options.retryBaseDelayMs ?? DEFAULT_RETRY_BASE_DELAY_MS
 
+  const lowerName = file.name.toLowerCase()
+  const isPdfOrBook =
+    file.type === 'application/pdf' ||
+    file.type === 'application/epub+zip' ||
+    lowerName.endsWith('.pdf') ||
+    lowerName.endsWith('.epub')
   const isVideoOrAudio =
     file.type.startsWith('video/') || file.type.startsWith('audio/')
-  const isLargeFile = file.size > 10 * 1024 * 1024
+  const isLargeFile = file.size > 5 * 1024 * 1024
   const shouldUseDirectR2 =
-    options.forceDirectR2 || Boolean(options.hlsFolderKey) || isVideoOrAudio || isLargeFile
+    options.forceDirectR2 ||
+    Boolean(options.hlsFolderKey) ||
+    isVideoOrAudio ||
+    isPdfOrBook ||
+    isLargeFile
 
   if (!shouldUseDirectR2) {
     return uploadViaStandardApiWithProgress(file, options, signal)
@@ -834,7 +844,7 @@ export async function uploadFileToR2(
       })
 
       if (listRes.ok) {
-        const listData = await listRes.json()
+        const listData = (await listRes.json()) as any
         if (listData.valid && Array.isArray(listData.parts) && listData.parts.length > 0) {
           isResumed = true
           for (const p of listData.parts) {
@@ -877,13 +887,13 @@ export async function uploadFileToR2(
       if (file.size <= 25 * 1024 * 1024) {
         return uploadViaStandardApiWithProgress(file, options, signal)
       }
-      const errData = await initRes.json().catch(() => ({}))
+      const errData = (await initRes.json().catch(() => ({}))) as { error?: string }
       throw new Error(
         errData.error || `تعذّر بدء الرفع السحابي المباشر (HTTP ${initRes.status})`,
       )
     }
 
-    const initData = await initRes.json()
+    const initData = (await initRes.json()) as any
 
     // Automated duplicate detection: If identical file already exists in library, reuse it immediately
     if (initData.alreadyExists && initData.doc) {
@@ -978,11 +988,11 @@ export async function uploadFileToR2(
       )
 
       if (!signRes.ok) {
-        const errData = await signRes.json().catch(() => ({}))
+        const errData = (await signRes.json().catch(() => ({}))) as { error?: string }
         throw new Error(errData.error || 'تعذّر توليد روابط الرفع السحابية المجزأة')
       }
 
-      const { urls }: { urls: Record<number, string> } = await signRes.json()
+      const { urls } = (await signRes.json()) as { urls: Record<number, string> }
       const signedAt = Date.now()
       for (const num of partNumbers) {
         const signedUrl = urls?.[num]
@@ -1160,7 +1170,17 @@ export async function uploadFileToR2(
       )
       await Promise.all(workers)
     } catch (err: any) {
-      // NOTE: Do NOT abort remote multipart upload here!
+      if (
+        err?.name !== 'AbortError' &&
+        !signal?.aborted &&
+        file.size <= 25 * 1024 * 1024 &&
+        !options.skipMediaRegistration &&
+        !options.hlsFolderKey
+      ) {
+        void abortR2Multipart(key, uploadId, file)
+        return uploadViaStandardApiWithProgress(file, options, signal)
+      }
+      // NOTE: Do NOT abort remote multipart upload for large/HLS files!
       // Keeping it on R2 allows the user to resume at any time from this exact point!
       throw err
     } finally {
@@ -1220,11 +1240,11 @@ export async function uploadFileToR2(
   })
 
   if (!completeRes.ok) {
-    const errData = await completeRes.json().catch(() => ({}))
+    const errData = (await completeRes.json().catch(() => ({}))) as { error?: string }
     throw new Error(errData.error || 'تعذّر إتمام تجميع الملف في السحابة')
   }
 
-  const completeData = await completeRes.json()
+  const completeData = (await completeRes.json()) as any
   // Upload complete! Clean up the local session storage
   clearUploadSession(file)
 
@@ -1316,7 +1336,9 @@ export async function checkDuplicatesBatch(
       signal,
     })
     if (!res.ok) return {}
-    const data = await res.json()
+    const data = (await res.json()) as {
+      duplicates?: Record<string, { doc: any; matchReason: string }>
+    }
     return data.duplicates || {}
   } catch {
     return {}

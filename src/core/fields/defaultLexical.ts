@@ -13,9 +13,9 @@ import { siteConfig } from '@/config/site.config'
 const linkableCollections: CollectionSlug[] = [
   'pages',
   'posts',
-  ...(siteConfig.features.modules.books ? (['books'] as CollectionSlug[]) : []),
-  ...(siteConfig.features.modules.videos ? (['videos'] as CollectionSlug[]) : []),
-  ...(siteConfig.features.modules.audio ? (['audio'] as CollectionSlug[]) : []),
+  ...(siteConfig.features.modules.books ? (['books'] as unknown as CollectionSlug[]) : []),
+  ...(siteConfig.features.modules.videos ? (['videos'] as unknown as CollectionSlug[]) : []),
+  ...(siteConfig.features.modules.audio ? (['audio'] as unknown as CollectionSlug[]) : []),
 ]
 
 export const defaultLexical = lexicalEditor({

@@ -1,6 +1,7 @@
 export type SupportedLanguage = 'en' | 'ar'
 export type TextDirection = 'ltr' | 'rtl'
 export type PostSlugStrategy = 'title-slug' | 'date-id'
+export type StorageMode = 's3-presigned' | 'r2-binding'
 
 export interface SiteConfig {
   identity: {
@@ -17,6 +18,11 @@ export interface SiteConfig {
     direction: TextDirection
     timezone: string
     enableHijriDates: boolean
+    contentLocalization?: {
+      locales: SupportedLanguage[]
+      defaultLocale: SupportedLanguage
+      fallback?: boolean
+    }
   }
   branding: {
     primaryColor: string
@@ -50,6 +56,13 @@ export interface SiteConfig {
   search: {
     enableArabicMorphology: boolean
     ignoredCategoryIds: string[]
+  }
+  storage?: {
+    mode: StorageMode
+    s3Prefix?: string
+  }
+  security?: {
+    allowedOrigins?: string[]
   }
 }
 
@@ -101,5 +114,12 @@ export const siteConfig: SiteConfig = {
   search: {
     enableArabicMorphology: false,
     ignoredCategoryIds: [],
+  },
+  storage: {
+    mode: 's3-presigned',
+    s3Prefix: '',
+  },
+  security: {
+    allowedOrigins: [],
   },
 }

@@ -29,7 +29,7 @@ import Link from 'next/link'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import './MediaLibrary.scss'
-import { extractHlsAndRegularFromDataTransfer } from '@/modules/videos/lib/hlsUpload'
+import { extractHlsAndRegularFromDataTransfer } from '@/core/storage/dropExtract'
 import { formatBytes } from '@/core/storage/r2DirectUpload'
 import {
   acceptForFilter,
@@ -271,8 +271,8 @@ export const MediaGrid: React.FC<MediaGridProps> = ({
 
   const loadFolders = useCallback(() => {
     fetch('/api/media/folders', { credentials: 'include' })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
+      .then((res): Promise<any> => (res.ok ? res.json() : Promise.resolve(null)))
+      .then((data: any) => {
         if (data && Array.isArray(data.docs)) {
           setFolders(data.docs)
         }
@@ -472,7 +472,7 @@ export const MediaGrid: React.FC<MediaGridProps> = ({
       })
 
       if (!res.ok) {
-        const err = await res.json().catch(() => ({}))
+        const err = (await res.json().catch(() => ({}))) as { error?: string }
         throw new Error(err.error || 'تعذّر حذف الملفات المحددة')
       }
 
@@ -502,7 +502,7 @@ export const MediaGrid: React.FC<MediaGridProps> = ({
       })
 
       if (!res.ok) {
-        const err = await res.json().catch(() => ({}))
+        const err = (await res.json().catch(() => ({}))) as { error?: string }
         throw new Error(err.error || 'تعذّر نقل الملفات للمجلد')
       }
 
@@ -552,14 +552,15 @@ export const MediaGrid: React.FC<MediaGridProps> = ({
       })
 
       if (!res.ok) {
-        const err = await res.json().catch(() => ({}))
+        const err = (await res.json().catch(() => ({}))) as { error?: string }
         throw new Error(err.error || 'تعذّر إنشاء المجلد')
       }
 
-      const data = await res.json()
-      if (data.doc) {
-        setFolders((prev) => [data.doc, ...prev])
-        setSelectedFolder(data.doc.id)
+      const data = (await res.json()) as { doc?: FolderItem }
+      const createdFolder = data.doc
+      if (createdFolder) {
+        setFolders((prev) => [createdFolder, ...prev])
+        setSelectedFolder(createdFolder.id)
         setNewFolderName('')
         setCreateFolderModalOpen(false)
       }

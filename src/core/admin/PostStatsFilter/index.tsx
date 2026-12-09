@@ -85,7 +85,9 @@ export const PostStatsFilter: React.FC = () => {
   useEffect(() => {
     let isMounted = true
     fetch('/api/posts/stats')
-      .then((res) => (res.ok ? res.json() : null))
+      .then((res): Promise<PostStats | null> =>
+        res.ok ? (res.json() as Promise<PostStats>) : Promise.resolve(null),
+      )
       .then((data) => {
         if (isMounted && data) {
           setStats(data)

@@ -1,5 +1,8 @@
 {
   "repos": [
-    "AilirCareer/sh-a-s"
+    "AilirCareer/sh-a-s",
+    "AilirCareer/payload-wefaq",
+    "AilirCareer/payload-core",
+    "AilirCareer/53-shoala-cloudflare"
   ]
 }
