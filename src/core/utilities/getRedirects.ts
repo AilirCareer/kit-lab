@@ -1,18 +1,17 @@
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import { unstable_cache } from 'next/cache'
+import type { Redirect } from '@/payload-types'
+import { findInBatches } from '@/core/search/d1SafeQuery'
 
-export async function getRedirects(depth = 1) {
+export async function getRedirects(depth = 1): Promise<Redirect[]> {
   const payload = await getPayload({ config: configPromise })
 
-  const { docs: redirects } = await payload.find({
+  return findInBatches<Redirect>(payload, {
     collection: 'redirects',
     depth,
-    limit: 0,
-    pagination: false,
+    maxDocs: 2000,
   })
-
-  return redirects
 }
 
 /**

@@ -17,7 +17,7 @@ git remote add origin https://github.com/AilirCareer/my-new-app.git
 
 ## 2. Configure Identity, Modules, and Cloudflare Bindings
 1. Gather target identity (`name`, `shortName`, `tagline`, `domain`, `defaultDescription`), locale (`en`/`ar`, `ltr`/`rtl`, `timezone`, `enableHijriDates`), branding colors/logos, `postSlugStrategy` (`title-slug` vs `date-id`), and required modules (`videos`, `audio`, `galleries`, `books`, `contentBundles`, `microPosts`, `arabicEditorial`).
-2. Update `src/config/site.config.ts`, `package.json` (`name`), and `wrangler.jsonc` (`name`, `database_name`, `database_id`, `WORKER_SELF_REFERENCE.service`).
+2. Update `src/config/site.config.ts`, `src/config/site.collections.ts`, `package.json` (`name`, `scripts.build: "node scripts/cloudflare-or-next-build.mjs"`, `scripts.build:next`), and `wrangler.jsonc` (`name`, `database_name`, `database_id`, `WORKER_SELF_REFERENCE.service`).
 3. Create `.env` from `.env.example` with fresh random 32-byte secrets for `PAYLOAD_SECRET`, `CRON_SECRET`, and `PREVIEW_SECRET`.
 4. Ensure `src/migrations/` is clean, then install and initialize schema/types:
    - `pnpm install`
@@ -30,6 +30,6 @@ git remote add origin https://github.com/AilirCareer/my-new-app.git
 
 ## 3. Register Downstream Release Notifications
 1. Push the new webapp repo (`git push -u origin main`).
-2. Add the repo's `KIT_SYNC_TOKEN` Actions secret (fine-grained PAT with `Contents: Read & Write` and `Pull requests: Read & Write` on both `AilirCareer/payload-reusable-kit` and `AilirCareer/my-new-app`).
+2. Add the repo's `KIT_SYNC_TOKEN` Actions secret (fine-grained PAT with `Contents: Read & Write`, `Pull requests: Read & Write`, and `Workflows: Read & Write` on both `AilirCareer/payload-reusable-kit` and `AilirCareer/my-new-app`).
 3. Add `"AilirCareer/my-new-app"` to `.github/downstream-repos.json` inside `AilirCareer/payload-reusable-kit`.
 4. Use `pnpm kit:status` and `pnpm kit:sync` locally whenever checking for or merging kit releases.

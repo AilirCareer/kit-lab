@@ -220,9 +220,10 @@ function getSyncPaths(upstreamConfig, localConfig) {
       ? localConfig.kitOwnedPaths
       : []
 
-  const moduleDirs = enabledModules
-    .map((key) => MODULE_MAP[key]?.dir)
-    .filter(Boolean)
+  const syncModules = localConfig.syncModules !== false
+  const moduleDirs = syncModules
+    ? enabledModules.map((key) => MODULE_MAP[key]?.dir).filter(Boolean)
+    : []
 
   return {
     kitPaths: Array.from(new Set([...kitOwned, ...moduleDirs])),

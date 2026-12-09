@@ -1,0 +1,728 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>دليل منظومة Payload Reusable Kit — كيف تعمل المزامنة؟</title>
+    <style>
+      :root {
+        --bg: #fafafa;
+        --surface: #ffffff;
+        --surface-2: #f4f4f5;
+        --border: #e4e4e7;
+        --text: #18181b;
+        --muted: #52525b;
+        --subtle: #71717a;
+        --accent: #0f172a;
+        --blue: #2563eb;
+        --blue-bg: #eff6ff;
+        --green: #16a34a;
+        --green-bg: #f0fdf4;
+        --amber: #d97706;
+        --amber-bg: #fffbeb;
+        --radius: 14px;
+        --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.03);
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #09090b;
+          --surface: #111114;
+          --surface-2: #18181b;
+          --border: #27272a;
+          --text: #fafafa;
+          --muted: #a1a1aa;
+          --subtle: #71717a;
+          --accent: #f4f4f5;
+          --blue: #60a5fa;
+          --blue-bg: rgba(37, 99, 235, 0.14);
+          --green: #4ade80;
+          --green-bg: rgba(22, 163, 74, 0.14);
+          --amber: #fbbf24;
+          --amber-bg: rgba(217, 119, 6, 0.14);
+          --shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Arabic",
+          "Tahoma", Arial, sans-serif;
+        line-height: 1.75;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .wrap {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 48px 20px 88px;
+      }
+
+      header {
+        margin-bottom: 44px;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 4px 12px;
+        border-radius: 999px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        font-size: 12px;
+        color: var(--muted);
+        font-weight: 600;
+        margin-bottom: 16px;
+      }
+
+      .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--green);
+      }
+
+      h1 {
+        margin: 0 0 12px;
+        font-size: clamp(26px, 4vw, 38px);
+        letter-spacing: -0.02em;
+        line-height: 1.25;
+      }
+
+      .lead {
+        margin: 0;
+        font-size: 16px;
+        color: var(--muted);
+        max-width: 68ch;
+      }
+
+      section {
+        margin-top: 40px;
+      }
+
+      .section-title {
+        font-size: 19px;
+        font-weight: 700;
+        margin: 0 0 16px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .section-num {
+        display: inline-grid;
+        place-items: center;
+        width: 26px;
+        height: 26px;
+        border-radius: 8px;
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        font-size: 12px;
+        color: var(--muted);
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 22px;
+        box-shadow: var(--shadow);
+      }
+
+      .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 14px;
+      }
+
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+        gap: 14px;
+      }
+
+      .term-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 18px;
+        transition: border-color 0.15s ease, transform 0.15s ease;
+      }
+
+      .term-card:hover {
+        border-color: var(--subtle);
+        transform: translateY(-1px);
+      }
+
+      .term-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+
+      .term-name {
+        font-weight: 700;
+        font-size: 15px;
+      }
+
+      .badge {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 11px;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        color: var(--muted);
+        direction: ltr;
+      }
+
+      .badge.blue {
+        background: var(--blue-bg);
+        color: var(--blue);
+        border-color: transparent;
+      }
+
+      .badge.green {
+        background: var(--green-bg);
+        color: var(--green);
+        border-color: transparent;
+      }
+
+      .badge.amber {
+        background: var(--amber-bg);
+        color: var(--amber);
+        border-color: transparent;
+      }
+
+      .term-desc {
+        margin: 0;
+        font-size: 14px;
+        color: var(--muted);
+      }
+
+      .flow {
+        display: grid;
+        gap: 10px;
+      }
+
+      .flow-step {
+        display: grid;
+        grid-template-columns: 36px 1fr;
+        gap: 14px;
+        align-items: start;
+        padding: 14px 16px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+      }
+
+      .flow-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        display: grid;
+        place-items: center;
+        font-weight: 700;
+        font-size: 13px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+
+      .flow-step h3 {
+        margin: 0 0 2px;
+        font-size: 15px;
+      }
+
+      .flow-step p {
+        margin: 0;
+        font-size: 14px;
+        color: var(--muted);
+      }
+
+      .code-line {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 12.5px;
+        direction: ltr;
+        text-align: left;
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 12px 14px;
+        overflow-x: auto;
+        margin: 10px 0 0;
+        color: var(--text);
+      }
+
+      .tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 14px;
+      }
+
+      .tab-btn {
+        appearance: none;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--muted);
+        border-radius: 999px;
+        padding: 6px 14px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        font-family: inherit;
+      }
+
+      .tab-btn.active {
+        background: var(--accent);
+        color: var(--bg);
+        border-color: var(--accent);
+      }
+
+      .tab-panel {
+        display: none;
+      }
+
+      .tab-panel.active {
+        display: block;
+      }
+
+      ul.clean {
+        margin: 8px 0 0;
+        padding-inline-start: 20px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      ul.clean li + li {
+        margin-top: 6px;
+      }
+
+      code.inline {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 12.5px;
+        background: var(--surface-2);
+        padding: 1px 6px;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+        direction: ltr;
+        unicode-bidi: embed;
+      }
+
+      .site-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 12px 0;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .site-row:last-child {
+        border-bottom: 0;
+        padding-bottom: 0;
+      }
+
+      footer {
+        margin-top: 48px;
+        padding-top: 20px;
+        border-top: 1px solid var(--border);
+        font-size: 13px;
+        color: var(--subtle);
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <header>
+        <div class="eyebrow">
+          <span class="dot"></span>
+          <span>Payload Reusable Kit · Architecture &amp; Sync Guide</span>
+        </div>
+        <h1>كيف تعمل منظومة التحديث التلقائي لمواقعك؟</h1>
+        <p class="lead">
+          ملخص بسيط وعملي يشرح كل ما بنيناه: من فكرة المشروع الأم والمواقع
+          المرتبطة به، إلى معاني <code class="inline">Merge</code> و
+          <code class="inline">Pull</code> و
+          <code class="inline">GitHub Actions</code> و
+          <code class="inline">Cloudflare</code> وكيفية إضافة أي موقع جديد
+          مستقبلًا.
+        </p>
+      </header>
+
+      <section>
+        <h2 class="section-title">
+          <span class="section-num">01</span>
+          الفكرة الأساسية ببساطة
+        </h2>
+        <div class="card">
+          <p style="margin-top: 0">
+            تخيّل أن عندك <strong>مصنعًا مركزيًا</strong> اسمه
+            <code class="inline">payload-reusable-kit</code> يحتوي المحرك المشترك
+            (الأمان، صلاحيات RBAC، تخزين R2، البحث، إعدادات Payload وCloudflare)،
+            ولديك <strong>مواقع مستقلة</strong> (<code class="inline">payload-core</code>،
+            <code class="inline">payload-wefaq</code>،
+            <code class="inline">53-shoala-cloudflare</code>،
+            <code class="inline">sh-a-s</code>، وأي موقع مستقبلي).
+          </p>
+          <p style="margin-bottom: 0; color: var(--muted)">
+            كل موقع يحتفظ بهويته وتصميمه وجداوله الخاصة دون أي مساس، وعندما تطوّر
+            ميزة أمان أو أداء في الكِت المركزي وتُصدر نسخة جديدة، تصل التحديثات
+            تلقائيًا لكل المواقع كـ <strong>طلب مراجعة آمن (PR)</strong>.
+          </p>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="section-title">
+          <span class="section-num">02</span>
+          معاني المصطلحات التي استخدمناها
+        </h2>
+        <div class="grid-2">
+          <article class="term-card">
+            <div class="term-head">
+              <span class="term-name">Repository &amp; Main</span>
+              <span class="badge">المستودع والنسخة الحية</span>
+            </div>
+            <p class="term-desc">
+              المستودع هو مجلد مشروعك على GitHub. وفرع
+              <code class="inline">main</code> هو النسخة الرسمية المعتمدة التي
+              ينشرها Cloudflare على موقعك الحقيقي.
+            </p>
+          </article>
+
+          <article class="term-card">
+            <div class="term-head">
+              <span class="term-name">Branch (فرع)</span>
+              <span class="badge blue">مسودة عمل معزولة</span>
+            </div>
+            <p class="term-desc">
+              نسخة جانبية من الكود (مثل
+              <code class="inline">feat/link-reusable-kit</code> أو
+              <code class="inline">chore/sync-reusable-kit</code>) نجرب فيها
+              التعديلات بأمان دون لمس <code class="inline">main</code> حتى نطمئن.
+            </p>
+          </article>
+
+          <article class="term-card">
+            <div class="term-head">
+              <span class="term-name">Push &amp; Pull</span>
+              <span class="badge">رفع وجلب الكود</span>
+            </div>
+            <p class="term-desc">
+              <strong>Push:</strong> رفع تعديلاتك من جهازك إلى GitHub.
+              <br />
+              <strong>Pull / Fetch:</strong> سحب أحدث تعديلات من GitHub أو من
+              <code class="inline">payload-reusable-kit</code> إلى المشروع.
+            </p>
+          </article>
+
+          <article class="term-card">
+            <div class="term-head">
+              <span class="term-name">Pull Request (PR)</span>
+              <span class="badge amber">بوابة الفحص والاعتماد</span>
+            </div>
+            <p class="term-desc">
+              طلب يعرض مقارنة بين الفرع الجديد و<code class="inline">main</code>.
+              قبل أن توافق عليه، يفحص Cloudflare البناء تلقائيًا ويعطيك إشارة خضراء ✅ أو
+              حمراء ❌.
+            </p>
+          </article>
+
+          <article class="term-card">
+            <div class="term-head">
+              <span class="term-name">Merge (الدمج)</span>
+              <span class="badge green">اعتماد التحديث</span>
+            </div>
+            <p class="term-desc">
+              الزر الذي ينقل تعديلات الـ PR من المسودة إلى
+              <code class="inline">main</code>، وبعده مباشرة ينشر Cloudflare
+              الموقع المحدّث تلقائيًا.
+            </p>
+          </article>
+
+          <article class="term-card">
+            <div class="term-head">
+              <span class="term-name">Tag &amp; Release</span>
+              <span class="badge">إصدار رسمي (مثل v2.0.2)</span>
+            </div>
+            <p class="term-desc">
+              علامة رقمية ثابتة لإصدار جاهز من الكِت. بمجرد نشر Release جديد على
+              GitHub تنطلق سلسلة المزامنة لكل المواقع.
+            </p>
+          </article>
+
+          <article class="term-card">
+            <div class="term-head">
+              <span class="term-name">GitHub Actions</span>
+              <span class="badge blue">الروبوت التلقائي</span>
+            </div>
+            <p class="term-desc">
+              خادم مجاني داخل GitHub ينفذ ملفات YAML تلقائيًا: يرسل
+              <code class="inline">notify-downstream.yml</code> إشعارًا من
+              الكِت، ويستقبله <code class="inline">sync-from-kit.yml</code> في كل
+              موقع ليفتح PR محدثًا.
+            </p>
+          </article>
+
+          <article class="term-card">
+            <div class="term-head">
+              <span class="term-name">KIT_SYNC_TOKEN</span>
+              <span class="badge amber">مفتاح المرور المشترك</span>
+            </div>
+            <p class="term-desc">
+              تصريح مرور (PAT) يسمح للروبوت بقراءة مستودع الكِت الخاص وفتح PRs داخل
+              مستودعات مواقعك وتحديث ملفات الـ workflow بأمان.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="section-title">
+          <span class="section-num">03</span>
+          نظام المناطق الثلاث (لماذا لا تتخرب مواقعك؟)
+        </h2>
+        <div class="grid-3">
+          <div class="card">
+            <span class="badge blue">1 · منطقة الكِت (يُحدَّث آليًا)</span>
+            <h3 style="margin: 10px 0 6px; font-size: 16px">البنية الأساسية</h3>
+            <p class="term-desc">
+              مجلد <code class="inline">src/core/</code> و
+              <code class="inline">src/payload.config.ts</code> و
+              <code class="inline">patches/</code> و
+              <code class="inline">scripts/kit-sync.mjs</code> والـ workflow. هذه
+              فقط التي تتحدث عند كل إصدار.
+            </p>
+          </div>
+          <div class="card">
+            <span class="badge amber">2 · منطقة البذرة (مرة واحدة)</span>
+            <h3 style="margin: 10px 0 6px; font-size: 16px">إعدادات الموقع</h3>
+            <p class="term-desc">
+              <code class="inline">src/config/site.config.ts</code> و
+              <code class="inline">site.collections.ts</code>: تُنشأ عند أول ربط
+              فقط إذا كانت ناقصة، وبعدها تبقى ملكًا كاملًا للموقع.
+            </p>
+          </div>
+          <div class="card">
+            <span class="badge green">3 · المنطقة المحمية (ممنوع اللمس)</span>
+            <h3 style="margin: 10px 0 6px; font-size: 16px">واجهة الموقع وبياناته</h3>
+            <p class="term-desc">
+              تصميم <code class="inline">src/app/(frontend)/</code>، ومجموعاتك
+              الخاصة (<code class="inline">collections</code> /
+              <code class="inline">migrations</code>)، وإعدادات
+              <code class="inline">wrangler.jsonc</code> محمية تمامًا.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="section-title">
+          <span class="section-num">04</span>
+          رحلة التحديث من الكِت إلى جميع المواقع
+        </h2>
+        <div class="flow">
+          <div class="flow-step">
+            <div class="flow-icon">01</div>
+            <div>
+              <h3>تطوّر الكِت وتنشر Release جديدًا</h3>
+              <p>
+                تعدّل الكود في <code class="inline">payload-reusable-kit</code>
+                وتدفع Tag وRelease جديدًا (مثل <code class="inline">v2.0.2</code>).
+              </p>
+            </div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-icon">02</div>
+            <div>
+              <h3>المُبلّغ يرسل إشارة للجميع</h3>
+              <p>
+                يعمل <code class="inline">notify-downstream.yml</code> ويقرأ قائمة
+                <code class="inline">.github/downstream-repos.json</code> ويرسل حدث
+                <code class="inline">kit-updated</code> لكل موقع مسجّل.
+              </p>
+            </div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-icon">03</div>
+            <div>
+              <h3>كل موقع يزامن نفسه ويفتح PR</h3>
+              <p>
+                يعمل <code class="inline">sync-from-kit.yml</code> في كل موقع، ينسخ
+                ملفات الكِت فقط، يدمج الحزم اللازمة في
+                <code class="inline">package.json</code>، يشغل فحص TypeScript، ثم
+                يفتح PR باسم <code class="inline">chore/sync-reusable-kit</code>.
+              </p>
+            </div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-icon">04</div>
+            <div>
+              <h3>Cloudflare يفحص ثم تدمج بزر واحد</h3>
+              <p>
+                يبني Cloudflare نسخة المعاينة (OpenNext + D1 + R2). عندما تصبح ✅
+                تضغط <strong>Merge</strong> ليصل التحديث للإنتاج.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="section-title">
+          <span class="section-num">05</span>
+          حالة المواقع + كيفية ربط <code class="inline">sh-a-s</code> وأي موقع مستقبلي
+        </h2>
+
+        <div class="tabs" role="tablist">
+          <button class="tab-btn active" data-tab="sites">المواقع الحالية</button>
+          <button class="tab-btn" data-tab="fixes">المشاكل التي حللناها</button>
+          <button class="tab-btn" data-tab="future">إضافة موقع مستقبلي</button>
+        </div>
+
+        <div class="card">
+          <div class="tab-panel active" id="tab-sites">
+            <div class="site-row">
+              <div>
+                <strong>payload-core</strong>
+                <div style="font-size: 13px; color: var(--muted)">
+                  مربوط بنظام الطبقات + التخزين S3 Presigned + مهيأ لـ D1/Payload 3.90
+                </div>
+              </div>
+              <span class="badge green">مربوط · يستقبل PRs تلقائيًا</span>
+            </div>
+            <div class="site-row">
+              <div>
+                <strong>payload-wefaq</strong>
+                <div style="font-size: 13px; color: var(--muted)">
+                  مربوط مع <code class="inline">Shohadaa</code> و
+                  <code class="inline">Publications</code> + مسار الوسائط الخاص به
+                </div>
+              </div>
+              <span class="badge green">مربوط · يستقبل PRs تلقائيًا</span>
+            </div>
+            <div class="site-row">
+              <div>
+                <strong>53-shoala-cloudflare</strong>
+                <div style="font-size: 13px; color: var(--muted)">
+                  مربوط مع <code class="inline">r2-binding</code> + تم إصلاح سكربت
+                  البناء (<code class="inline">.open-next/worker.js</code>) و<code class="inline">isCLI</code> في <code class="inline">v2.0.2</code>
+                </div>
+              </div>
+              <span class="badge blue">مربوط · يصله إصلاح v2.0.2 عبر PR</span>
+            </div>
+            <div class="site-row">
+              <div>
+                <strong>sh-a-s</strong>
+                <div style="font-size: 13px; color: var(--muted)">
+                  غير موجود على القرص محليًا وما زال على v1.0.0 القديم؛ يحتاج استنساخًا
+                  واحدًا لربطه بـ <code class="inline">v2.0.2</code> مثل البقية
+                </div>
+              </div>
+              <span class="badge amber">بانتظار استنساخه محليًا</span>
+            </div>
+          </div>
+
+          <div class="tab-panel" id="tab-fixes">
+            <ul class="clean" style="margin-top: 0">
+              <li>
+                <strong>تثبيت pnpm@10.20.0 وملفات الباتش LF:</strong> كان Cloudflare
+                يستخدم <code class="inline">pnpm@9.10.0</code> فيرفض صيغة
+                <code class="inline">pnpm-lock.yaml</code>. ثبّتنا
+                <code class="inline">packageManager</code> و<code class="inline">.gitattributes</code>.
+              </li>
+              <li>
+                <strong>ترتيب الوسم التاريخي v2.0.0:</strong> كان هناك وسم قديم
+                باسم <code class="inline">v2.0.0</code> يسبق
+                <code class="inline">v1.1.1</code> في الترتيب، فرفعنا الإصدار إلى
+                <code class="inline">v2.0.1</code> ثم <code class="inline">v2.0.2</code>
+                وجعلنا الـ workflow يقرأ وسوم <code class="inline">main</code> فقط.
+              </li>
+              <li>
+                <strong>بناء OpenNext في 53-shoala:</strong> تم ربط
+                <code class="inline">npm run build</code> بـ
+                <code class="inline">scripts/cloudflare-or-next-build.mjs</code>
+                لتوليد <code class="inline">.open-next/worker.js</code>.
+              </li>
+              <li>
+                <strong>تشغيل <code class="inline">payload migrate</code> في Cloudflare Deploy:</strong>
+                في <code class="inline">v2.0.2</code> فصلنا اكتشاف أداة CLI عن
+                <code class="inline">WORKERS_CI=1</code> حتى يتصل
+                <code class="inline">payload migrate</code> بقاعدة D1 ولا يفشل
+                <code class="inline">binding.prepare</code>.
+              </li>
+            </ul>
+          </div>
+
+          <div class="tab-panel" id="tab-future">
+            <p style="margin-top: 0; font-size: 14px; color: var(--muted)">
+              لضمّ أي موقع جديد مستقبلًا إلى التحديثات التلقائية، يلزم فقط 3 خطوات:
+            </p>
+            <ol class="clean" style="padding-inline-start: 20px">
+              <li>
+                إنشاء الموقع استنادًا إلى <code class="inline">payload-reusable-kit</code>
+                وتضمين <code class="inline">site.config.ts</code> و
+                <code class="inline">site.collections.ts</code> و
+                <code class="inline">.kit-sync.json</code> و
+                <code class="inline">.github/workflows/sync-from-kit.yml</code>.
+              </li>
+              <li>
+                إضافة المستودع إلى صلاحيات <code class="inline">KIT_SYNC_TOKEN</code>
+                على GitHub (مع صلاحية <code class="inline">Contents</code> و
+                <code class="inline">Pull requests</code> و
+                <code class="inline">Workflows</code>)، وحفظ السر باسم
+                <code class="inline">KIT_SYNC_TOKEN</code> داخل Actions secrets
+                للموقع الجديد.
+              </li>
+              <li>
+                إضافة اسم المستودع (<code class="inline">AilirCareer/site-name</code>)
+                في ملف <code class="inline">.github/downstream-repos.json</code> داخل
+                <code class="inline">payload-reusable-kit</code>.
+              </li>
+            </ol>
+            <div class="code-line">
+              cd C:\Users\Admin\Desktop\DEV; git clone https://github.com/AilirCareer/sh-a-s.git
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        <span>payload-reusable-kit · v2.0.2</span>
+        <span>مصمم ليكون نقطة الحقيقة الواحدة لباك-إند مواقعك</span>
+      </footer>
+    </main>
+
+    <script>
+      const buttons = document.querySelectorAll('.tab-btn')
+      const panels = document.querySelectorAll('.tab-panel')
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          buttons.forEach((b) => b.classList.remove('active'))
+          panels.forEach((p) => p.classList.remove('active'))
+          btn.classList.add('active')
+          const target = document.getElementById('tab-' + btn.dataset.tab)
+          if (target) target.classList.add('active')
+        })
+      })
+    </script>
+  </body>
+</html>

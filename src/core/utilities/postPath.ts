@@ -41,7 +41,7 @@ export function postDateSegments(date?: string | Date | null): [string, string, 
   return [year, month, day]
 }
 
-export function toArabicSlug(title: string): string {
+export function toArabicSlug(title: string, fallback = 'post'): string {
   const MAX_SLUG_CHARS = 72
   const cleaned = (title || '')
     .normalize('NFC')
@@ -53,12 +53,29 @@ export function toArabicSlug(title: string): string {
     .replace(/-+/g, '-')
     .replace(/^-|-$/g, '')
 
-  if (!cleaned) return 'post'
+  if (!cleaned) return fallback
   if (cleaned.length <= MAX_SLUG_CHARS) return cleaned
 
   const truncated = cleaned.slice(0, MAX_SLUG_CHARS)
   const lastDash = truncated.lastIndexOf('-')
   return (lastDash > 40 ? truncated.slice(0, lastDash) : truncated).replace(/-+$/g, '')
+}
+
+/**
+ * Generates a clean, lowercase-ASCII or Arabic page slug without bare dashes.
+ */
+export function toPageSlug(input: string, fallback = 'page'): string {
+  const raw = toArabicSlug(input, fallback)
+  return raw.replace(/[A-Z]+/g, (m) => m.toLowerCase())
+}
+
+/** Validates that a page slug is non-empty, single-segment, and not just dashes. */
+export function isValidPageSlug(slug: string | null | undefined): boolean {
+  if (!slug) return false
+  const trimmed = slug.trim()
+  if (!trimmed || trimmed.includes('/')) return false
+  if (/^-+$/.test(trimmed)) return false
+  return /^[\u0600-\u06FF\u0750-\u077Fa-zA-Z0-9_-]+$/.test(trimmed)
 }
 
 export function buildPostPathSlug(

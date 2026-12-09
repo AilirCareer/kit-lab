@@ -1,6 +1,6 @@
 {
   "name": "payload-reusablekit",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "packageManager": "pnpm@10.20.0",
   "description": "Modular Payload CMS + Next.js Cloudflare-ready reusable foundation",
   "license": "MIT",

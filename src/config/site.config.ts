@@ -56,6 +56,7 @@ export interface SiteConfig {
   search: {
     enableArabicMorphology: boolean
     ignoredCategoryIds: string[]
+    includePages?: boolean
   }
   storage?: {
     mode: StorageMode

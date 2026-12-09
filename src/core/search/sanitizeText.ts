@@ -1,10 +1,26 @@
+const LEGACY_ARABIC_GLYPHS_REGEX = /[\u06A9\u06AA\u06BE\u06C1\u06CC\uFB50-\uFDCF\uFE70-\uFEFF]/
+
+/**
+ * Normalizes legacy PDF/Word Arabic Presentation Forms (FB50-FDCF, FE70-FEFF)
+ * and mis-encoded Farsi/Urdu Kaf/Yeh/Heh glyphs into standard Unicode Arabic
+ * without altering spacing, diacritics, or Quranic Uthmani characters.
+ */
+export function normalizeLegacyArabicGlyphs(text: string): string {
+  if (!text || !LEGACY_ARABIC_GLYPHS_REGEX.test(text)) return text
+  return text
+    .replace(/[\uFB50-\uFDCF\uFE70-\uFEFF]+/g, (segment) => segment.normalize('NFKC'))
+    .replace(/\u06CC/g, '\u064A')
+    .replace(/[\u06A9\u06AA]/g, '\u0643')
+    .replace(/[\u06BE\u06C1]/g, '\u0647')
+}
+
 /**
  * Sanitizes plain text by decoding common HTML entities (&nbsp;, &amp;, &quot;, &#039;, etc.),
- * stripping non-breaking spaces, and collapsing extra whitespace.
+ * normalizing legacy Arabic presentation glyphs, stripping non-breaking spaces, and collapsing extra whitespace.
  */
 export function sanitizeText(text?: string | null): string {
   if (!text) return ''
-  return text
+  const cleaned = text
     .replace(/&nbsp;/gi, ' ')
     .replace(/&#160;/g, ' ')
     .replace(/&#x0*a0;/gi, ' ')
@@ -20,6 +36,7 @@ export function sanitizeText(text?: string | null): string {
     .replace(/&lrm;/gi, '')
     .replace(/\s+/g, ' ')
     .trim()
+  return normalizeLegacyArabicGlyphs(cleaned)
 }
 
 /**

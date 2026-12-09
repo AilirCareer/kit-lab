@@ -1,6 +1,7 @@
 import 'dotenv/config'
 import { sqliteD1Adapter } from '@payloadcms/db-d1-sqlite'
 import { CloudflareContext, getCloudflareContext } from '@opennextjs/cloudflare'
+import { realpathSync } from 'fs'
 import path from 'path'
 import { buildConfig, type PayloadRequest } from 'payload'
 import { fileURLToPath } from 'url'
@@ -32,14 +33,30 @@ const globalForCf = globalThis as unknown as {
 
 const isWorker = isCloudflareWorkers()
 const isProduction = process.env.NODE_ENV === 'production'
+const isRealWorkerRuntime = globalThis.navigator?.userAgent === 'Cloudflare-Workers'
+// Payload CLI commands (e.g. `payload migrate` during Cloudflare deploy) run in Node even when WORKERS_CI=1,
+// so detect CLI independently of WORKERS_CI while still blocking real Worker runtime and `next build`.
 const isCLI =
-  !isWorker &&
-  process.argv.some(
-    (value) =>
+  !isRealWorkerRuntime &&
+  process.argv.some((value) => {
+    if (
       /(?:^|[\\/])payload(?:[\\/]bin\.js)?$/.test(value) ||
       /^(generate|migrate):?/.test(value) ||
-      value.includes(`${path.sep}scripts${path.sep}`),
-  )
+      value.includes(`${path.sep}scripts${path.sep}`)
+    ) {
+      return true
+    }
+    try {
+      const resolved = realpathSync(value)
+      return (
+        resolved.endsWith(path.join('payload', 'bin.js')) ||
+        resolved.endsWith(path.join('scripts', 'seed.ts')) ||
+        resolved.includes(`${path.sep}scripts${path.sep}`)
+      )
+    } catch {
+      return false
+    }
+  })
 
 const hasGlobalCfContext = Boolean(
   (globalThis as unknown as Record<symbol, unknown>)[Symbol.for('__cloudflare-context__')],

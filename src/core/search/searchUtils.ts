@@ -11,7 +11,7 @@ import {
 
 export const ALLOWED_SEARCH_COLLECTIONS: readonly string[] = [
   'posts',
-  'pages',
+  ...(siteConfig.search.includePages !== false ? (['pages'] as const) : []),
   ...(siteConfig.features.modules.books ? (['books'] as const) : []),
   ...(siteConfig.features.modules.videos ? (['videos', 'video-series'] as const) : []),
   ...(siteConfig.features.modules.audio ? (['audio'] as const) : []),

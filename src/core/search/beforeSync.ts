@@ -1,4 +1,5 @@
 import { BeforeSync, DocToSync } from '@payloadcms/plugin-search/types'
+import { siteConfig } from '@/config/site.config'
 import { OCCASIONS_OPTIONS } from '@/core/i18n/occasions'
 import { tLabel } from '@/core/i18n'
 import { sanitizeText, normalizeArabic } from '@/core/search/sanitizeText'
@@ -166,8 +167,14 @@ function extractGalleryPhotosText(photos: unknown): string {
 function extractPlainTextContent(originalDoc: Record<string, unknown>, collection: string): string {
   let text = ''
   const hijriFormatted =
-    originalDoc.hijriDate && typeof originalDoc.hijriDate === 'object'
+    siteConfig.locale.enableHijriDates &&
+    originalDoc.hijriDate &&
+    typeof originalDoc.hijriDate === 'object'
       ? String((originalDoc.hijriDate as Record<string, unknown>).formatted || '')
+      : ''
+  const publishedYearText =
+    typeof originalDoc.publishedAt === 'string' && originalDoc.publishedAt
+      ? String(new Date(originalDoc.publishedAt).getFullYear() || '')
       : ''
   const occasionLabel = getOccasionLabel(originalDoc.occasion)
 
@@ -191,13 +198,17 @@ function extractPlainTextContent(originalDoc: Record<string, unknown>, collectio
       topicsText,
       occasionLabel,
       hijriFormatted,
+      publishedYearText,
     ]
       .filter(Boolean)
       .join('\n')
   } else if (collection === 'video-series') {
     const descText = originalDoc.description ? String(originalDoc.description) : ''
     const yearText = originalDoc.year ? String(originalDoc.year) : ''
-    const hijriYearText = originalDoc.hijriYear ? String(originalDoc.hijriYear) : ''
+    const hijriYearText =
+      siteConfig.locale.enableHijriDates && originalDoc.hijriYear
+        ? String(originalDoc.hijriYear)
+        : ''
     text = [descText, occasionLabel, yearText, hijriYearText].filter(Boolean).join('\n')
   } else if (collection === 'audio') {
     const descText = extractRichOrPlainText(originalDoc.description)
@@ -215,6 +226,7 @@ function extractPlainTextContent(originalDoc: Record<string, unknown>, collectio
       speakerText,
       occasionLabel,
       hijriFormatted,
+      publishedYearText,
     ]
       .filter(Boolean)
       .join('\n')
@@ -232,6 +244,7 @@ function extractPlainTextContent(originalDoc: Record<string, unknown>, collectio
       tagsText,
       occasionLabel,
       hijriFormatted,
+      publishedYearText,
     ]
       .filter(Boolean)
       .join('\n')

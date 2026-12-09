@@ -95,7 +95,7 @@ export const ensurePostPathSlug: CollectionBeforeChangeHook<Post> = async ({
   if (id == null) {
     if (operation === 'create') {
       const [year, month, day] = postDateSegments(publishedAt)
-      data.slug = `${year}/${month}/${day}/pending`
+      data.slug = `${year}/${month}/${day}/pending-${crypto.randomUUID().slice(0, 8)}`
     }
     return data
   }
