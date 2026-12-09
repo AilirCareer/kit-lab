@@ -279,6 +279,9 @@ function smartMergePackageJson(targetCommit, enabledModules) {
   localPkg.dependencies = { ...(localPkg.dependencies || {}) }
   localPkg.devDependencies = { ...(localPkg.devDependencies || {}) }
   localPkg.scripts = { ...(localPkg.scripts || {}) }
+  if (upstreamPkg.packageManager) {
+    localPkg.packageManager = upstreamPkg.packageManager
+  }
 
   // 1. Align all @payloadcms/* and core locked packages in dependencies & devDependencies
   const upstreamPayloadVer = upstreamPkg.dependencies?.payload

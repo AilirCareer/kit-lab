@@ -41,10 +41,16 @@ const isCLI =
       value.includes(`${path.sep}scripts${path.sep}`),
   )
 
+const hasGlobalCfContext = Boolean(
+  (globalThis as unknown as Record<symbol, unknown>)[Symbol.for('__cloudflare-context__')],
+)
+
 const cloudflare =
-  isWorker || (isProduction && !isCLI)
-    ? await getCloudflareContext({ async: true })
-    : await getCloudflareContextFromWrangler()
+  isCLI || !isProduction
+    ? await getCloudflareContextFromWrangler()
+    : isWorker && !hasGlobalCfContext
+      ? ({ env: process.env as unknown as CloudflareEnv } as CloudflareContext)
+      : await getCloudflareContext({ async: true })
 
 const cfEnv = cloudflare?.env as Record<string, any> | undefined
 

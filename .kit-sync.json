@@ -2,7 +2,7 @@
   "upstreamRepo": "AilirCareer/payload-reusable-kit",
   "upstreamUrl": "https://github.com/AilirCareer/payload-reusable-kit.git",
   "upstreamBranch": "main",
-  "lastSyncedTag": "v1.1.0",
+  "lastSyncedTag": "v1.1.1",
   "lastSyncedCommit": "",
   "enabledModules": [
     "videos",
@@ -19,6 +19,7 @@
     "src/config/env.ts",
     "src/config/modules.registry.ts",
     "src/payload.config.ts",
+    ".gitattributes",
     "patches",
     "scripts/kit-sync.mjs",
     "scripts/cloudflare-or-next-build.mjs",
