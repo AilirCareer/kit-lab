@@ -102,6 +102,7 @@ export function buildCorePlugins(options?: { cloudflareEnv?: Record<string, any>
     process.env.R2_SECRET_ACCESS_KEY ||
     (typeof cfEnv?.R2_SECRET_ACCESS_KEY === 'string' ? cfEnv.R2_SECRET_ACCESS_KEY : '')
 
+  const isProduction = process.env.NODE_ENV === 'production'
   const storagePlugins: Plugin[] =
     storageMode === 'r2-binding'
       ? cfEnv?.R2
@@ -113,14 +114,14 @@ export function buildCorePlugins(options?: { cloudflareEnv?: Record<string, any>
             }),
           ]
         : []
-      : r2BucketName || isGenerateCli
+      : r2BucketName || isGenerateCli || isProduction
         ? [
             s3Storage({
               collections: {
                 media: {
                   ...(s3Prefix ? { prefix: s3Prefix } : {}),
                   generateFileURL: ({ filename, prefix }) => {
-                    const publicUrl = getR2PublicBaseUrl()
+                    const publicUrl = getR2PublicBaseUrl(cfEnv)
                     const relativePath = prefix ? `${prefix}/${filename}` : filename
                     return publicUrl ? `${publicUrl}/${relativePath}` : `/api/media/file/${filename}`
                   },

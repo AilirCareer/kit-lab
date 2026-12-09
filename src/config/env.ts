@@ -45,8 +45,9 @@ export function getPreviewSecret(cfEnv?: Record<string, unknown>): string | null
   return secret
 }
 
-export function getR2PublicBaseUrl(): string {
+export function getR2PublicBaseUrl(cfEnv?: Record<string, unknown>): string {
   const raw =
-    process.env.NEXT_PUBLIC_R2_PUBLIC_URL?.trim() || process.env.R2_PUBLIC_URL?.trim() || ''
+    readEnvOrBinding('NEXT_PUBLIC_R2_PUBLIC_URL', cfEnv) ||
+    readEnvOrBinding('R2_PUBLIC_URL', cfEnv)
   return raw.replace(/\/+$/, '')
 }
