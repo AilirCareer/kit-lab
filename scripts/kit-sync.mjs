@@ -479,6 +479,13 @@ function syncCommand(config, requestedRef, localDir, inPlace) {
   }
 
   // 5. Update .kit-sync.json metadata while preserving downstream enabledModules and protectedPaths
+  const hasCodeChanges = Boolean(runGit(['status', '--porcelain']).output)
+  const sameRelease = config.lastSyncedTag === targetRef && config.lastSyncedCommit === shortSha
+  const lastSyncedAt =
+    !hasCodeChanges && sameRelease && config.lastSyncedAt
+      ? config.lastSyncedAt
+      : new Date().toISOString()
+
   const updatedConfig = {
     ...config,
     upstreamRepo: upstreamConfig.upstreamRepo || config.upstreamRepo,
@@ -486,7 +493,7 @@ function syncCommand(config, requestedRef, localDir, inPlace) {
     upstreamBranch: upstreamConfig.upstreamBranch || config.upstreamBranch,
     lastSyncedTag: targetRef,
     lastSyncedCommit: shortSha,
-    lastSyncedAt: new Date().toISOString(),
+    lastSyncedAt,
     enabledModules,
     kitOwnedPaths: upstreamConfig.kitOwnedPaths || config.kitOwnedPaths,
     seedIfMissingPaths: upstreamConfig.seedIfMissingPaths || config.seedIfMissingPaths,

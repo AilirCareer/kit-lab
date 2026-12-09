@@ -63,7 +63,7 @@ jobs:
 
           TARGET_REF="${DISPATCH_TAG:-$INPUT_REF}"
           if [ -z "$TARGET_REF" ]; then
-            TARGET_REF=$(git ls-remote --tags --sort=-v:refname kit-upstream "v*" | head -n 1 | awk '{print $2}' | sed 's|refs/tags/||' || true)
+            TARGET_REF=$(git tag --merged kit-upstream/main --sort=-v:refname "v*" | head -n 1 || true)
           fi
           if [ -z "$TARGET_REF" ]; then
             TARGET_REF="kit-upstream/main"
