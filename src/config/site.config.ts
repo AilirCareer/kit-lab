@@ -69,19 +69,19 @@ export interface SiteConfig {
 
 export const siteConfig: SiteConfig = {
   identity: {
-    name: 'Payload Reusable Kit',
-    shortName: 'Starter',
-    tagline: 'Modular Content & Media Platform',
-    domain: 'example.com',
+    name: 'Kit Lab',
+    shortName: 'KitLab',
+    tagline: 'مختبر تطوير واختبار منصة Payload Reusable Kit',
+    domain: 'kit-lab.ailircareer.workers.dev',
     defaultDescription:
-      'A modular Payload CMS + Next.js platform engineered for Cloudflare Workers, D1, and R2.',
+      'بيئة مختبر وتجربة متكاملة لاختبار الموديولات والوسائط والأداء على Cloudflare Workers و D1 و R2.',
   },
   locale: {
-    defaultLanguage: 'en',
-    supportedLanguages: ['en', 'ar'],
-    direction: 'ltr',
-    timezone: 'UTC',
-    enableHijriDates: false,
+    defaultLanguage: 'ar',
+    supportedLanguages: ['ar', 'en'],
+    direction: 'rtl',
+    timezone: 'Asia/Riyadh',
+    enableHijriDates: true,
   },
   branding: {
     primaryColor: '#18181b',
@@ -94,7 +94,7 @@ export const siteConfig: SiteConfig = {
     themeColor: '#ffffff',
   },
   admin: {
-    titleSuffix: ' | Admin',
+    titleSuffix: ' | Kit Lab Admin',
     pwaEnabled: true,
     mobileNavEnabled: true,
   },
@@ -105,22 +105,22 @@ export const siteConfig: SiteConfig = {
       galleries: true,
       books: true,
       contentBundles: true,
-      microPosts: false,
-      arabicEditorial: false,
+      microPosts: true,
+      arabicEditorial: true,
     },
     postSlugStrategy: 'title-slug',
     enableCloudflareImageTransforms: false,
     cloudflareTransformZone: '',
   },
   search: {
-    enableArabicMorphology: false,
+    enableArabicMorphology: true,
     ignoredCategoryIds: [],
   },
   storage: {
-    mode: 's3-presigned',
+    mode: 'r2-binding',
     s3Prefix: '',
   },
   security: {
-    allowedOrigins: [],
+    allowedOrigins: ['https://kit-lab.ailircareer.workers.dev'],
   },
 }

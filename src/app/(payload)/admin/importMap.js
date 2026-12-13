@@ -19,6 +19,7 @@ import { default as default_53260fda792e6b0bd0ac43d2382313d4 } from '@/core/admi
 import { default as default_40b9e913cbe3ae821fbc1d550950bfc5 } from '@/core/admin/TableCells/ThumbnailCell'
 import { HorizontalRuleFeatureClient as HorizontalRuleFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { BlocksFeatureClient as BlocksFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { default as default_afe0b2fcef3a122ac997855616cf1087 } from '@/modules/arabic-editorial/admin/TocEditor'
 import { default as default_19795f757a87c4c00197def1893fe997 } from '@/modules/content-bundles/admin/LinkedContentPanel'
 import { default as default_5070ddb8e96186366d738ea47a9d1105 } from '@/core/admin/SeoLivePreview'
 import { default as default_ce262c246a2af9fb7394fba56a528b88 } from '@/core/admin/TableCells/CategoriesCell'
@@ -36,6 +37,8 @@ import { default as default_74271d0cff5fd4e6f14b366fcebddd5b } from '@/modules/v
 import { default as default_0a71fe8947f7b2a42923e136f82bfa22 } from '@/modules/audio/admin/AudioStatsFilter'
 import { default as default_cce75ececf2bb255cf28d7161a4584b5 } from '@/modules/galleries/admin/GalleriesStatsFilter'
 import { default as default_9538ff493252d585d077fdfaf099b5c1 } from '@/modules/books/admin/BookSortView'
+import { default as default_126a568b597ebcca94b5ef1af72062bc } from '@/modules/micro-posts/admin/Tweets/TweetComposerField'
+import { default as default_79d3a126e87b2b2e97966ceaa0621095 } from '@/modules/micro-posts/admin/TweetStatsFilter'
 import { LinkToDoc as LinkToDoc_aead06e4cbf6b2620c5c51c9ab283634 } from '@payloadcms/plugin-search/client'
 import { ReindexButton as ReindexButton_aead06e4cbf6b2620c5c51c9ab283634 } from '@payloadcms/plugin-search/client'
 import { FolderTypeField as FolderTypeField_2b8867833a34864a02ddf429b0728a40 } from '@payloadcms/next/client'
@@ -50,7 +53,7 @@ import { default as default_d2dd0aa72b29d3fc78ae9394fbcb52d6 } from '@/core/admi
 import { default as default_501dfbb5002e9ee87ed2585b92ceda32 } from '@/core/admin/BeforeLogin'
 import { default as default_f0e411096f77fa74fdfbb5689b487c04 } from '@/core/admin/AdminPwa'
 import { default as default_9b951ddde81240acccff84000fa05410 } from '@/core/admin/AdminMobileNav'
-import { S3ClientUploadHandler as S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24 } from '@payloadcms/storage-s3/client'
+import { R2ClientUploadHandler as R2ClientUploadHandler_85cc02ed84006fcc91d3aff39dda669d } from '@payloadcms/storage-r2/client'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
 /** @type import('payload').ImportMap */
@@ -76,6 +79,7 @@ export const importMap = {
   "@/core/admin/TableCells/ThumbnailCell#default": default_40b9e913cbe3ae821fbc1d550950bfc5,
   "@payloadcms/richtext-lexical/client#HorizontalRuleFeatureClient": HorizontalRuleFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#BlocksFeatureClient": BlocksFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "@/modules/arabic-editorial/admin/TocEditor#default": default_afe0b2fcef3a122ac997855616cf1087,
   "@/modules/content-bundles/admin/LinkedContentPanel#default": default_19795f757a87c4c00197def1893fe997,
   "@/core/admin/SeoLivePreview#default": default_5070ddb8e96186366d738ea47a9d1105,
   "@/core/admin/TableCells/CategoriesCell#default": default_ce262c246a2af9fb7394fba56a528b88,
@@ -93,6 +97,8 @@ export const importMap = {
   "@/modules/audio/admin/AudioStatsFilter#default": default_0a71fe8947f7b2a42923e136f82bfa22,
   "@/modules/galleries/admin/GalleriesStatsFilter#default": default_cce75ececf2bb255cf28d7161a4584b5,
   "@/modules/books/admin/BookSortView#default": default_9538ff493252d585d077fdfaf099b5c1,
+  "@/modules/micro-posts/admin/Tweets/TweetComposerField#default": default_126a568b597ebcca94b5ef1af72062bc,
+  "@/modules/micro-posts/admin/TweetStatsFilter#default": default_79d3a126e87b2b2e97966ceaa0621095,
   "@payloadcms/plugin-search/client#LinkToDoc": LinkToDoc_aead06e4cbf6b2620c5c51c9ab283634,
   "@payloadcms/plugin-search/client#ReindexButton": ReindexButton_aead06e4cbf6b2620c5c51c9ab283634,
   "@payloadcms/next/client#FolderTypeField": FolderTypeField_2b8867833a34864a02ddf429b0728a40,
@@ -107,6 +113,6 @@ export const importMap = {
   "@/core/admin/BeforeLogin#default": default_501dfbb5002e9ee87ed2585b92ceda32,
   "@/core/admin/AdminPwa#default": default_f0e411096f77fa74fdfbb5689b487c04,
   "@/core/admin/AdminMobileNav#default": default_9b951ddde81240acccff84000fa05410,
-  "@payloadcms/storage-s3/client#S3ClientUploadHandler": S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24,
+  "@payloadcms/storage-r2/client#R2ClientUploadHandler": R2ClientUploadHandler_85cc02ed84006fcc91d3aff39dda669d,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }

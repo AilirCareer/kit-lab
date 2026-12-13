@@ -5,6 +5,12 @@ settings:
   excludeLinksFromLockfile: false
 
 patchedDependencies:
+  '@opennextjs/aws@4.2.1':
+    hash: 8f7509c1c5766dee17ade47f6409fb7c33a0596fd8482a23006372120ffb959e
+    path: patches/@opennextjs__aws@4.2.1.patch
+  '@opennextjs/cloudflare@1.20.19':
+    hash: 434dceaadbab3b84a4218b86dfe670a27bbe8f374ca107b7cae46ac6aca92c0f
+    path: patches/@opennextjs__cloudflare@1.20.19.patch
   payload@3.90.0:
     hash: c1d31a8ac2c379a46cc2f00880b79df7f773a29edfaabb3793039efaaa25a3cb
     path: patches/payload@3.90.0.patch
@@ -39,7 +45,7 @@ importers:
         version: 0.7.0
       '@opennextjs/cloudflare':
         specifier: ^1.20.6
-        version: 1.20.19(next@16.3.3(@babel/core@7.29.16)(@playwright/test@1.58.2)(@types/node@22.19.9)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)(sass@1.77.4))(wrangler@4.169.0(@types/node@22.19.9)(vitest@4.0.18(@types/node@22.19.9)(happy-dom@20.14.6)(jiti@2.7.0)(jsdom@28.0.0)(lightningcss@1.33.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.22.4)(yaml@2.9.1)))
+        version: 1.20.19(patch_hash=434dceaadbab3b84a4218b86dfe670a27bbe8f374ca107b7cae46ac6aca92c0f)(next@16.3.3(@babel/core@7.29.16)(@playwright/test@1.58.2)(@types/node@22.19.9)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)(sass@1.77.4))(wrangler@4.169.0(@types/node@22.19.9)(vitest@4.0.18(@types/node@22.19.9)(happy-dom@20.14.6)(jiti@2.7.0)(jsdom@28.0.0)(lightningcss@1.33.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.22.4)(yaml@2.9.1)))
       '@payloadcms/admin-bar':
         specifier: 3.90.0
         version: 3.90.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
@@ -8388,7 +8394,7 @@ snapshots:
 
   '@nolyfill/is-core-module@1.0.39': {}
 
-  '@opennextjs/aws@4.2.1(next@16.3.3(@babel/core@7.29.16)(@playwright/test@1.58.2)(@types/node@22.19.9)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)(sass@1.77.4))':
+  '@opennextjs/aws@4.2.1(patch_hash=8f7509c1c5766dee17ade47f6409fb7c33a0596fd8482a23006372120ffb959e)(next@16.3.3(@babel/core@7.29.16)(@playwright/test@1.58.2)(@types/node@22.19.9)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)(sass@1.77.4))':
     dependencies:
       '@ast-grep/napi': 0.45.3
       '@aws-sdk/client-cloudfront': 3.984.0
@@ -8411,11 +8417,11 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@opennextjs/cloudflare@1.20.19(next@16.3.3(@babel/core@7.29.16)(@playwright/test@1.58.2)(@types/node@22.19.9)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)(sass@1.77.4))(wrangler@4.169.0(@types/node@22.19.9)(vitest@4.0.18(@types/node@22.19.9)(happy-dom@20.14.6)(jiti@2.7.0)(jsdom@28.0.0)(lightningcss@1.33.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.22.4)(yaml@2.9.1)))':
+  '@opennextjs/cloudflare@1.20.19(patch_hash=434dceaadbab3b84a4218b86dfe670a27bbe8f374ca107b7cae46ac6aca92c0f)(next@16.3.3(@babel/core@7.29.16)(@playwright/test@1.58.2)(@types/node@22.19.9)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)(sass@1.77.4))(wrangler@4.169.0(@types/node@22.19.9)(vitest@4.0.18(@types/node@22.19.9)(happy-dom@20.14.6)(jiti@2.7.0)(jsdom@28.0.0)(lightningcss@1.33.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.22.4)(yaml@2.9.1)))':
     dependencies:
       '@ast-grep/napi': 0.45.3
       '@dotenvx/dotenvx': 2.38.2
-      '@opennextjs/aws': 4.2.1(next@16.3.3(@babel/core@7.29.16)(@playwright/test@1.58.2)(@types/node@22.19.9)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)(sass@1.77.4))
+      '@opennextjs/aws': 4.2.1(patch_hash=8f7509c1c5766dee17ade47f6409fb7c33a0596fd8482a23006372120ffb959e)(next@16.3.3(@babel/core@7.29.16)(@playwright/test@1.58.2)(@types/node@22.19.9)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)(sass@1.77.4))
       ci-info: 4.5.0
       cloudflare: 4.5.0
       comment-json: 4.6.2

@@ -79,6 +79,7 @@ export interface Config {
     books: Book;
     libraryCategories: LibraryCategory;
     'content-bundles': ContentBundle;
+    tweets: Tweet;
     redirects: Redirect;
     forms: Form;
     'form-submissions': FormSubmission;
@@ -98,6 +99,7 @@ export interface Config {
     };
     categories: {
       posts: 'posts';
+      tweets: 'tweets';
     };
     videos: {
       linkedAudio: 'audio';
@@ -137,6 +139,7 @@ export interface Config {
     books: BooksSelect<false> | BooksSelect<true>;
     libraryCategories: LibraryCategoriesSelect<false> | LibraryCategoriesSelect<true>;
     'content-bundles': ContentBundlesSelect<false> | ContentBundlesSelect<true>;
+    tweets: TweetsSelect<false> | TweetsSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     forms: FormsSelect<false> | FormsSelect<true>;
     'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
@@ -251,7 +254,7 @@ export interface Page {
             url?: string | null;
             label: string;
             /**
-             * Choose how the link should be rendered.
+             * اختر الشكل البصري لظهور الرابط أو الزر.
              */
             appearance?: ('default' | 'outline') | null;
           };
@@ -276,6 +279,7 @@ export interface Page {
     | VideosBlock
     | GalleryBlock
     | BooksBlock
+    | TweetsBlock
   )[];
   meta?: {
     title?: string | null;
@@ -954,11 +958,16 @@ export interface Category {
   id: number;
   title: string;
   /**
-   * Total items assigned to this category.
+   * إجمالي المقالات والمواد المندرجة تحت هذا التصنيف.
    */
   postCount?: number | null;
   posts?: {
     docs?: (number | Post)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  tweets?: {
+    docs?: (number | Tweet)[];
     hasNextPage?: boolean;
     totalDocs?: number;
   };
@@ -1003,6 +1012,80 @@ export interface Category {
     | null;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * إدارة ونشر التدوينات والتغريدات القصيرة.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tweets".
+ */
+export interface Tweet {
+  id: number;
+  /**
+   * اكتب نص التدوينة الكامل هنا. يتميز هذا القسم بالبساطة والتركيز على النص الصافي مع المعاينة الفورية.
+   */
+  text: string;
+  /**
+   * اختياري — إذا تُرك فارغاً، سيتم استخراجه تلقائياً من الكلمات الأولى للتدوينة.
+   */
+  title?: string | null;
+  platform?: ('x' | 'telegram' | 'official' | 'other') | null;
+  /**
+   * رابط التدوينة على منصة إكس أو المصدر الخارجي إن وُجد.
+   */
+  sourceUrl?: string | null;
+  /**
+   * تاريخ وتوقيت النشر الأصلي للتدوينة.
+   */
+  publishedAt?: string | null;
+  /**
+   * اختياري — صورة مرفقة أو لقطة شاشة من المنصة.
+   */
+  media?: (number | null) | Media;
+  /**
+   * تحديد التصنيف لتنظيم التدوينات.
+   */
+  categories?: (number | Category)[] | null;
+  author?: (number | null) | User;
+  /**
+   * يُولد تلقائياً في حال تركه فارغاً.
+   */
+  slug?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "users".
+ */
+export interface User {
+  id: number;
+  name?: string | null;
+  /**
+   * يحدد مستوى الصلاحيات والوصول للمستخدم في لوحة التحكم.
+   */
+  role?: ('admin' | 'editor' | 'author') | null;
+  updatedAt: string;
+  createdAt: string;
+  email?: string | null;
+  username?: string | null;
+  resetPasswordToken?: string | null;
+  resetPasswordExpiration?: string | null;
+  salt?: string | null;
+  hash?: string | null;
+  resetPasswordRequestedAt?: string | null;
+  loginAttempts?: number | null;
+  lockUntil?: string | null;
+  sessions?:
+    | {
+        id: string;
+        createdAt?: string | null;
+        expiresAt: string;
+      }[]
+    | null;
+  password?: string | null;
+  collection: 'users';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1258,38 +1341,6 @@ export interface ContentBundle {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users".
- */
-export interface User {
-  id: number;
-  name?: string | null;
-  /**
-   * Controls user permissions inside the admin workspace.
-   */
-  role?: ('admin' | 'editor' | 'author') | null;
-  updatedAt: string;
-  createdAt: string;
-  email?: string | null;
-  username?: string | null;
-  resetPasswordToken?: string | null;
-  resetPasswordExpiration?: string | null;
-  salt?: string | null;
-  hash?: string | null;
-  resetPasswordRequestedAt?: string | null;
-  loginAttempts?: number | null;
-  lockUntil?: string | null;
-  sessions?:
-    | {
-        id: string;
-        createdAt?: string | null;
-        expiresAt: string;
-      }[]
-    | null;
-  password?: string | null;
-  collection: 'users';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "CallToActionBlock".
  */
 export interface CallToActionBlock {
@@ -1329,7 +1380,7 @@ export interface CallToActionBlock {
           url?: string | null;
           label: string;
           /**
-           * Choose how the link should be rendered.
+           * اختر الشكل البصري لظهور الرابط أو الزر.
            */
           appearance?: ('default' | 'outline') | null;
         };
@@ -1383,7 +1434,7 @@ export interface ContentBlock {
           url?: string | null;
           label: string;
           /**
-           * Choose how the link should be rendered.
+           * اختر الشكل البصري لظهور الرابط أو الزر.
            */
           appearance?: ('default' | 'outline') | null;
         };
@@ -1906,12 +1957,28 @@ export interface BooksBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TweetsBlock".
+ */
+export interface TweetsBlock {
+  showHeader?: boolean | null;
+  eyebrow?: string | null;
+  title?: string | null;
+  subtitle?: string | null;
+  showProfileHeader?: boolean | null;
+  feedStyle?: ('stream' | 'slider') | null;
+  limit?: number | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'tweetsBlock';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "redirects".
  */
 export interface Redirect {
   id: number;
   /**
-   * Relative path visitors should be redirected from.
+   * أدخل المسار القديم الذي تريد تحويل الزوار منه تلقائياً.
    */
   from: string;
   to?: {
@@ -1989,6 +2056,10 @@ export interface Search {
     | {
         relationTo: 'galleries';
         value: number | Gallery;
+      }
+    | {
+        relationTo: 'tweets';
+        value: number | Tweet;
       };
   slug?: string | null;
   /**
@@ -2181,6 +2252,10 @@ export interface PayloadLockedDocument {
         value: number | ContentBundle;
       } | null)
     | ({
+        relationTo: 'tweets';
+        value: number | Tweet;
+      } | null)
+    | ({
         relationTo: 'redirects';
         value: number | Redirect;
       } | null)
@@ -2288,6 +2363,7 @@ export interface PagesSelect<T extends boolean = true> {
         videosBlock?: T | VideosBlockSelect<T>;
         galleryBlock?: T | GalleryBlockSelect<T>;
         booksBlock?: T | BooksBlockSelect<T>;
+        tweetsBlock?: T | TweetsBlockSelect<T>;
       };
   meta?:
     | T
@@ -2619,6 +2695,21 @@ export interface BooksBlockSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TweetsBlock_select".
+ */
+export interface TweetsBlockSelect<T extends boolean = true> {
+  showHeader?: T;
+  eyebrow?: T;
+  title?: T;
+  subtitle?: T;
+  showProfileHeader?: T;
+  feedStyle?: T;
+  limit?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "posts_select".
  */
 export interface PostsSelect<T extends boolean = true> {
@@ -2661,6 +2752,7 @@ export interface CategoriesSelect<T extends boolean = true> {
   title?: T;
   postCount?: T;
   posts?: T;
+  tweets?: T;
   description?: T;
   heroImage?: T;
   layout?: T;
@@ -3139,6 +3231,24 @@ export interface ContentBundlesSelect<T extends boolean = true> {
   autoCreated?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tweets_select".
+ */
+export interface TweetsSelect<T extends boolean = true> {
+  text?: T;
+  title?: T;
+  platform?: T;
+  sourceUrl?: T;
+  publishedAt?: T;
+  media?: T;
+  categories?: T;
+  author?: T;
+  slug?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

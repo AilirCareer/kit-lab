@@ -1,7 +1,7 @@
 import React from 'react'
-import { TrendingUp, FileText, BookOpen, Video, Users, Award } from 'lucide-react'
+import { TrendingUp } from 'lucide-react'
 import { tLabel } from '@/core/i18n'
-import { StatsGridClient } from './StatsGridClient'
+import { StatsGridClient, type StatIconName } from './StatsGridClient'
 
 type StatItem = {
   number: string
@@ -17,34 +17,34 @@ type StatsBlockProps = {
   stats?: StatItem[]
 }
 
-const defaultStats: (StatItem & { icon: React.ElementType })[] = [
+const defaultStats: (StatItem & { iconName: StatIconName })[] = [
   {
     number: '15,000',
     suffix: '+',
     label: tLabel('Published Articles', 'تقرير ومقال منشور'),
     description: tLabel('In-depth essays and coverage', 'مقالات وتغطيات معرفية'),
-    icon: FileText,
+    iconName: 'fileText',
   },
   {
     number: '350',
     suffix: '+',
     label: tLabel('Digital Books', 'كتاب وإصدار رقمي'),
     description: tLabel('Available for online reading', 'متاح للقراءة والتحميل'),
-    icon: BookOpen,
+    iconName: 'bookOpen',
   },
   {
     number: '1,200',
     suffix: 'h',
     label: tLabel('Video Archive', 'ساعة مرئية'),
     description: tLabel('High-definition streaming library', 'مكتبة مرئية عالية الجودة'),
-    icon: Video,
+    iconName: 'video',
   },
   {
     number: '2.5M',
     suffix: '+',
     label: tLabel('Monthly Readers', 'قارئ شهرياً'),
     description: tLabel('Across web and mobile devices', 'عبر مختلف المنصات'),
-    icon: Users,
+    iconName: 'users',
   },
 ]
 
@@ -63,7 +63,7 @@ export const StatsBlock: React.FC<StatsBlockProps> = (props) => {
     customStats && customStats.length > 0
       ? customStats.map((st, idx) => ({
           ...st,
-          icon: defaultStats[idx % defaultStats.length]?.icon || Award,
+          iconName: defaultStats[idx % defaultStats.length]?.iconName || 'award',
         }))
       : defaultStats
 

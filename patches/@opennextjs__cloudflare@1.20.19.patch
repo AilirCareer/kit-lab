@@ -1,0 +1,13 @@
+diff --git a/dist/cli/build/bundle-server.js b/dist/cli/build/bundle-server.js
+index e9a8434f8ff27f8cc22535ba6ae07bb19329f6ab..36971c9fe0669abdfdbff3e0ed07f2ba091a27f0 100644
+--- a/dist/cli/build/bundle-server.js
++++ b/dist/cli/build/bundle-server.js
+@@ -50,7 +50,7 @@ const optionalDependencies = [
+  * - `cloudflare:*` modules are provided by workerd and resolved by wrangler, i.e. the static
+  *   `import { connect } from "cloudflare:sockets"` of the `workerd` build of `postgres` 4.
+  */
+-export const serverExternals = ["./middleware/handler.mjs", "cloudflare:*"];
++export const serverExternals = ["./middleware/handler.mjs", "cloudflare:*", "sharp", "@img/*"];
+ /**
+  * Returns the aliases replacing the Next.js modules that are not used or not supported on Workers.
+  *

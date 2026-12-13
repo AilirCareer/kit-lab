@@ -1,5 +1,5 @@
 {
-  "name": "payload-reusablekit",
+  "name": "kit-lab",
   "version": "2.0.4",
   "packageManager": "pnpm@10.20.0",
   "description": "Modular Payload CMS + Next.js Cloudflare-ready reusable foundation",
@@ -28,6 +28,7 @@
     "deploy": "opennextjs-cloudflare build && node scripts/strip-local-media-from-cf-assets.mjs && node scripts/patch-cf-windows-handler.mjs && opennextjs-cloudflare deploy -- --keep-vars",
     "upload": "opennextjs-cloudflare build && node scripts/strip-local-media-from-cf-assets.mjs && node scripts/patch-cf-windows-handler.mjs && opennextjs-cloudflare upload",
     "configure:r2-cors": "cross-env NODE_OPTIONS=--no-deprecation tsx scripts/configure-r2-cors.ts",
+    "seed:lab": "cross-env NODE_OPTIONS=--no-deprecation tsx scripts/seed-lab.ts",
     "cf-typegen": "wrangler types --env-interface CloudflareEnv --include-runtime false cloudflare-env.d.ts",
     "test": "pnpm run test:int && pnpm run test:e2e",
     "test:e2e": "cross-env NODE_OPTIONS=\"--no-deprecation --import=tsx/esm\" playwright test --config=playwright.config.ts",
@@ -116,7 +117,9 @@
       "workerd"
     ],
     "patchedDependencies": {
-      "payload@3.90.0": "patches/payload@3.90.0.patch"
+      "payload@3.90.0": "patches/payload@3.90.0.patch",
+      "@opennextjs/aws@4.2.1": "patches/@opennextjs__aws@4.2.1.patch",
+      "@opennextjs/cloudflare@1.20.19": "patches/@opennextjs__cloudflare@1.20.19.patch"
     }
   }
 }

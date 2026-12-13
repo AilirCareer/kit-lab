@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "payload-reusablekit",
+  "name": "kit-lab",
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-09-27",
   "compatibility_flags": [
@@ -23,18 +23,58 @@
   "d1_databases": [
     {
       "binding": "D1",
-      "database_name": "YOUR_PROJECT_NAME",
-      "database_id": "YOUR_D1_DATABASE_ID"
+      "database_name": "kit-lab-db",
+      "database_id": "9f9ef6ba-29b5-42f7-bab9-7ffd8b058ce0"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "R2",
+      "bucket_name": "kit-lab-media"
     }
   ],
   "services": [
     {
       "binding": "WORKER_SELF_REFERENCE",
-      "service": "payload-reusablekit"
+      "service": "kit-lab"
     }
   ],
   "vars": {
-    "NEXT_PUBLIC_R2_PUBLIC_URL": "",
-    "R2_PUBLIC_URL": ""
+    "NEXT_PUBLIC_SERVER_URL": "https://kit-lab.ailircareer.workers.dev",
+    "NEXT_PUBLIC_R2_PUBLIC_URL": "https://pub-d48a0bdd1d64424cbc86fa235ae368ca.r2.dev",
+    "R2_PUBLIC_URL": "https://pub-d48a0bdd1d64424cbc86fa235ae368ca.r2.dev",
+    "R2_BUCKET": "kit-lab-media",
+    "R2_ENDPOINT": "https://691d42d804fd2bc4d359696246ad66df.r2.cloudflarestorage.com"
+  },
+  "env": {
+    "remote": {
+      "d1_databases": [
+        {
+          "binding": "D1",
+          "database_name": "kit-lab-db",
+          "database_id": "9f9ef6ba-29b5-42f7-bab9-7ffd8b058ce0",
+          "remote": true
+        }
+      ],
+      "r2_buckets": [
+        {
+          "binding": "R2",
+          "bucket_name": "kit-lab-media",
+          "remote": true
+        }
+      ],
+      "services": [
+        {
+          "binding": "WORKER_SELF_REFERENCE",
+          "service": "kit-lab"
+        }
+      ],
+      "vars": {
+        "NEXT_PUBLIC_R2_PUBLIC_URL": "https://pub-d48a0bdd1d64424cbc86fa235ae368ca.r2.dev",
+        "R2_PUBLIC_URL": "https://pub-d48a0bdd1d64424cbc86fa235ae368ca.r2.dev",
+        "R2_BUCKET": "kit-lab-media",
+        "R2_ENDPOINT": "https://691d42d804fd2bc4d359696246ad66df.r2.cloudflarestorage.com"
+      }
+    }
   }
 }

@@ -1,14 +1,24 @@
 'use client'
 
 import React, { useEffect, useRef, useState } from 'react'
-import { Award } from 'lucide-react'
+import { Award, BookOpen, FileText, Users, Video } from 'lucide-react'
+
+export type StatIconName = 'fileText' | 'bookOpen' | 'video' | 'users' | 'award'
+
+const STAT_ICON_MAP: Record<StatIconName, React.ElementType> = {
+  fileText: FileText,
+  bookOpen: BookOpen,
+  video: Video,
+  users: Users,
+  award: Award,
+}
 
 type StatItemWithIcon = {
   number: string
   suffix?: string
   label: string
   description?: string
-  icon: React.ElementType
+  iconName?: StatIconName
 }
 
 type Props = {
@@ -80,7 +90,7 @@ export const StatsGridClient: React.FC<Props> = ({ stats }) => {
   return (
     <div ref={containerRef} className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
       {stats.map((stat, idx) => {
-        const Icon = stat.icon || Award
+        const Icon = (stat.iconName && STAT_ICON_MAP[stat.iconName]) || Award
         return (
           <div
             key={idx}
