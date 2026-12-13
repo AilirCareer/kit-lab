@@ -26,6 +26,7 @@ import { BookCover } from '@/modules/books/blocks/BooksBlock/shared/BookCover'
 import {
   getBookCategories,
   getBookCoverImage,
+  getBookPdfFile,
   getBookPdfUrl,
   getBookReaderMode,
   getBookFileSize,
@@ -40,6 +41,7 @@ import { cn } from '@/core/utilities/ui'
 export const BookHero: React.FC<{ book: Book }> = ({ book }) => {
   const cover = getBookCoverImage(book)
   const categories = getBookCategories(book)
+  const pdfFile = getBookPdfFile(book)
   const pdfUrl = getBookPdfUrl(book)
   const mode = getBookReaderMode(book)
   const canRead = mode !== 'none'
@@ -285,9 +287,9 @@ export const BookHero: React.FC<{ book: Book }> = ({ book }) => {
               {canRead && (
                 <a
                   href="#reader"
-                  className="inline-flex min-h-[44px] items-center justify-center gap-2.5 rounded-xl bg-primary px-6 py-3 text-sm font-bold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2.5 whitespace-nowrap rounded-xl bg-primary px-6 py-3 text-sm font-bold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:flex-initial"
                 >
-                  <BookOpen className="h-4 w-4" aria-hidden />
+                  <BookOpen className="h-4 w-4 shrink-0" aria-hidden />
                   <span>{tLabel('Read now', 'ابدأ القراءة الآن')}</span>
                 </a>
               )}
@@ -297,13 +299,15 @@ export const BookHero: React.FC<{ book: Book }> = ({ book }) => {
                   href={pdfUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  download
-                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-border bg-background px-5 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  download={pdfFile?.filename || true}
+                  className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-foreground/20 bg-secondary px-5 py-3 text-sm font-bold text-secondary-foreground shadow-sm transition-colors hover:border-foreground/35 hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:flex-initial"
                 >
-                  <Download className="h-4 w-4 text-primary" aria-hidden />
+                  <Download className="h-4 w-4 shrink-0 text-primary" aria-hidden />
                   <span>{tLabel('Download PDF', 'تحميل PDF')}</span>
                   {fileSize && (
-                    <span className="text-xs text-muted-foreground">({fileSize})</span>
+                    <span className="rounded-md border border-border/70 bg-background/80 px-2 py-0.5 text-[11px] font-semibold text-muted-foreground">
+                      {fileSize}
+                    </span>
                   )}
                 </a>
               )}

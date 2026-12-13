@@ -93,7 +93,7 @@ export default async function BookPage({ params: paramsPromise }: Args) {
       {hasLinked ? (
         <div className="container xl:grid xl:grid-cols-[minmax(0,1fr)_310px] xl:gap-8 xl:items-start">
           <div className="min-w-0">
-            <BookReader book={book} />
+            <BookReader book={book} embedded />
           </div>
           <aside className="hidden xl:block sticky top-24 my-8">
             <LinkedMediaSideRail linked={linkedContent} currentCollection="books" />

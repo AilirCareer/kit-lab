@@ -6,6 +6,7 @@ import {
   ChevronRight,
   Download,
   ExternalLink,
+  FileText,
   ZoomIn,
   ZoomOut,
   RotateCcw,
@@ -17,6 +18,7 @@ import { isRtlLocale, tLabel } from '@/core/i18n'
 import type { Book, Media as MediaType } from '@/payload-types'
 import {
   getBookPageImages,
+  getBookPdfFile,
   getBookPdfUrl,
   getBookReaderMode,
   getBookFileSize,
@@ -24,102 +26,167 @@ import {
 } from './helpers'
 import { cn } from '@/core/utilities/ui'
 
-export const BookReader: React.FC<{ book: Book }> = ({ book }) => {
+export const BookReader: React.FC<{ book: Book; embedded?: boolean }> = ({
+  book,
+  embedded = false,
+}) => {
   const mode = getBookReaderMode(book)
   const pages = getBookPageImages(book)
+  const pdfFile = getBookPdfFile(book)
   const pdfUrl = getBookPdfUrl(book)
   const fileSize = getBookFileSize(book)
   const modeLabel = getBookModeLabel(mode)
 
   if (mode === 'none') return null
 
+  const content = (
+    <>
+      {/* Reader Header Toolbar */}
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-4 border-b border-border pb-4">
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-card text-primary">
+            <BookOpen className="h-5 w-5" aria-hidden />
+          </div>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                {tLabel('Book Reader', 'قارئ الكتاب')}
+              </span>
+              <span className="rounded-md bg-secondary px-2 py-0.5 text-[11px] font-semibold text-secondary-foreground">
+                {modeLabel}
+              </span>
+            </div>
+            <h2 className="max-w-sm truncate text-lg font-bold text-foreground sm:max-w-md sm:text-xl">
+              {book.title}
+            </h2>
+          </div>
+        </div>
+
+        {/* Reader Action Buttons (Download & Open in new tab) */}
+        {pdfUrl && (
+          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+            <a
+              href={pdfUrl}
+              download={pdfFile?.filename || true}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:flex-initial"
+              title={tLabel('Download PDF', 'تحميل PDF')}
+            >
+              <Download className="h-4 w-4 shrink-0" aria-hidden />
+              <span>{tLabel('Download PDF', 'تحميل PDF')}</span>
+              {fileSize && (
+                <span className="rounded-md bg-primary-foreground/15 px-1.5 py-0.5 text-[11px] font-semibold">
+                  {fileSize}
+                </span>
+              )}
+            </a>
+
+            <a
+              href={pdfUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-foreground/15 bg-background px-3.5 py-2 text-xs font-semibold text-foreground shadow-xs transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:flex-initial"
+              title={tLabel('Open in new tab', 'فتح في تبويب مستقل')}
+            >
+              <ExternalLink className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden />
+              <span>{tLabel('Open in new tab', 'فتح في تبويب منفصل')}</span>
+            </a>
+          </div>
+        )}
+      </div>
+
+      {/* Content Viewers by Mode */}
+      {mode === 'images' && pages.length > 0 && <ImageReader pages={pages} />}
+
+      {mode === 'pdf' && pdfUrl && (
+        <PdfReader
+          pdfUrl={pdfUrl}
+          bookTitle={book.title}
+          fileName={pdfFile?.filename || undefined}
+          fileSize={fileSize}
+        />
+      )}
+    </>
+  )
+
+  if (embedded) {
+    return (
+      <section
+        id="reader"
+        className="my-6 scroll-mt-20 rounded-2xl border border-border bg-muted/30 p-4 sm:p-6 xl:my-8"
+      >
+        {content}
+      </section>
+    )
+  }
+
   return (
     <section
       id="reader"
       className="scroll-mt-20 border-t border-border bg-muted/30 py-8 sm:py-12"
     >
-      <div className="container">
-        {/* Reader Header Toolbar */}
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-border pb-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-card text-primary">
-              <BookOpen className="h-5 w-5" aria-hidden />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  {tLabel('Book Reader', 'قارئ الكتاب')}
-                </span>
-                <span className="rounded-md bg-secondary px-2 py-0.5 text-[11px] font-semibold text-secondary-foreground">
-                  {modeLabel}
-                </span>
-              </div>
-              <h2 className="max-w-sm truncate text-lg font-bold text-foreground sm:max-w-md sm:text-xl">
-                {book.title}
-              </h2>
-            </div>
-          </div>
-
-          {/* Reader Action Buttons (Download & Open in new tab) */}
-          <div className="flex flex-wrap items-center gap-2">
-            {pdfUrl && (
-              <>
-                <a
-                  href={pdfUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-border bg-card px-3.5 py-2 text-xs font-semibold text-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  title={tLabel('Open in new tab', 'فتح في تبويب مستقل')}
-                >
-                  <ExternalLink className="h-3.5 w-3.5 text-primary" aria-hidden />
-                  <span>{tLabel('Open in new tab', 'فتح في تبويب منفصل')}</span>
-                </a>
-
-                <a
-                  href={pdfUrl}
-                  download
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  title={tLabel('Download file', 'تحميل الملف')}
-                >
-                  <Download className="h-3.5 w-3.5" aria-hidden />
-                  <span>
-                    {tLabel('Download', 'تحميل')} {fileSize ? `(${fileSize})` : ''}
-                  </span>
-                </a>
-              </>
-            )}
-          </div>
-        </div>
-
-        {/* Content Viewers by Mode */}
-        {mode === 'images' && pages.length > 0 && <ImageReader pages={pages} />}
-
-        {mode === 'pdf' && pdfUrl && (
-          <PdfReader pdfUrl={pdfUrl} bookTitle={book.title} />
-        )}
-      </div>
+      <div className="container">{content}</div>
     </section>
   )
 }
 
 /* ========================================================================= */
-/* PDF Reader (Clean & Responsive Iframe)                                    */
+/* PDF Reader (Clean & Responsive Iframe + Persistent Action Footer)         */
 /* ========================================================================= */
 
 const PdfReader: React.FC<{
   pdfUrl: string
   bookTitle: string
-}> = ({ pdfUrl, bookTitle }) => {
+  fileName?: string
+  fileSize?: string | null
+}> = ({ pdfUrl, bookTitle, fileName, fileSize }) => {
   return (
-    <div className="relative h-[75vh] w-full overflow-hidden rounded-2xl border border-border bg-card shadow-sm sm:h-[82vh]">
-      <iframe
-        src={pdfUrl}
-        title={tLabel(`Read ${bookTitle}`, `قراءة كتاب ${bookTitle}`)}
-        className="h-full w-full border-0 bg-background"
-        loading="lazy"
-      />
+    <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+      <div className="relative h-[70vh] w-full bg-background sm:h-[80vh]">
+        <iframe
+          src={pdfUrl}
+          title={tLabel(`Read ${bookTitle}`, `قراءة كتاب ${bookTitle}`)}
+          className="h-full w-full border-0 bg-background"
+          loading="lazy"
+        />
+      </div>
+
+      {/* Persistent Download & External Open Footer Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-card px-4 py-3">
+        <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+          <FileText className="h-4 w-4 shrink-0 text-primary" aria-hidden />
+          <span>{tLabel('Full PDF Edition', 'نسخة PDF كاملة')}</span>
+          {fileSize && (
+            <span className="rounded-md border border-border bg-secondary px-2 py-0.5 text-[11px] font-semibold text-secondary-foreground">
+              {fileSize}
+            </span>
+          )}
+        </div>
+
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+          <a
+            href={pdfUrl}
+            download={fileName || true}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:flex-initial"
+          >
+            <Download className="h-4 w-4 shrink-0" aria-hidden />
+            <span>{tLabel('Download PDF', 'تحميل PDF')}</span>
+          </a>
+
+          <a
+            href={pdfUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-foreground/15 bg-background px-3.5 py-2 text-xs font-semibold text-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:flex-initial"
+          >
+            <ExternalLink className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden />
+            <span>{tLabel('Open full screen', 'فتح بملء الشاشة')}</span>
+          </a>
+        </div>
+      </div>
     </div>
   )
 }
