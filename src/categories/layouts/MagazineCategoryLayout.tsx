@@ -7,9 +7,11 @@ import { Pagination } from '@/components/Pagination'
 import { sanitizeText } from '@/core/search/sanitizeText'
 import { isEnglishCategory } from '@/core/utilities/language'
 
+import { CategoryBrowseBar } from './CategoryBrowseBar'
 import { CategoryHero } from './CategoryHero'
 import { SubcategoryGrid } from './SubcategoryGrid'
 import type { CategoryLayoutProps } from './types'
+import { CATEGORY_LIMIT_OPTIONS, CATEGORY_POSTS_LIMIT } from '../queryCategoryPageData'
 
 export const MagazineCategoryLayout: React.FC<CategoryLayoutProps> = ({
   category,
@@ -17,15 +19,18 @@ export const MagazineCategoryLayout: React.FC<CategoryLayoutProps> = ({
   isEnglish: isEnglishFromProps,
   posts,
   path,
+  limit,
+  sort,
 }) => {
   const isEnglish = isEnglishFromProps ?? isEnglishCategory(category)
   const showChildren = category.showSubcategories !== false && children.length > 0
-  const [featured, ...rest] = posts.docs
+  const currentPage = posts.page || 1
+  const isFirstPage = currentPage === 1
+  const featured = isFirstPage ? posts.docs[0] : undefined
+  const mainGridPosts = isFirstPage ? posts.docs.slice(1) : posts.docs
+  const trendingList = (isFirstPage ? posts.docs.slice(1) : posts.docs).slice(0, 4)
   const featuredDescription = sanitizeText(featured?.meta?.description)
   const featuredImage = featured?.meta?.image
-
-  const trendingList = rest.slice(0, 4)
-  const mainGridPosts = rest.slice(0, 8)
 
   return (
     <div className="pt-8 pb-24" dir={isEnglish ? 'ltr' : 'rtl'} lang={isEnglish ? 'en' : 'ar'}>
@@ -88,6 +93,18 @@ export const MagazineCategoryLayout: React.FC<CategoryLayoutProps> = ({
       <div className="container">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
           <div className="lg:col-span-8">
+            <CategoryBrowseBar
+              basePath={path}
+              defaultLimit={CATEGORY_POSTS_LIMIT}
+              isEnglish={isEnglish}
+              limit={limit}
+              limitOptions={CATEGORY_LIMIT_OPTIONS}
+              page={currentPage}
+              sort={sort}
+              totalDocs={posts.totalDocs}
+              totalPages={posts.totalPages}
+            />
+
             <div className="mb-6 flex items-center justify-between border-b border-border pb-4">
               <h3 className="flex items-center gap-2 text-xl font-bold text-foreground">
                 <Layers className="h-5 w-5 text-muted-foreground" />
@@ -170,7 +187,10 @@ export const MagazineCategoryLayout: React.FC<CategoryLayoutProps> = ({
                   <Pagination
                     basePath={path}
                     isEnglish={isEnglish}
+                    limit={limit}
+                    limitOptions={[...CATEGORY_LIMIT_OPTIONS]}
                     page={posts.page}
+                    totalDocs={posts.totalDocs}
                     totalPages={posts.totalPages}
                   />
                 </Suspense>

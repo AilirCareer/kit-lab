@@ -28,6 +28,7 @@
     "deploy": "opennextjs-cloudflare build && node scripts/strip-local-media-from-cf-assets.mjs && node scripts/patch-cf-windows-handler.mjs && opennextjs-cloudflare deploy -- --keep-vars",
     "upload": "opennextjs-cloudflare build && node scripts/strip-local-media-from-cf-assets.mjs && node scripts/patch-cf-windows-handler.mjs && opennextjs-cloudflare upload",
     "configure:r2-cors": "cross-env NODE_OPTIONS=--no-deprecation tsx scripts/configure-r2-cors.ts",
+    "seed:bulk": "cross-env NODE_OPTIONS=--no-deprecation tsx scripts/seed-bulk.ts",
     "seed:lab": "cross-env NODE_OPTIONS=--no-deprecation tsx scripts/seed-lab.ts",
     "cf-typegen": "wrangler types --env-interface CloudflareEnv --include-runtime false cloudflare-env.d.ts",
     "test": "pnpm run test:int && pnpm run test:e2e",

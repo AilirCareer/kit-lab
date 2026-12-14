@@ -5,9 +5,11 @@ import { CollectionArchive } from '@/components/CollectionArchive'
 import { Pagination } from '@/components/Pagination'
 import { isEnglishCategory } from '@/core/utilities/language'
 
+import { CategoryBrowseBar } from './CategoryBrowseBar'
 import { CategoryHero } from './CategoryHero'
 import { SubcategoryGrid } from './SubcategoryGrid'
 import type { CategoryLayoutProps } from './types'
+import { CATEGORY_LIMIT_OPTIONS, CATEGORY_POSTS_LIMIT } from '../queryCategoryPageData'
 
 export const DefaultCategoryLayout: React.FC<CategoryLayoutProps> = ({
   category,
@@ -15,6 +17,8 @@ export const DefaultCategoryLayout: React.FC<CategoryLayoutProps> = ({
   isEnglish: isEnglishFromProps,
   posts,
   path,
+  limit,
+  sort,
 }) => {
   const isEnglish = isEnglishFromProps ?? isEnglishCategory(category)
   const showChildren = category.showSubcategories !== false && children.length > 0
@@ -35,6 +39,20 @@ export const DefaultCategoryLayout: React.FC<CategoryLayoutProps> = ({
         </div>
       ) : null}
 
+      <div className="container">
+        <CategoryBrowseBar
+          basePath={path}
+          defaultLimit={CATEGORY_POSTS_LIMIT}
+          isEnglish={isEnglish}
+          limit={limit}
+          limitOptions={CATEGORY_LIMIT_OPTIONS}
+          page={posts.page || 1}
+          sort={sort}
+          totalDocs={posts.totalDocs}
+          totalPages={posts.totalPages}
+        />
+      </div>
+
       <CollectionArchive isEnglish={isEnglish} posts={posts.docs} />
 
       <div className="container mt-12">
@@ -43,7 +61,10 @@ export const DefaultCategoryLayout: React.FC<CategoryLayoutProps> = ({
             <Pagination
               basePath={path}
               isEnglish={isEnglish}
+              limit={limit}
+              limitOptions={[...CATEGORY_LIMIT_OPTIONS]}
               page={posts.page}
+              totalDocs={posts.totalDocs}
               totalPages={posts.totalPages}
             />
           </Suspense>

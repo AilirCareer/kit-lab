@@ -11,6 +11,7 @@ import { isTweetsCategory, tweetsArchiveHref } from '@/modules/micro-posts/lib/i
 import {
   getAllCategoryStaticParams,
   getCachedCategoryPageData,
+  parseCategoryQueryOptions,
   parseCategorySlugWithPage,
 } from '@/categories/queryCategoryPageData'
 import { generateMeta } from '@/core/seo/generateMeta'
@@ -21,6 +22,10 @@ type Args = {
   params: Promise<{
     slug: string[]
   }>
+  searchParams?: Promise<{
+    limit?: string
+    sort?: string
+  }>
 }
 
 export async function generateStaticParams() {
@@ -29,13 +34,20 @@ export async function generateStaticParams() {
   return getAllCategoryStaticParams()
 }
 
-export default async function CategoryPage({ params: paramsPromise }: Args) {
-  const { slug } = await paramsPromise
+export default async function CategoryPage({
+  params: paramsPromise,
+  searchParams: searchParamsPromise,
+}: Args) {
+  const [{ slug }, rawSearch] = await Promise.all([
+    paramsPromise,
+    searchParamsPromise ?? Promise.resolve(undefined),
+  ])
   const { segments, page } = parseCategorySlugWithPage(slug || [])
+  const queryOptions = parseCategoryQueryOptions(rawSearch)
 
   if (!segments.length) notFound()
 
-  const data = await getCachedCategoryPageData(segments, page)
+  const data = await getCachedCategoryPageData(segments, page, queryOptions)
 
   if (!data) {
     return <PayloadRedirects url={`/categories/${segments.map((segment) => decodeURIComponent(segment)).join('/')}`} />

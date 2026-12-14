@@ -12,7 +12,11 @@ type Props = {
   totalPosts?: number
 }
 
-export const CategoryHero: React.FC<Props> = ({ category, isEnglish: isEnglishFromProps }) => {
+export const CategoryHero: React.FC<Props> = ({
+  category,
+  isEnglish: isEnglishFromProps,
+  totalPosts,
+}) => {
   const isEnglish = isEnglishFromProps ?? isEnglishCategory(category)
   const description = sanitizeText(category.description)
   const heroImage = category.heroImage
@@ -44,11 +48,16 @@ export const CategoryHero: React.FC<Props> = ({ category, isEnglish: isEnglishFr
         )}
 
         <div className="relative z-10 flex max-w-4xl flex-col items-start gap-3">
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <span className="h-8 w-1 shrink-0 rounded-full bg-primary sm:h-10" />
             <h1 className="text-2xl font-bold leading-tight tracking-tight text-foreground sm:text-4xl">
               {category.title}
             </h1>
+            {typeof totalPosts === 'number' && totalPosts > 0 && (
+              <span className="inline-flex items-center rounded-full border border-border bg-secondary px-3 py-1 text-xs font-semibold tabular-nums text-secondary-foreground">
+                {isEnglish ? `${totalPosts} articles` : `${totalPosts} مقالاً`}
+              </span>
+            )}
           </div>
 
           {description && (

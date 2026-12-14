@@ -10,6 +10,27 @@ import { getCategoryPath } from '../core/utilities/getCategoryPath'
 
 export const CATEGORY_POSTS_LIMIT = 12
 export const CATEGORY_HUB_POSTS_LIMIT = 6
+export const CATEGORY_LIMIT_OPTIONS = [12, 24, 48] as const
+export const CATEGORY_HUB_LIMIT_OPTIONS = [6, 12, 24] as const
+
+export type CategorySortOption = 'newest' | 'oldest'
+
+export type CategoryQueryOptions = {
+  limit?: number
+  sort?: CategorySortOption
+}
+
+const ALLOWED_LIMITS = new Set<number>([6, 12, 24, 48])
+
+export function parseCategoryQueryOptions(raw?: {
+  limit?: string
+  sort?: string
+}): CategoryQueryOptions {
+  const parsedLimit = raw?.limit ? Number.parseInt(raw.limit, 10) : NaN
+  const limit = Number.isInteger(parsedLimit) && ALLOWED_LIMITS.has(parsedLimit) ? parsedLimit : undefined
+  const sort: CategorySortOption = raw?.sort === 'oldest' ? 'oldest' : 'newest'
+  return { limit, sort }
+}
 
 /**
  * Parse optional `/page/N` suffix from a catch-all category slug.
@@ -41,6 +62,8 @@ export type CategoryPageData = {
   children: Category[]
   posts: CategoryPosts
   path: string
+  limit: number
+  sort: CategorySortOption
 }
 
 export async function getCategoryPosts(
@@ -48,6 +71,7 @@ export async function getCategoryPosts(
   categoryId: number,
   page = 1,
   limit = CATEGORY_POSTS_LIMIT,
+  sort: CategorySortOption = 'newest',
 ): Promise<CategoryPosts> {
   return payload.find({
     collection: 'posts',
@@ -60,7 +84,7 @@ export async function getCategoryPosts(
         in: [categoryId],
       },
     },
-    sort: '-publishedAt',
+    sort: sort === 'oldest' ? 'publishedAt' : '-publishedAt',
     select: {
       title: true,
       slug: true,
@@ -73,25 +97,34 @@ export async function getCategoryPosts(
   })
 }
 
-function postsLimitForCategory(category: Category): number {
-  if (!category.customPage && category.layout === 'hub') {
-    return CATEGORY_HUB_POSTS_LIMIT
+function postsLimitForCategory(category: Category, requestedLimit?: number): number {
+  const isHub = !category.customPage && category.layout === 'hub'
+  if (requestedLimit) {
+    const allowed = isHub ? CATEGORY_HUB_LIMIT_OPTIONS : CATEGORY_LIMIT_OPTIONS
+    if ((allowed as readonly number[]).includes(requestedLimit)) {
+      return requestedLimit
+    }
   }
-  return CATEGORY_POSTS_LIMIT
+  return isHub ? CATEGORY_HUB_POSTS_LIMIT : CATEGORY_POSTS_LIMIT
 }
 
-async function loadCategoryPageData(slugs: string[], page: number): Promise<CategoryPageData | null> {
+async function loadCategoryPageData(
+  slugs: string[],
+  page: number,
+  options: CategoryQueryOptions = {},
+): Promise<CategoryPageData | null> {
   const payload = await getPayload({ config: configPromise })
   const category = await getCategoryByPath(payload, slugs)
 
   if (!category) return null
 
   const path = getCategoryPath(category)
-  const postsLimit = postsLimitForCategory(category)
+  const postsLimit = postsLimitForCategory(category, options.limit)
+  const sort: CategorySortOption = options.sort === 'oldest' ? 'oldest' : 'newest'
 
   const [children, posts] = await Promise.all([
     getCategoryChildren(payload, category.id),
-    getCategoryPosts(payload, category.id, page, postsLimit),
+    getCategoryPosts(payload, category.id, page, postsLimit, sort),
   ])
 
   return {
@@ -99,13 +132,21 @@ async function loadCategoryPageData(slugs: string[], page: number): Promise<Cate
     children,
     posts,
     path,
+    limit: postsLimit,
+    sort,
   }
 }
 
-export function getCachedCategoryPageData(slugs: string[], page = 1) {
-  const cacheKey = ['category-page', slugs.join('/'), String(page)]
+export function getCachedCategoryPageData(
+  slugs: string[],
+  page = 1,
+  options: CategoryQueryOptions = {},
+) {
+  const limitKey = options.limit ? String(options.limit) : 'default'
+  const sortKey = options.sort === 'oldest' ? 'oldest' : 'newest'
+  const cacheKey = ['category-page', slugs.join('/'), String(page), limitKey, sortKey]
 
-  return unstable_cache(async () => loadCategoryPageData(slugs, page), cacheKey, {
+  return unstable_cache(async () => loadCategoryPageData(slugs, page, options), cacheKey, {
     tags: ['categories', `category_${slugs.join('_')}`],
   })()
 }
@@ -149,7 +190,7 @@ export async function resolveCategoryRedirectPath(categorySlug: string): Promise
     },
   })
 
-  const matched = result.docs[0]
-  if (!matched) return null
-  return getCategoryPath(matched)
+  const doc = result.docs?.[0]
+  if (!doc) return null
+  return getCategoryPath(doc)
 }
