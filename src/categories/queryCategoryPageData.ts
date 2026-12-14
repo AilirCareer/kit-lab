@@ -13,23 +13,18 @@ export const CATEGORY_HUB_POSTS_LIMIT = 6
 export const CATEGORY_LIMIT_OPTIONS = [12, 24, 48] as const
 export const CATEGORY_HUB_LIMIT_OPTIONS = [6, 12, 24] as const
 
-export type CategorySortOption = 'newest' | 'oldest'
-
 export type CategoryQueryOptions = {
   limit?: number
-  sort?: CategorySortOption
 }
 
 const ALLOWED_LIMITS = new Set<number>([6, 12, 24, 48])
 
 export function parseCategoryQueryOptions(raw?: {
   limit?: string
-  sort?: string
 }): CategoryQueryOptions {
   const parsedLimit = raw?.limit ? Number.parseInt(raw.limit, 10) : NaN
   const limit = Number.isInteger(parsedLimit) && ALLOWED_LIMITS.has(parsedLimit) ? parsedLimit : undefined
-  const sort: CategorySortOption = raw?.sort === 'oldest' ? 'oldest' : 'newest'
-  return { limit, sort }
+  return { limit }
 }
 
 /**
@@ -63,7 +58,6 @@ export type CategoryPageData = {
   posts: CategoryPosts
   path: string
   limit: number
-  sort: CategorySortOption
 }
 
 export async function getCategoryPosts(
@@ -71,7 +65,6 @@ export async function getCategoryPosts(
   categoryId: number,
   page = 1,
   limit = CATEGORY_POSTS_LIMIT,
-  sort: CategorySortOption = 'newest',
 ): Promise<CategoryPosts> {
   return payload.find({
     collection: 'posts',
@@ -84,7 +77,7 @@ export async function getCategoryPosts(
         in: [categoryId],
       },
     },
-    sort: sort === 'oldest' ? 'publishedAt' : '-publishedAt',
+    sort: '-publishedAt',
     select: {
       title: true,
       slug: true,
@@ -120,11 +113,10 @@ async function loadCategoryPageData(
 
   const path = getCategoryPath(category)
   const postsLimit = postsLimitForCategory(category, options.limit)
-  const sort: CategorySortOption = options.sort === 'oldest' ? 'oldest' : 'newest'
 
   const [children, posts] = await Promise.all([
     getCategoryChildren(payload, category.id),
-    getCategoryPosts(payload, category.id, page, postsLimit, sort),
+    getCategoryPosts(payload, category.id, page, postsLimit),
   ])
 
   return {
@@ -133,7 +125,6 @@ async function loadCategoryPageData(
     posts,
     path,
     limit: postsLimit,
-    sort,
   }
 }
 
@@ -143,8 +134,7 @@ export function getCachedCategoryPageData(
   options: CategoryQueryOptions = {},
 ) {
   const limitKey = options.limit ? String(options.limit) : 'default'
-  const sortKey = options.sort === 'oldest' ? 'oldest' : 'newest'
-  const cacheKey = ['category-page', slugs.join('/'), String(page), limitKey, sortKey]
+  const cacheKey = ['category-page', slugs.join('/'), String(page), limitKey]
 
   return unstable_cache(async () => loadCategoryPageData(slugs, page, options), cacheKey, {
     tags: ['categories', `category_${slugs.join('_')}`],

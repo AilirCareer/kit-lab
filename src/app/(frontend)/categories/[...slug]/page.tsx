@@ -24,7 +24,6 @@ type Args = {
   }>
   searchParams?: Promise<{
     limit?: string
-    sort?: string
   }>
 }
 

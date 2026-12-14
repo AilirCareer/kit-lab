@@ -1,6 +1,6 @@
 import type { Category } from '@/payload-types'
 
-import type { CategoryPosts, CategorySortOption } from '../queryCategoryPageData'
+import type { CategoryPosts } from '../queryCategoryPageData'
 
 export type CategoryLayoutProps = {
   category: Category
@@ -9,5 +9,4 @@ export type CategoryLayoutProps = {
   posts: CategoryPosts
   path: string
   limit: number
-  sort: CategorySortOption
 }

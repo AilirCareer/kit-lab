@@ -44,7 +44,7 @@ async function resolveCustomPage(customPage: Page | number | null | undefined): 
 }
 
 export async function CategoryPageView({ data }: Props) {
-  const { category, children, posts, path, limit, sort } = data
+  const { category, children, posts, path, limit } = data
   const customPage = await resolveCustomPage(category.customPage)
   const isEnglish = isEnglishCategory(category)
 
@@ -62,7 +62,7 @@ export async function CategoryPageView({ data }: Props) {
     )
   }
 
-  const layoutProps = { category, children, isEnglish, posts, path, limit, sort }
+  const layoutProps = { category, children, isEnglish, posts, path, limit }
   const layout = category.layout || 'default'
 
   if (layout === 'magazine') {

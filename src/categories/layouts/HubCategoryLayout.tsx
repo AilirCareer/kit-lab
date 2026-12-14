@@ -18,7 +18,6 @@ export const HubCategoryLayout: React.FC<CategoryLayoutProps> = ({
   posts,
   path,
   limit,
-  sort,
 }) => {
   const isEnglish = isEnglishFromProps ?? isEnglishCategory(category)
   const showChildren = category.showSubcategories !== false && children.length > 0
@@ -60,7 +59,6 @@ export const HubCategoryLayout: React.FC<CategoryLayoutProps> = ({
               limit={limit}
               limitOptions={CATEGORY_HUB_LIMIT_OPTIONS}
               page={posts.page || 1}
-              sort={sort}
               totalDocs={posts.totalDocs}
               totalPages={posts.totalPages}
             />

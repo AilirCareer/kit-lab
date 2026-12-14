@@ -1,8 +1,7 @@
 import React from 'react'
 import Link from 'next/link'
-import { ArrowDownWideNarrow, ArrowUpNarrowWide, LayoutGrid } from 'lucide-react'
+import { LayoutGrid } from 'lucide-react'
 import { cn } from '@/core/utilities/ui'
-import type { CategorySortOption } from '../queryCategoryPageData'
 
 type Props = {
   basePath: string
@@ -13,7 +12,6 @@ type Props = {
   limit: number
   defaultLimit: number
   limitOptions: readonly number[]
-  sort: CategorySortOption
   className?: string
 }
 
@@ -26,27 +24,15 @@ export const CategoryBrowseBar: React.FC<Props> = ({
   limit,
   defaultLimit,
   limitOptions,
-  sort,
   className,
 }) => {
   if (totalDocs <= 0) return null
 
   const normalizedBase = basePath.replace(/\/$/, '') || '/'
 
-  const buildUrl = (next: { limit?: number; sort?: CategorySortOption }) => {
-    const params = new URLSearchParams()
-    const targetLimit = next.limit ?? limit
-    const targetSort = next.sort ?? sort
-
-    if (targetLimit !== defaultLimit) {
-      params.set('limit', String(targetLimit))
-    }
-    if (targetSort === 'oldest') {
-      params.set('sort', 'oldest')
-    }
-
-    const qs = params.toString()
-    return qs ? `${normalizedBase}?${qs}` : normalizedBase
+  const buildLimitUrl = (targetLimit: number) => {
+    if (targetLimit === defaultLimit) return normalizedBase
+    return `${normalizedBase}?limit=${targetLimit}`
   }
 
   const start = (page - 1) * limit + 1
@@ -73,62 +59,30 @@ export const CategoryBrowseBar: React.FC<Props> = ({
         )}
       </div>
 
-      <div className="flex flex-wrap items-center gap-3">
-        {/* Sort Switch */}
+      {/* Per-Page Switch */}
+      <div className="flex items-center gap-1.5">
+        <span className="font-medium text-muted-foreground">
+          {isEnglish ? 'Show:' : 'عرض:'}
+        </span>
         <div className="inline-flex items-center rounded-xl border border-border bg-background p-0.5">
-          <Link
-            href={buildUrl({ sort: 'newest' })}
-            aria-current={sort === 'newest' ? 'true' : undefined}
-            className={cn(
-              'inline-flex min-h-[34px] items-center gap-1 rounded-lg px-2.5 font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-              sort === 'newest'
-                ? 'bg-primary text-primary-foreground shadow-xs'
-                : 'text-muted-foreground hover:bg-accent hover:text-foreground',
-            )}
-          >
-            <ArrowDownWideNarrow className="h-3.5 w-3.5" aria-hidden />
-            <span>{isEnglish ? 'Newest' : 'الأحدث'}</span>
-          </Link>
-          <Link
-            href={buildUrl({ sort: 'oldest' })}
-            aria-current={sort === 'oldest' ? 'true' : undefined}
-            className={cn(
-              'inline-flex min-h-[34px] items-center gap-1 rounded-lg px-2.5 font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-              sort === 'oldest'
-                ? 'bg-primary text-primary-foreground shadow-xs'
-                : 'text-muted-foreground hover:bg-accent hover:text-foreground',
-            )}
-          >
-            <ArrowUpNarrowWide className="h-3.5 w-3.5" aria-hidden />
-            <span>{isEnglish ? 'Oldest' : 'الأقدم'}</span>
-          </Link>
-        </div>
-
-        {/* Per-Page Switch */}
-        <div className="flex items-center gap-1.5">
-          <span className="font-medium text-muted-foreground">
-            {isEnglish ? 'Show:' : 'عرض:'}
-          </span>
-          <div className="inline-flex items-center rounded-xl border border-border bg-background p-0.5">
-            {limitOptions.map((opt) => {
-              const active = limit === opt
-              return (
-                <Link
-                  key={opt}
-                  href={buildUrl({ limit: opt })}
-                  aria-current={active ? 'true' : undefined}
-                  className={cn(
-                    'inline-flex min-h-[34px] min-w-[36px] items-center justify-center rounded-lg px-2 font-semibold tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                    active
-                      ? 'bg-primary text-primary-foreground shadow-xs'
-                      : 'text-muted-foreground hover:bg-accent hover:text-foreground',
-                  )}
-                >
-                  {opt}
-                </Link>
-              )
-            })}
-          </div>
+          {limitOptions.map((opt) => {
+            const active = limit === opt
+            return (
+              <Link
+                key={opt}
+                href={buildLimitUrl(opt)}
+                aria-current={active ? 'true' : undefined}
+                className={cn(
+                  'inline-flex min-h-[34px] min-w-[36px] items-center justify-center rounded-lg px-2 font-semibold tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                  active
+                    ? 'bg-primary text-primary-foreground shadow-xs'
+                    : 'text-muted-foreground hover:bg-accent hover:text-foreground',
+                )}
+              >
+                {opt}
+              </Link>
+            )
+          })}
         </div>
       </div>
     </div>
